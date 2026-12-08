@@ -1,5 +1,8 @@
 # The line nobody could find — script draft
 
+> **Current version:** the recorded narration is `script.txt` (14 chapters, 173 lines, 9 min 53 s). It adds two chapters to the draft below, FIG. 05 MEANWHILE (Columbus's second voyage, La Isabela) and FIG. 09 PORTS OF ASIA (Goa, Malacca, Japan, Macau), plus the Manila galleon lines at the end of A PRICE TAG and the Minas Gerais gold lines in PAST THE LINE. Chapter numbers after FIG. 04 shift accordingly. `beats.md` is the beat table for the recorded version.
+
+
 Treaty of Tordesillas, 1494 · 16:9 · target 10 min · narrator via Animate Cloud (ElevenLabs)
 **144 beats · 1529 words · ~10.2 min at 150 words/min, plus pauses.** Title on screen: *THE LINE NOBODY COULD FIND*
 
@@ -237,3 +240,4 @@ Treaty of Tordesillas, 1494 · 16:9 · target 10 min · narrator via Animate Clo
 - [Guampedia: Treaty of Tordesillas ("Adam's will")](https://www.guampedia.com/treaty-of-tordesillas/)
 - [Wikipedia: Treaty of Madrid (1750)](https://en.wikipedia.org/wiki/Treaty_of_Madrid_(13_January_1750)) · [Wikipedia: Alexandre de Gusmão](https://en.wikipedia.org/wiki/Alexandre_de_Gusm%C3%A3o)
 - [IBGE: 2022 Census, population 203.1 million](https://agenciadenoticias.ibge.gov.br/en/agencia-news/2184-news-agency/news/37245-between-2010-and-2022-brazilian-population-grows-6-5-reaches-203-1-million)
+- Added lines: [Britannica: Columbus, second and third voyages](https://www.britannica.com/biography/Christopher-Columbus/The-second-and-third-voyages) · [Wikipedia: La Isabela](https://en.wikipedia.org/wiki/La_Isabela) · [Britannica: Afonso de Albuquerque](https://www.britannica.com/biography/Afonso-de-Albuquerque) · [World History Encyclopedia: Portuguese Empire timeline](https://www.worldhistory.org/timeline/Portuguese_Empire/) · [Wikipedia: Brazilian gold rush](https://en.wikipedia.org/wiki/Brazilian_gold_rush) · [The Met: The Manila Galleon Trade, 1565–1815](https://www.metmuseum.org/essays/the-manila-galleon-trade-1565-1815) · [Wikipedia: Manila galleon](https://en.wikipedia.org/wiki/Manila_galleon)
