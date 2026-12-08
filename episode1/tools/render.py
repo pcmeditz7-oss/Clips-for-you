@@ -19,8 +19,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 S = '/tmp/claude-0/s/489504999880/scratchpad'
 SRC = S + '/src/source.mp4'
-WORK = S + '/render'
-CROP = 'crop=992:558:0:30'
+WORK = S + '/render2'
+CROP = 'crop=936:526:10:62'
 FPS = 30
 os.makedirs(WORK, exist_ok=True)
 
@@ -141,7 +141,7 @@ def main(edl_path):
                   f'atrim=0:{t:.3f},afade=t=in:d=2,afade=t=out:st={t-3:.3f}:d=3[mus]')
         af.append('[1:a]volume=2.0,asplit[nar][key]')
         af.append('[mus][key]sidechaincompress=threshold=0.02:ratio=12:attack=60:release=900[duck]')
-        af.append('[nar][duck]amix=inputs=2:normalize=0,alimiter=limit=0.95[aout]')
+        af.append('[nar][duck]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]')
     else:
         af.append('[1:a]anull[aout]')
     cmd += ['-filter_complex', ';'.join(vf + af), '-map', '[vout]', '-map', '[aout]',

@@ -24,5 +24,5 @@ for s in segs:
 # credit again on the title segment and at the very end segment
 out[1]['cards'].append({'png':S+'/ep1cards/credit.png','at':0.2,'dur':6.6})
 out[-1]['cards'].append({'png':S+'/ep1cards/credit.png','at':0.3,'dur':5.7})
-json.dump({'segments':out,'music':S+'/music/bed.wav','music_db':-9,
+json.dump({'segments':out,'music':S+'/music/bed.wav','music_db':-7,
  'out':S+'/final/GTA6_Episode1_Aakhiri_Mauka.mp4'},open(S+'/edl_ep1.json','w'),ensure_ascii=False,indent=1)
