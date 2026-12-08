@@ -14,7 +14,7 @@ DUR = int(math.ceil((T["duration"] + 1.3) * FPS)) + VO_START
 
 
 def beat_words(b):
-    lo = SPANS_B[b]; hi = SPANS_B[b + 1] if b + 1 < len(SPANS_B) else 99
+    lo = SPANS_B[b]; hi = SPANS_B[b + 1] if b + 1 < len(SPANS_B) else 10 ** 9
     return [w for w in WORDS if lo <= w["span"] < hi]
 
 

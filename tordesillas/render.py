@@ -1,4 +1,4 @@
-"""Render frames (2 workers, each to its own segment), synthesize placeholder SFX, mix with the VO, mux."""
+"""Render frames (4 workers, each to its own segment), synthesize placeholder SFX, mix with the VO, mux."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 import sys, subprocess, json, os
@@ -48,7 +48,17 @@ def make_sfx():
     S["scribble"] = (lp(nz, 6)[:n] - lp(nz, 50)[:n]) * (0.55 + 0.45 * np.abs(np.sin(2 * np.pi * 11 * np.arange(n) / SR))) * np.hanning(n) * 1.4
     n = int(0.4 * SR); nz = r.normal(0, 1, n + 80)
     S["slide"] = lp(nz, 40)[:n] * np.hanning(n) * 4
-    for k in S: S[k] = S[k] / (np.abs(S[k]).max() + 1e-9)
+    for k in S: S[k] = [S[k] / (np.abs(S[k]).max() + 1e-9)]
+    # CC0 samples (see sfx/README.md) replace the synthesized slap, marker and typing
+    def load(name, cut=None):
+        a = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(HERE, "sfx", name), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                           capture_output=True).stdout
+        a = np.frombuffer(a, np.float32).copy()
+        if cut: a = a[:int(cut * SR)] * np.minimum(1, (int(cut * SR) - np.arange(min(len(a), int(cut * SR)))) / (0.04 * SR))
+        return a / (np.abs(a).max() + 1e-9)
+    S["slap"] = [load(f"drop_00{i}.ogg") for i in (1, 2, 3, 4)]
+    S["marker"] = [load(f"scratch_00{i}.ogg") * 0.8 for i in (4, 5)]
+    S["type"] = [load(f"typewriter{i}.wav", 0.5) * 0.8 for i in (1, 4, 6, 7, 8)]
     return S
 
 
@@ -63,7 +73,7 @@ def mix(events, dur_frames):
     for name, f, vol in sorted(events, key=lambda e: e[1]):
         if f - last.get(name, -99) < 3: continue     # merge near-simultaneous hits
         last[name] = f
-        s0 = int(f / 30 * SR); clip = S[name] * vol * vo_peak * 0.32
+        s0 = int(f / 30 * SR); var = S[name]; clip = var[(f * 7 + len(name)) % len(var)] * vol * vo_peak * 0.32
         bus[s0:s0 + len(clip)] += clip[:max(0, N - s0)]
     bus = bus[:int(dur_frames / 30 * SR)]
     bus /= max(1.0, np.abs(bus).max() / 0.97)
@@ -76,10 +86,10 @@ if __name__ == "__main__":
     import mapscene as scene
     scene.setup(); D = scene.DUR
     if "--audio" not in sys.argv:
-        mid = (D // 2) // 2 * 2
-        ps = [Process(target=worker, args=(0, 0, mid)), Process(target=worker, args=(1, mid, D))]
+        pass
+        ps = [Process(target=worker, args=(i, D * i // 8 * 2, D * (i + 1) // 8 * 2 if i < 3 else D)) for i in range(4)]
         [p.start() for p in ps]; [p.join() for p in ps]
-        open(f"{OUT}/list.txt", "w").write(f"file 'seg0.mp4'\nfile 'seg1.mp4'\n")
+        open(f"{OUT}/list.txt", "w").write("".join(f"file 'seg{i}.mp4'\n" for i in range(4)))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{OUT}/list.txt", "-c", "copy", f"{OUT}/video.mp4"], check=True)
     mix(scene.SFX, D)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}/video.mp4", "-i", f"{OUT}/mix.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",

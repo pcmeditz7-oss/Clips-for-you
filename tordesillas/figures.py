@@ -457,3 +457,172 @@ def clock():
     p.line([(130, 130), (130, 50)], 7, 0.1)                                               # minute hand on 12
     p.ell(130, 130, 10, 10, 0.1)
     g, m = p.done(); return g, m, {}
+
+
+# =============================================================== Tordesillas story props (photos)
+def caravel():
+    """A small three-masted caravel, side view, bow to the right."""
+    w, h = 520, 480; p = Pic(w, h)
+    hull = [(40, 330), (480, 318), (455, 370), (410, 410), (110, 412), (70, 380)]
+    p.poly(hull, lin(0, 318, 0, 412, 0.42, 0.18))
+    p.poly([(40, 330), (130, 328), (128, 296), (36, 300)], 0.35)        # stern castle
+    for k in range(4): p.line([(70, 345 + k * 16), (440, 338 + k * 16)], 2, 0.12)
+    for x, top in [(150, 70), (270, 40), (390, 110)]:
+        p.line([(x, 330), (x, top)], 8, 0.15, into_mask=True)
+    # square sails on the first two masts, a lateen on the third
+    p.poly([(95, 95), (205, 95), (215, 170), (198, 250), (102, 250), (85, 170)], lin(85, 0, 215, 0, 0.95, 0.7))
+    p.poly([(205, 70), (335, 70), (348, 160), (330, 260), (210, 260), (192, 160)], lin(192, 0, 348, 0, 0.97, 0.72))
+    p.poly([(390, 112), (470, 300), (300, 300)], lin(300, 0, 470, 0, 0.92, 0.66))
+    for y in (130, 190): p.line([(200, y), (340, y)], 2, 0.55)
+    p.line([(480, 318), (515, 250)], 5, 0.2, into_mask=True)            # bowsprit
+    p.ell(270, 34, 10, 10, 0.2)
+    p.poly([(270, 30), (300, 38), (270, 46)], 0.3)                       # pennant
+    g, m = p.done(); return g, m, {"bow": (480, 320)}
+
+
+def pope():
+    """A generic pope: white robe, red-less cape (gray), three-tier tiara."""
+    w, h = 700, 900; p = Pic(w, h); cx, hy = 350, 400
+    p.poly([(50, 900), (90, 660), (160, 590), (540, 590), (610, 660), (650, 900)], lin(0, 590, 0, 900, 0.9, 0.7))
+    p.poly([(120, 640), (220, 560), (480, 560), (580, 640), (560, 760), (140, 760)], lin(0, 560, 0, 760, 0.45, 0.3))   # mozzetta
+    p.poly([(320, 600), (380, 600), (372, 900), (328, 900)], 0.62)                                                      # stole
+    for y in range(640, 900, 52): p.ell(350, y, 8, 8, 0.25)
+    p.poly([(310, 480), (390, 480), (385, 570), (315, 570)], 0.6)
+    p.ell(cx, hy, 100, 122, lambda xx, yy: 0.76 - 0.16 * np.clip((xx - cx + 30) / 140, 0, 1))
+    p.poly([(332, 380), (326, 432), (350, 444), (372, 432), (366, 380)], lambda xx, yy: 0.68 - 0.12 * np.clip((xx - 330) / 40, 0, 1))
+    p.line([(318, 476), (350, 482), (384, 474)], 4, 0.15)
+    for side in (-1, 1):
+        ex = cx + side * 40
+        p.ell(ex, 372, 16, 8, 0.93); p.ell(ex, 374, 6, 6, 0.08)
+        p.line([(ex - 20, 350), (ex + 20, 348)], 7, 0.35)
+        p.ell(cx + side * 98, 410, 16, 28, 0.66)
+    # tiara: beehive with three crowns
+    p.poly([(262, 300), (438, 300), (420, 160), (390, 90), (350, 70), (310, 90), (280, 160)], lin(262, 0, 438, 0, 0.95, 0.6))
+    for y, hw in [(292, 90), (230, 80), (165, 66)]:
+        p.poly([(350 - hw, y), (350 + hw, y), (350 + hw - 4, y - 22), (350 - hw + 4, y - 22)], lin(0, y - 22, 0, y, 0.4, 0.22))
+        for k in range(-3, 4): p.ell(350 + k * hw / 3.5, y - 28, 7, 9, 0.35)
+    p.ell(350, 58, 14, 14, 0.5); p.line([(350, 44), (350, 6)], 7, 0.3, into_mask=True); p.line([(334, 22), (366, 22)], 7, 0.3, into_mask=True)
+    g, m = p.done(); return g, m, {"face": (350, 400), "hat": (350, 120)}
+
+
+def bull():
+    """A papal bull: a written sheet with a lead seal hanging on cords."""
+    w, h = 560, 700; S2 = 2
+    im = Image.new("L", (w * S2, h * S2), 0); d = ImageDraw.Draw(im); r = np.random.default_rng(31)
+    squiggle_line(d, 70, w - 70, 70, 30, r, S2, width=3.4)
+    for k in range(18): squiggle_line(d, 50, w - 50 - (r.uniform(0, 160) if k % 6 == 5 else 0), 130 + k * 17, 7.5, r, S2, width=1.2)
+    for x in (250, 310): d.line([(x * S2, 440 * S2), (280 * S2, 560 * S2)], fill=255, width=int(3 * S2))
+    ink = cv2.resize(np.asarray(im, np.float32) / 255, (w, h), interpolation=cv2.INTER_AREA)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    sheet = (yy < 450).astype(np.float32)
+    edge = np.minimum.reduce([xx, w - xx, yy, 450 - yy])
+    stain = cv2.GaussianBlur(r.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 30); stain /= stain.std()
+    tone = 0.96 - 0.10 * np.clip(1 - edge / 50, 0, 1) - 0.035 * np.clip(stain, -1, 2)
+    fold = (np.abs(yy - 410) < 2) * 0.15
+    gray = np.where(sheet > 0, np.clip(tone - fold - ink * 0.85, 0, 1), 1.0)
+    seal = np.hypot(xx - 280, yy - 600) < 70
+    rim = np.abs(np.hypot(xx - 280, yy - 600) - 56) < 3
+    sg = 0.55 - 0.25 * np.clip((xx - 220) / 120, 0, 1) - 0.25 * rim
+    gray = np.where(seal, sg, gray)
+    cord = ink * (yy >= 440)
+    gray = np.where((yy >= 450) & ~seal, 1 - cord * 0.8, gray)
+    mask = np.clip(sheet + seal + cord * (yy >= 450), 0, 1).astype(np.float32)
+    return gray, mask, {"seal": (280, 600), "body": (280, 220)}
+
+
+def astrolabe():
+    w, h = 320, 380; p = Pic(w, h)
+    p.ell(160, 210, 150, 150, lin(0, 60, 320, 360, 0.82, 0.4))
+    p.ell(160, 210, 122, 122, lin(0, 60, 320, 360, 0.55, 0.75))
+    p.shape(lambda d, s: d.ellipse([60 * s, 110 * s, 260 * s, 310 * s], outline=255, width=int(4 * s)), 0.25, into_mask=False)
+    for k in range(24):
+        a = k * math.pi / 12
+        p.line([(160 + math.cos(a) * 128, 210 + math.sin(a) * 128), (160 + math.cos(a) * 146, 210 + math.sin(a) * 146)], 3, 0.25)
+    p.line([(40, 300), (280, 120)], 12, 0.3)
+    p.ell(160, 210, 12, 12, 0.2)
+    p.poly([(140, 70), (180, 70), (176, 50), (144, 50)], 0.6)
+    p.shape(lambda d, s: d.ellipse([136 * s, 6 * s, 184 * s, 54 * s], outline=255, width=int(8 * s)), 0.5)
+    g, m = p.done(); return g, m, {}
+
+
+def clove():
+    """A sprig of dried cloves (nail-shaped buds)."""
+    w, h = 340, 300; p = Pic(w, h); r = np.random.default_rng(4)
+    p.line([(40, 280), (130, 200), (170, 160)], 9, 0.3, into_mask=True)
+    for k in range(9):
+        a = -math.pi / 2 + (k - 4) * 0.33 + r.normal(0, 0.06)
+        bx, by = 170 + math.cos(a + math.pi) * 6, 160 + math.sin(a + math.pi) * 6
+        L = r.uniform(85, 120); tx, ty = 170 + math.cos(a) * L, 160 + math.sin(a) * L
+        p.line([(bx, by), (tx, ty)], 10, lin(bx, by, tx, ty, 0.35, 0.2), into_mask=True)
+        p.ell(tx, ty, 17, 17, rad(tx - 5, ty - 5, 22, 0.55, 0.22))
+        for b in range(4):
+            aa = a + (b - 1.5) * 0.7
+            p.ell(tx + math.cos(aa) * 13, ty + math.sin(aa) * 13, 6, 6, 0.3)
+    g, m = p.done(); return g, m, {}
+
+
+def fort():
+    w, h = 340, 400; p = Pic(w, h)
+    p.poly([(70, 390), (90, 120), (250, 120), (270, 390)], lin(70, 0, 270, 0, 0.82, 0.48))
+    for k in range(5):
+        x = 80 + k * 38; p.poly([(x, 120), (x + 24, 120), (x + 24, 80), (x, 80)], lin(x, 0, x + 24, 0, 0.85, 0.5))
+    p.poly([(60, 120), (280, 120), (280, 136), (60, 136)], 0.35)
+    for y in range(170, 390, 36):
+        p.line([(84 - (y - 120) * 0.07, y), (256 + (y - 120) * 0.07, y)], 2, 0.4)
+    p.poly([(140, 390), (140, 310), (170, 286), (200, 310), (200, 390)], 0.12)
+    p.poly([(156, 200), (184, 200), (184, 240), (156, 240)], 0.15)
+    p.line([(170, 80), (170, 10)], 5, 0.25, into_mask=True)
+    p.poly([(170, 12), (230, 26), (170, 40)], 0.6)
+    p.poly([(20, 400), (320, 400), (300, 380), (40, 380)], 0.4)
+    g, m = p.done(); return g, m, {}
+
+
+def log():
+    """A cut log of brazilwood: bark and growth rings."""
+    w, h = 520, 220; p = Pic(w, h)
+    body = p.poly([(70, 30), (470, 40), (470, 180), (70, 190)], lin(0, 30, 0, 190, 0.55, 0.25))
+    p.grain_strokes(body, 140, 60, 0.2, 2, seed=7, ang=0.0)
+    p.ell(70, 110, 46, 80, 0.72)
+    for rr in (34, 24, 14, 6):
+        p.shape(lambda d, s, rr=rr: d.ellipse([(70 - rr * .58) * s, (110 - rr) * s, (70 + rr * .58) * s, (110 + rr) * s], outline=255, width=int(2 * s)), 0.45, into_mask=False)
+    p.ell(470, 110, 26, 70, 0.3)
+    g, m = p.done(); return g, m, {}
+
+
+def wood_cross():
+    w, h = 260, 420; p = Pic(w, h)
+    p.poly([(112, 30), (148, 30), (150, 360), (110, 360)], lin(110, 0, 150, 0, 0.7, 0.35))
+    p.poly([(40, 110), (220, 104), (220, 140), (40, 146)], lin(0, 104, 0, 146, 0.72, 0.4))
+    p.poly([(20, 420), (60, 360), (200, 350), (245, 420)], lin(0, 350, 0, 420, 0.5, 0.3))
+    p.line([(122, 60), (126, 330)], 2, 0.3); p.line([(60, 122), (200, 118)], 2, 0.3)
+    g, m = p.done(); return g, m, {}
+
+
+def ingots():
+    w, h = 360, 230; p = Pic(w, h)
+    for (x, y) in [(40, 150), (180, 150), (110, 80)]:
+        p.poly([(x, y + 60), (x + 140, y + 60), (x + 120, y), (x + 20, y)], lin(x, 0, x + 140, 0, 0.95, 0.55))
+        p.poly([(x + 20, y), (x + 120, y), (x + 112, y + 12), (x + 28, y + 12)], 0.98)
+        p.line([(x + 40, y + 34), (x + 100, y + 34)], 3, 0.6)
+    g, m = p.done(); return g, m, {}
+
+
+def vase():
+    w, h = 260, 400; p = Pic(w, h)
+    body = [(110, 30), (150, 30), (150, 70), (200, 130), (220, 220), (200, 320), (165, 380), (95, 380), (60, 320), (40, 220), (60, 130), (110, 70)]
+    p.poly(body, lin(40, 0, 220, 0, 0.97, 0.7))
+    for y in (78, 300, 360): p.line([(70 if y > 100 else 112, y), (190 if y > 100 else 148, y)], 4, 0.3)
+    for k in range(5):
+        x = 70 + k * 30; p.line([(x, 170), (x + 14, 200), (x, 230), (x + 14, 260)], 4, 0.35)
+    p.ell(130, 215, 34, 34, 0.5, opacity=0.6, into_mask=False)
+    g, m = p.done(); return g, m, {}
+
+
+def ducat(seed=1):
+    w, h = 170, 170; p = Pic(w, h)
+    p.ell(85, 85, 78, 78, lin(0, 0, 170, 170, 0.92, 0.5))
+    p.ell(85, 85, 62, 62, lin(0, 0, 170, 170, 0.75, 0.55))
+    p.shape(lambda d, s: d.ellipse([30 * s, 30 * s, 140 * s, 140 * s], outline=255, width=int(3 * s)), 0.4, into_mask=False)
+    p.poly([(60, 70), (110, 70), (106, 104), (64, 104)], 0.45, into_mask=False)
+    for x in (64, 85, 106): p.poly([(x - 8, 72), (x, 52), (x + 8, 72)], 0.45, into_mask=False)
+    g, m = p.done(); return g, m, {}
