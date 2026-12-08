@@ -1,0 +1,6 @@
+fonts/
+geo/
+atlas_cache/
+out/
+__pycache__/
+*.png
