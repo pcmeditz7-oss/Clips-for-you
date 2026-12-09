@@ -1,23 +1,37 @@
-"""One engraved paper map of the whole world that wraps around at the 180th meridian (the camera can fly across it).
-Centred on the Atlantic, where the story is. Coastlines: Natural Earth 1:50m (public domain), simplified at this scale."""
+"""Two engraved paper maps in ONE projection (equirectangular, standard parallel ~41°):
+  * the world, wrapping at the 180th meridian (the camera can fly across the Pacific);
+  * a 6x more detailed crop of Europe 1914, laid exactly over the world map, used when the camera zooms in.
+Coastlines and rivers: Natural Earth (public domain). Borders of 1914: aourednik/historical-basemaps (GPL-3.0),
+cut to the Natural Earth coast. Labels are drawn later, in screen space, by mapscene.py."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 import math, json
 import numpy as np, cv2
 from PIL import Image, ImageDraw
-from lib import INK, BOARD, YEL, font
 
-COS = math.cos(math.radians(25))
-MW = 286 * 36                       # map width in px; a multiple of 13 and 22 so every hatch pattern wraps seamlessly
-K = MW / (360 * COS)                # px per degree of latitude (~31.6)
-LAT0, LAT1 = -64.0, 76.0
+COS = 0.75
+MW = 286 * 36                       # world map width in px; a multiple of 13 and 22 so the hatching wraps seamlessly
+K = MW / (360 * COS)                # world px per degree of latitude (~38.1)
+LAT0, LAT1 = -58.0, 78.0
 MH = int(round((LAT1 - LAT0) * K))
-PAD = 320                           # wrap padding for distance fields
+PAD = 320
+R = 6                               # Europe px per world px
+EK = K * R
+E_LON0, E_LON1, E_LAT0, E_LAT1 = -12.0, 48.0, 29.0, 63.0
+EW = int(round((E_LON1 - E_LON0) * COS * EK)); EH = int(round((E_LAT1 - E_LAT0) * EK))
 
 
 def M(lon, lat):
-    """Map px of a lon/lat. Linear in lon (no wrapping): lon 200 lies one copy to the right of lon -160."""
+    """World px of a lon/lat. Linear in lon (no wrapping): lon 200 lies one copy to the right of lon -160."""
     return ((lon + 180) * COS * K, (LAT1 - lat) * K)
+
+
+def ME(lon, lat):
+    """Europe px of a lon/lat."""
+    return ((lon - E_LON0) * COS * EK, (E_LAT1 - lat) * EK)
+
+
+EX0, EY0 = M(E_LON0, E_LAT1)        # world px of the Europe crop's top-left corner
 
 
 def lon_of(x): return x / (COS * K) - 180
@@ -25,122 +39,216 @@ def lon_of(x): return x / (COS * K) - 180
 
 # lon/lat of every place the story touches
 PL = {
-    "tordesillas": (-5.00, 41.50), "lisbon": (-9.14, 38.72), "seville": (-5.98, 37.39), "cadiz": (-6.29, 36.53),
-    "rome": (12.50, 41.90), "genoa": (8.93, 44.41), "valencia": (-0.38, 39.47), "madrid": (-3.70, 40.42),
-    "zaragoza": (-0.88, 41.65), "badajoz": (-6.97, 38.88), "setubal": (-8.89, 38.52), "alcacovas": (-8.15, 38.39),
-    "paris": (2.35, 48.86), "london": (-0.13, 51.51), "amsterdam": (4.90, 52.37),
-    "capeverde": (-23.51, 14.93), "azores": (-28.0, 38.6), "canaries": (-15.5, 28.1), "goodhope": (18.47, -34.36),
-    "calicut": (75.78, 11.25), "goa": (73.83, 15.49), "malacca": (102.25, 2.19), "macau": (113.54, 22.20),
-    "tanegashima": (130.98, 30.6), "ternate": (127.38, 0.79), "mactan": (123.97, 10.29), "manila": (120.98, 14.60),
-    "acapulco": (-99.88, 16.85), "isabela": (-71.08, 19.89), "pascoal": (-39.40, -16.90), "saopaulo": (-46.63, -23.55),
-    "rio": (-43.17, -22.91), "ouropreto": (-43.50, -20.39), "guinea": (-1.0, 5.0),
+    "sarajevo": (18.41, 43.86), "vienna": (16.37, 48.21), "budapest": (19.04, 47.50), "berlin": (13.40, 52.52),
+    "belgrade": (20.46, 44.82), "petersburg": (30.32, 59.94), "paris": (2.35, 48.86), "london": (-0.13, 51.51),
+    "brussels": (4.35, 50.85), "liege": (5.57, 50.63), "leuven": (4.70, 50.88), "dinant": (4.91, 50.26),
+    "mons": (3.95, 50.45), "nieuwpoort": (2.75, 51.13), "ypres": (2.88, 50.85), "bordeaux": (-0.58, 44.84),
+    "constantinople": (28.98, 41.01), "luxembourg": (6.13, 49.61), "tannenberg": (20.13, 53.50), "lemberg": (24.03, 49.84),
+    "cer": (19.45, 44.62), "rome": (12.50, 41.90), "metz": (6.18, 49.12), "strasbourg": (7.75, 48.58),
+    "portsmouth": (-1.09, 50.80), "wilhelmshaven": (8.13, 53.52), "bergen": (5.32, 60.39), "aachen": (6.08, 50.78),
+    "reims": (4.03, 49.26), "verdun": (5.38, 49.16), "amsterdam": (4.90, 52.37), "warsaw": (21.01, 52.23),
+    "prague": (14.42, 50.08), "helsinki": (24.94, 60.17), "riga": (24.11, 56.95), "kiev": (30.52, 50.45),
+    "moscow": (37.62, 55.76), "mulhouse": (7.34, 47.75), "nancy": (6.18, 48.69), "antwerp": (4.40, 51.22),
+    "lome": (1.22, 6.13), "apia": (-171.76, -13.83), "rabaul": (152.17, -4.20), "tsingtao": (120.38, 36.07),
+    "dar": (39.28, -6.79), "delhi": (77.21, 28.61), "ottawa": (-75.70, 45.42), "sydney": (151.21, -33.87),
+    "algiers": (3.06, 36.75), "dakar": (-17.45, 14.69), "tokyo": (139.69, 35.69), "washington": (-77.04, 38.90),
 }
-DOTS = ["tordesillas", "lisbon", "seville", "cadiz", "rome", "genoa", "valencia", "madrid", "zaragoza", "badajoz", "paris", "london",
-        "amsterdam", "calicut", "goa", "malacca", "macau", "ternate", "manila", "acapulco", "isabela", "saopaulo", "rio", "ouropreto"]
+DOTS = ["sarajevo", "vienna", "budapest", "berlin", "belgrade", "petersburg", "paris", "london", "brussels", "liege",
+        "leuven", "dinant", "mons", "nieuwpoort", "ypres", "bordeaux", "constantinople", "luxembourg", "rome",
+        "metz", "strasbourg", "reims", "verdun", "amsterdam", "warsaw", "prague", "antwerp", "lemberg", "moscow"]
+RIVERS = {"Marne", "Seine", "Somme", "Rhein", "Rhine", "Rhin", "Maas", "Mosel", "Danube", "Donau", "Sava", "Drina", "Bosna",
+          "Morava", "Elbe", "Vistula", "Oder", "Thames", "Neman", "Dniester", "Dnepr", "Dnepre", "Prut", "Neva"}
+BIG_RIVERS = {"Danube", "Donau", "Rhein", "Rhine", "Rhin", "Vistula", "Elbe", "Dnepr", "Dnepre"}
+AISNE = [(5.0, 48.95), (4.92, 49.18), (4.72, 49.40), (4.37, 49.51), (4.12, 49.43), (3.90, 49.40), (3.60, 49.37),
+         (3.32, 49.38), (3.05, 49.42), (2.83, 49.42)]
 
 
-def _xy(ring):
-    ring = np.asarray(ring, np.float64)
-    return np.stack([(ring[:, 0] + 180) * COS * K, (LAT1 - ring[:, 1]) * K], 1)
+def _features(fname):
+    return json.load(open(os.path.join(HERE, "geo", fname)))["features"]
 
 
-def _rings(holes=False):
-    land = json.load(open(os.path.join(HERE, "geo/ne_50m_land.geojson")))
+def _polys(geom):
+    return [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+
+
+def _land_rings(holes=False):
     out = []
-    for ft in land["features"]:
-        g = ft["geometry"]; polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
-        for poly in polys:
+    for ft in _features("ne_50m_land.geojson"):
+        for poly in _polys(ft["geometry"]):
             for ring in (poly[1:] if holes else poly[:1]):
-                r = np.asarray(ring, np.float64)
-                if r[:, 1].max() < LAT0 - 3 or r[:, 1].min() > LAT1 + 3: continue
-                out.append((r, _xy(r)))
+                out.append(np.asarray(ring, np.float64))
     return out
 
 
-def _country(names, keep=lambda lon, lat: True):
-    c = json.load(open(os.path.join(HERE, "geo/ne_50m_admin_0_countries.geojson")))
-    out = []
-    for ft in c["features"]:
-        if ft["properties"]["ADMIN"] not in names: continue
-        g = ft["geometry"]; polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
-        for poly in polys:
-            r = np.asarray(poly[0], np.float64)
-            if keep(r[:, 0].mean(), r[:, 1].mean()): out.append(_xy(r))
-    return out
+def _proj(P, ring):
+    ring = np.asarray(ring, np.float64); x, y = P(ring[:, 0], ring[:, 1])
+    return np.stack([x, y], 1)
 
 
-def _iberian_border():
-    """Castile/Portugal: the only land border drawn (it already existed in 1494)."""
-    b = json.load(open(os.path.join(HERE, "geo/ne_50m_admin_0_boundary_lines_land.geojson")))
-    out = []
-    for ft in b["features"]:
-        g = ft["geometry"]; lines = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
-        for ln in lines:
-            a = np.asarray(ln, np.float64)
-            if a[:, 0].min() > -9.6 and a[:, 0].max() < -6.0 and a[:, 1].min() > 36.8 and a[:, 1].max() < 42.3: out.append(_xy(a))
-    return out
-
-
-# regions that paint yellow (each: country names + filter), kept as small crops
-REGIONS = {
-    "iberia": (("Spain", "Portugal"), lambda lo, la: la > 35.5 and lo > -10, None),
-    "brazil_east": (("Brazil",), lambda lo, la: True, -46.5),
-    "brazil": (("Brazil",), lambda lo, la: True, None),
-    "moluccas": (("Indonesia",), lambda lo, la: 124 < lo < 129.6 and -2.6 < la < 3, None),
-    "philippines": (("Philippines",), lambda lo, la: True, None),
-}
-
-
-def _poly_mask(polys, x0, y0, w, h):
+def _mask(polys, w, h, scale=1.0):
     im = Image.new("L", (w, h), 0); d = ImageDraw.Draw(im)
-    for p in polys: d.polygon([(x - x0, y - y0) for x, y in p], fill=255)
+    for p in polys:
+        if len(p) > 2: d.polygon([(x * scale, y * scale) for x, y in p], fill=255)
     return np.asarray(im) > 127
 
 
-def build(cache=None):
-    cache = cache or os.path.join(HERE, "atlas_cache")
-    os.makedirs(cache, exist_ok=True)
-    f0 = f"{cache}/map0.png"
-    if os.path.exists(f0): return load(cache)
-    w, h = MW, MH
-    rings = _rings(); hl = _rings(True)
-    land = Image.new("L", (w, h), 0); d = ImageDraw.Draw(land)
-    for _, r in rings: d.polygon([tuple(p) for p in r], fill=255)
-    for _, r in hl: d.polygon([tuple(p) for p in r], fill=0)
-    land = np.asarray(land) > 127
-    feat = _poly_mask(_country(("Spain", "Portugal"), REGIONS["iberia"][1]), 0, 0, w, h) & land
-    # distance to land, computed on a wrapped strip so the coast lines continue across the seam
-    lp = np.concatenate([land[:, -PAD:], land, land[:, :PAD]], 1)
-    dist = cv2.distanceTransform((~lp).astype(np.uint8), cv2.DIST_L2, 5)[:, PAD:PAD + w]
+def _hist(names):
+    """Outer rings of 1914 polities by NAME."""
+    out = []
+    for ft in _features("world_1914.geojson"):
+        if ft["properties"]["NAME"] in names:
+            for poly in _polys(ft["geometry"]): out.append(np.asarray(poly[0], np.float64))
+    return out
+
+
+def _ne(names):
+    out = []
+    for ft in _features("ne_50m_admin_0_countries.geojson"):
+        if ft["properties"]["ADMIN"] in names:
+            for poly in _polys(ft["geometry"]): out.append(np.asarray(poly[0], np.float64))
+    return out
+
+
+ALSACE = [(5.85, 49.52), (6.55, 49.52), (6.95, 49.22), (7.70, 49.06), (8.25, 48.98), (7.65, 47.55), (7.05, 47.38), (5.85, 47.38)]
+GNG = [(140.8, -1.5), (160, -1.5), (160, -7.2), (150, -7.8), (147.5, -8.3), (144, -7.6), (140.8, -6.4)]
+# yellow paint layers: name -> (atlas, source, names, clip polygon in lon/lat or None)
+REGIONS = {
+    "central": ("E", "h", ("German Empire", "Austro-Hungarian Empire"), None),
+    "germany": ("E", "h", ("German Empire",), None),
+    "ah": ("E", "h", ("Austro-Hungarian Empire",), None),
+    "bosnia": ("E", "n", ("Bosnia and Herzegovina",), None),
+    "serbia": ("E", "h", ("Serbia",), None),
+    "belgium": ("E", "h", ("Belgium",), None),
+    "alsace": ("E", "h", ("German Empire",), ALSACE),
+    "eprussia": ("E", "h", ("German Empire",), [(18.5, 55.5), (23.5, 55.5), (23.5, 53.2), (18.5, 53.2)]),
+    "russia_e": ("E", "h", ("Russian Empire", "Grand Duchy of Finland"), None),
+    "france": ("E", "h", ("France",), [(-6, 52), (10, 52), (10, 41), (-6, 41)]),
+    "britain": ("E", "h", ("United Kingdom of Great Britain and Ireland",), None),
+    "colonies": ("W", "h", ("Togoland", "Kamerun", "German E. Africa (Tanganyika)", "German South-West Africa", "Samoa"), None),
+    "gng": ("W", "n", ("Papua New Guinea",), GNG),
+    "empires4": ("W", "h", ("German Empire", "Austro-Hungarian Empire", "Russian Empire", "Grand Duchy of Finland", "Ottoman Empire"),
+                 [(-10, 72), (60, 72), (60, 12), (-10, 12)]),
+}
+
+
+def _dash_line(d, pts, wd, on_len, period, fill=255):
+    q = np.asarray(pts, np.float64)
+    if len(q) < 2: return
+    seg = np.hypot(*np.diff(q, axis=0).T); L = np.concatenate([[0], np.cumsum(seg)])
+    if L[-1] < 1: return
+    s = np.arange(0, L[-1], 2.0); px, py = np.interp(s, L, q[:, 0]), np.interp(s, L, q[:, 1]); on = (s % period) < on_len
+    run = []
+    for i in range(len(s)):
+        if on[i]: run.append((px[i], py[i]))
+        elif run:
+            if len(run) > 1: d.line(run, fill=fill, width=wd)
+            run = []
+    if len(run) > 1: d.line(run, fill=fill, width=wd)
+
+
+def _borders(P, w, h, sub, wd, on_len, period, d, bbox=None):
+    """Dashed land borders between 1914 polities, drawn once each (from the lower-numbered side)."""
+    lw, lh = w // sub, h // sub
+    feats = [ft for ft in _features("world_1914.geojson")]
+    lab = np.zeros((lh, lw), np.int32)
+    im = Image.new("I", (lw, lh), 0); dd = ImageDraw.Draw(im)
+    for i, ft in enumerate(feats):
+        for poly in _polys(ft["geometry"]):
+            xy = _proj(P, poly[0]) / sub
+            if bbox is not None:
+                if xy[:, 0].max() < -50 or xy[:, 0].min() > lw + 50 or xy[:, 1].max() < -50 or xy[:, 1].min() > lh + 50: continue
+            if len(xy) > 2: dd.polygon([tuple(p) for p in xy], fill=i + 1)
+    lab = np.asarray(im, np.int32)
+    land = np.zeros((lh, lw), np.uint8); im2 = Image.new("L", (lw, lh), 0); d2 = ImageDraw.Draw(im2)
+    for r in _land_rings():
+        xy = _proj(P, r) / sub
+        if xy[:, 0].max() < 0 or xy[:, 0].min() > lw or xy[:, 1].max() < 0 or xy[:, 1].min() > lh: continue
+        if len(xy) > 2: d2.polygon([tuple(p) for p in xy], fill=255)
+    land = np.asarray(im2) > 127
+    # fill land the 1914 polygons miss with the nearest polity
+    src = np.where(lab > 0, 0, 255).astype(np.uint8)
+    _, near = cv2.distanceTransformWithLabels(src, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    ys, xs = np.nonzero(lab > 0)
+    lut = np.zeros(len(ys) + 1, np.int32); lut[1:] = lab[ys, xs]     # labels are numbered in scan order
+    full = np.where(land, lut[near], 0)
+    full = cv2.medianBlur(full.astype(np.uint16), 5).astype(np.int32) * land
+    for i in np.unique(full):
+        if i == 0: continue
+        m = (full == i).astype(np.uint8)
+        cs, _ = cv2.findContours(m, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+        for c in cs:
+            c = c[:, 0, :].astype(np.float64)
+            if len(c) < 8: continue
+            # outward neighbour label for every contour point
+            ctr = np.roll(c, -2, 0) - np.roll(c, 2, 0); nx, ny = ctr[:, 1], -ctr[:, 0]; nn = np.hypot(nx, ny) + 1e-9
+            ox = np.clip((c[:, 0] + nx / nn * 2.5).round().astype(int), 0, lw - 1); oy = np.clip((c[:, 1] + ny / nn * 2.5).round().astype(int), 0, lh - 1)
+            ix = np.clip((c[:, 0] - nx / nn * 2.5).round().astype(int), 0, lw - 1); iy = np.clip((c[:, 1] - ny / nn * 2.5).round().astype(int), 0, lh - 1)
+            o1, o2 = full[oy, ox], full[iy, ix]
+            other = np.where(o1 != i, o1, o2)
+            keep = (other > i)
+            run = []
+            k = cv2.GaussianBlur(c.reshape(-1, 1, 2).astype(np.float32), (1, 9), 0).reshape(-1, 2) if len(c) > 12 else c
+            for j in range(len(c)):
+                if keep[j]: run.append((k[j, 0] * sub + sub / 2, k[j, 1] * sub + sub / 2))
+                else:
+                    if len(run) > 3: _dash_line(d, run, wd, on_len, period)
+                    run = []
+            if len(run) > 3: _dash_line(d, run, wd, on_len, period)
+
+
+def _ink_base(land, dists, wds, wave_period, wave_amp, wave_far, hatch, hatch_w, hatch_v, wrap):
+    h, w = land.shape
+    if wrap:
+        lp = np.concatenate([land[:, -PAD:], land, land[:, :PAD]], 1)
+        dist = cv2.distanceTransform((~lp).astype(np.uint8), cv2.DIST_L2, 5)[:, PAD:PAD + w]
+    else:
+        dist = cv2.distanceTransform((~land).astype(np.uint8), cv2.DIST_L2, 5)
     inkm = np.zeros((h, w), np.float32)
-    for d0, wd in [(8, 2.2), (19, 1.8), (32, 1.5), (48, 1.3)]:
+    for d0, wd in zip(dists, wds):
         inkm = np.maximum(inkm, np.clip(1 - np.abs(dist - d0) / wd, 0, 1) * 0.85)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    wav = np.abs(((yy + 4 * np.sin(xx * 2 * math.pi * 36 / w)) % 22) - 11) < 1.1
-    inkm = np.maximum(inkm, wav * (dist > 64) * 0.42); del wav, dist
-    h1 = np.abs(((xx + yy) % 13) - 6.5) < 1.2
-    inkm = np.maximum(inkm, feat * h1 * 0.7); del h1
-    h2 = np.abs(((xx - yy) % 13) - 6.5) < 1.1
-    inkm = np.maximum(inkm, feat * h2 * 0.45); del h2
-    inkm = np.maximum(inkm, (land & ~feat) * (np.abs(((xx + yy * 0.3) % 22) - 11) < 1.0) * 0.38)
+    wav = np.abs(((yy + wave_amp * np.sin(xx * 2 * math.pi / (wave_period * 13))) % wave_period) - wave_period / 2) < wave_period / 20
+    inkm = np.maximum(inkm, wav * (dist > wave_far) * 0.42); del wav, dist
+    inkm = np.maximum(inkm, land * (np.abs(((xx + yy * 0.3) % hatch) - hatch / 2) < hatch_w) * hatch_v)
     del xx, yy
-    im = Image.fromarray((inkm * 255).astype(np.uint8)); del inkm
-    d = ImageDraw.Draw(im)
+    return Image.fromarray((inkm * 255).astype(np.uint8))
 
-    def dash(q, wd, on_len=22, period=40):
-        res = np.asarray(q, np.float64); seg = np.hypot(*np.diff(res, axis=0).T); L = np.concatenate([[0], np.cumsum(seg)])
-        s = np.arange(0, L[-1], 2.0); px, py = np.interp(s, L, res[:, 0]), np.interp(s, L, res[:, 1]); on = (s % period) < on_len
-        for i in range(1, len(s)):
-            if on[i]: d.line([(px[i - 1], py[i - 1]), (px[i], py[i])], fill=255, width=wd)
-    for lon in range(-180, 180, 10): dash([M(lon, LAT1), M(lon, LAT0)], 2)
-    for lat in range(-60, 71, 10): dash([(0, M(0, lat)[1]), (w, M(0, lat)[1])], 2)
-    # coastlines (segments lying on the 180th meridian are Natural Earth's cut, not coast)
-    for raw, r in rings + hl:
+
+def _yellow(P, land, polys, clip, rng_, sub_scale):
+    allp = np.vstack(polys); x0, y0 = (allp.min(0) - 30).astype(int); x1, y1 = (allp.max(0) + 30).astype(int)
+    h, w = land.shape
+    x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(w, x1), min(h, y1)
+    m = _mask([p - (x0, y0) for p in polys], x1 - x0, y1 - y0) & land[y0:y1, x0:x1]
+    if clip is not None: m &= _mask([_proj(P, clip) - (x0, y0)], x1 - x0, y1 - y0)
+    ys, xs = np.nonzero(m)
+    if not len(xs): return None
+    bx0, by0, bx1, by1 = xs.min() - 20, ys.min() - 20, xs.max() + 20, ys.max() + 20
+    bx0, by0 = max(0, bx0), max(0, by0)
+    m = m[by0:by1, bx0:bx1]; x0 += bx0; y0 += by0
+    cm = cv2.resize(m.astype(np.uint8) * 255, (max(1, m.shape[1] // sub_scale), max(1, m.shape[0] // sub_scale)), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    st = cv2.blur(rng_.normal(0, 1, cm.shape).astype(np.float32), (61, 3)); st /= st.std() + 1e-6
+    rough = cv2.GaussianBlur(rng_.normal(0, 1, cm.shape).astype(np.float32), (0, 0), 4)
+    am = np.clip(cv2.GaussianBlur(cm, (0, 0), 1.5) * 1.2 + rough * 0.25 - 0.1, 0, 1) * (cv2.GaussianBlur(cm, (0, 0), 3) > 0.02)
+    am *= 1 - 0.35 * (cv2.GaussianBlur(rng_.normal(0, 1, cm.shape).astype(np.float32), (0, 0), 1.0) > 0.7)
+    shade = np.clip(1 + 0.05 * st, 0.85, 1.1)
+    return am.astype(np.float16), shade.astype(np.float16), (int(x0), int(y0))
+
+
+def build_world(cache):
+    P = M; w, h = MW, MH
+    rings = [_proj(P, r) for r in _land_rings()]; hl = [_proj(P, r) for r in _land_rings(True)]
+    raws = _land_rings() + _land_rings(True)
+    land = _mask(rings, w, h) & ~_mask(hl, w, h)
+    im = _ink_base(land, (8, 19, 32, 48), (2.2, 1.8, 1.5, 1.3), 22, 4, 64, 22, 1.0, 0.38, True)
+    d = ImageDraw.Draw(im)
+    for lon in range(-180, 180, 10): _dash_line(d, [M(lon, LAT1), M(lon, LAT0)], 2, 22, 40)
+    for lat in range(-50, 71, 10): _dash_line(d, [(0, M(0, lat)[1]), (w, M(0, lat)[1])], 2, 22, 40)
+    _borders(P, w, h, 2, 2, 10, 18, d)
+    for raw, r in zip(raws, rings + hl):
         if len(r) < 4: continue
         q = np.vstack([r, r[:1]]); rq = np.vstack([raw, raw[:1]])
-        wd = 6 if np.ptp(r[:, 0]) > 60 else 4
-        seam = np.abs(np.abs(rq[:, 0]) - 180) < 1e-6
-        cut = seam[:-1] & seam[1:]
+        wd = 5 if np.ptp(r[:, 0]) > 60 else 3
+        seam = np.abs(np.abs(rq[:, 0]) - 180) < 1e-6; cut = seam[:-1] & seam[1:]
         run = [tuple(q[0])]
         for i in range(len(q) - 1):
             if cut[i]:
@@ -148,72 +256,94 @@ def build(cache=None):
                 run = [tuple(q[i + 1])]
             else: run.append(tuple(q[i + 1]))
         if len(run) > 1: d.line(run, fill=255, width=wd, joint="curve")
-    for b in _iberian_border(): dash([tuple(p) for p in b], 4, 14, 26)
-    for n in DOTS:
-        x, y = M(*PL[n]); d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=255)
-    # compass rose in the southern Indian Ocean
-    cx, cy = M(78, -42); R = 170
-    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=255, width=4); d.ellipse([cx - R * .8, cy - R * .8, cx + R * .8, cy + R * .8], outline=255, width=2)
-    for k in range(8):
-        a = k * math.pi / 4 - math.pi / 2; rr = R * (1.3 if k % 2 == 0 else 0.8)
-        tip = (cx + math.cos(a) * rr, cy + math.sin(a) * rr)
-        l = (cx + math.cos(a + 0.35) * R * .2, cy + math.sin(a + 0.35) * R * .2); r_ = (cx + math.cos(a - 0.35) * R * .2, cy + math.sin(a - 0.35) * R * .2)
-        d.polygon([tip, l, (cx, cy)], fill=255); d.line([tip, r_, (cx, cy)], fill=255, width=3)
-
-    def label(text, lon, lat, fname, size, sp):
-        f = font(fname, size); x, y = M(lon, lat)
-        tw = sum(f.getlength(c) for c in text) + sp * (len(text) - 1); x -= tw / 2
-        for c in text:
-            d.text((x, y), c, font=f, fill=235); x += f.getlength(c) + sp
-    label("ATLANTIC  OCEAN", -32, 31, "italic", 92, 16)
-    label("PACIFIC  OCEAN", -128, -10, "italic", 110, 20)
-    label("PACIFIC  OCEAN", 172, 22, "italic", 92, 16)
-    label("INDIAN  OCEAN", 78, -18, "italic", 100, 18)
-    label("SOUTH  CHINA  SEA", 114, 14.5, "italic", 34, 6)
-    label("MEDITERRANEAN", 20, 34.3, "italic", 34, 6)
-    label("AFRICA", 20, 8, "serif", 100, 26)
-    label("ARABIA", 46, 24, "serif", 54, 12)
-    label("INDIA", 78, 24, "serif", 58, 14)
-    label("CHINA", 104, 34, "serif", 70, 18)
-    label("JAPAN", 142, 44, "serif", 34, 8)
-    label("CASTILE", -2.6, 38.9, "serif", 34, 7)
-    label("PORTUGAL", -15.5, 41.6, "serif", 30, 6)
     a = np.asarray(im, np.float32) / 255
-    gray = (255 - a * 230).astype(np.uint8)
-    cv2.imwrite(f0, gray)
-    # yellow paint layers at half resolution, each a crop: alpha + streaky shade
+    cv2.imwrite(f"{cache}/world0.png", (255 - a * 230).astype(np.uint8))
+    return land
+
+
+def build_europe(cache):
+    P = ME; w, h = EW, EH
+    inb = lambda xy: not (xy[:, 0].max() < -100 or xy[:, 0].min() > w + 100 or xy[:, 1].max() < -100 or xy[:, 1].min() > h + 100)
+    rings = [r for r in (_proj(P, q) for q in _land_rings()) if inb(r)]
+    hl = [r for r in (_proj(P, q) for q in _land_rings(True)) if inb(r)]
+    land = _mask(rings, w, h) & ~_mask(hl, w, h)
+    im = _ink_base(land, (24, 60, 100, 150), (3.6, 3.2, 3.0, 2.8), 70, 12, 190, 64, 2.6, 0.36, False)
+    d = ImageDraw.Draw(im)
+    for lon in range(-10, 50, 5): _dash_line(d, [ME(lon, E_LAT1), ME(lon, E_LAT0)], 4, 60, 108)
+    for lat in range(30, 64, 5): _dash_line(d, [ME(E_LON0, lat), ME(E_LON1, lat)], 4, 60, 108)
+    # rivers (Natural Earth 10m) + the Aisne by hand
+    for fname in ("ne_10m_rivers_lake_centerlines.geojson", "ne_10m_rivers_europe.geojson"):
+        for ft in _features(fname):
+            g = ft["geometry"]
+            if g is None: continue
+            lines = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+            nm = ft["properties"].get("name") or ""
+            if nm not in RIVERS: continue
+            for ln in lines:
+                xy = _proj(P, ln)
+                if not inb(xy) or len(xy) < 2: continue
+                d.line([tuple(p) for p in xy], fill=200, width=7 if nm in BIG_RIVERS else 5, joint="curve")
+    d.line([tuple(p) for p in _proj(P, AISNE)], fill=200, width=5, joint="curve")
+    _borders(P, w, h, 4, 9, 40, 70, d, bbox=True)
+    for r in rings + hl:
+        if len(r) < 4: continue
+        d.line([tuple(p) for p in np.vstack([r, r[:1]])], fill=255, width=12 if np.ptp(r[:, 0]) > 400 else 8, joint="curve")
+    for n in DOTS:
+        x, y = ME(*PL[n]); d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=255)
+    a = np.asarray(im, np.float32) / 255
+    cv2.imwrite(f"{cache}/eu0.png", (255 - a * 230).astype(np.uint8))
+    # feather for laying the crop over the world map
+    fh, fw = h // 8, w // 8
+    yy, xx = np.mgrid[0:fh, 0:fw].astype(np.float32)
+    e = np.minimum.reduce([xx, fw - 1 - xx, yy, fh - 1 - yy])
+    np.save(f"{cache}/eu_feather.npy", np.clip(e / 50, 0, 1).astype(np.float32))
+    return land
+
+
+def build(cache=None):
+    cache = cache or os.path.join(HERE, "atlas_cache")
+    os.makedirs(cache, exist_ok=True)
+    if os.path.exists(f"{cache}/eu0.png") and os.path.exists(f"{cache}/yel.json"): return load(cache)
+    lands = {"W": build_world(cache), "E": build_europe(cache)}
     r = np.random.default_rng(5); meta = {}
-    for name, (names, keep, east_of) in REGIONS.items():
-        polys = _country(names, keep)
-        allp = np.vstack(polys); x0, y0 = (allp.min(0) - 30).astype(int); x1, y1 = (allp.max(0) + 30).astype(int)
-        m = _poly_mask(polys, x0, y0, x1 - x0, y1 - y0) & land[max(0, y0):y1, max(0, x0):x1][:y1 - y0, :x1 - x0]
-        if east_of is not None:
-            xs = np.arange(x0, x1) / (COS * K) - 180
-            m &= (xs >= east_of)[None, :]
-        cm = cv2.resize(m.astype(np.uint8) * 255, ((x1 - x0) // 2, (y1 - y0) // 2), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-        st = cv2.blur(r.normal(0, 1, cm.shape).astype(np.float32), (61, 3)); st /= st.std() + 1e-6
-        rough = cv2.GaussianBlur(r.normal(0, 1, cm.shape).astype(np.float32), (0, 0), 4)
-        am = np.clip(cv2.GaussianBlur(cm, (0, 0), 1.5) * 1.2 + rough * 0.25 - 0.1, 0, 1) * (cv2.GaussianBlur(cm, (0, 0), 3) > 0.02)
-        am *= 1 - 0.35 * (cv2.GaussianBlur(r.normal(0, 1, cm.shape).astype(np.float32), (0, 0), 1.0) > 0.7)
-        shade = np.clip(1 + 0.05 * st, 0.85, 1.1)
-        np.save(f"{cache}/yel_{name}_a.npy", am.astype(np.float16)); np.save(f"{cache}/yel_{name}_s.npy", shade.astype(np.float16))
-        meta[name] = [int(x0), int(y0)]
+    for name, (at, src, names, clip) in REGIONS.items():
+        P = ME if at == "E" else M
+        raw = _hist(names) if src == "h" else _ne(names)
+        polys = [_proj(P, q) for q in raw]
+        if at == "E":
+            h, w = lands["E"].shape
+            polys = [p for p in polys if not (p[:, 0].max() < 0 or p[:, 0].min() > w or p[:, 1].max() < 0 or p[:, 1].min() > h)]
+        res = _yellow(P, lands[at], polys, clip, r, 4 if at == "E" else 2)
+        if res is None: print("empty region", name); continue
+        am, sh, o = res
+        np.save(f"{cache}/yel_{name}_a.npy", am); np.save(f"{cache}/yel_{name}_s.npy", sh)
+        meta[name] = [at, o[0], o[1], 4 if at == "E" else 2]
     json.dump(meta, open(f"{cache}/yel.json", "w"))
     return load(cache)
 
 
 def load(cache=None):
     cache = cache or os.path.join(HERE, "atlas_cache")
-    g0 = cv2.imread(f"{cache}/map0.png", cv2.IMREAD_GRAYSCALE)
-    mips = [g0]
-    for _ in range(3): mips.append(cv2.resize(mips[-1], (mips[-1].shape[1] // 2, mips[-1].shape[0] // 2), interpolation=cv2.INTER_AREA))
+    out = {}
+    for nm in ("world", "eu"):
+        g0 = cv2.imread(f"{cache}/{nm}0.png", cv2.IMREAD_GRAYSCALE)
+        mips = [g0]
+        for _ in range(3): mips.append(cv2.resize(mips[-1], (mips[-1].shape[1] // 2, mips[-1].shape[0] // 2), interpolation=cv2.INTER_AREA))
+        out[nm] = mips
+    feather = np.load(f"{cache}/eu_feather.npy")
     meta = json.load(open(f"{cache}/yel.json"))
-    yel = {n: (np.load(f"{cache}/yel_{n}_a.npy").astype(np.float32), np.load(f"{cache}/yel_{n}_s.npy").astype(np.float32), tuple(o))
-           for n, o in meta.items()}
-    return mips, yel
+    yel = {}
+    for n, (at, x0, y0, sub) in meta.items():
+        a = np.load(f"{cache}/yel_{n}_a.npy").astype(np.float32); s = np.load(f"{cache}/yel_{n}_s.npy").astype(np.float32)
+        if at == "E":   # store origin and pixel size in WORLD px
+            yel[n] = (a, s, (EX0 + x0 / R, EY0 + y0 / R), sub / R)
+        else:
+            yel[n] = (a, s, (float(x0), float(y0)), float(sub))
+    return out["world"], out["eu"], feather, yel
 
 
 if __name__ == "__main__":
     import time; t = time.time()
-    mips, yel = build(); print(MW, MH, K, time.time() - t)
-    cv2.imwrite(os.path.join(HERE, "out_atlas_preview.png"), mips[2])
+    w, e, fe, yel = build(); print(MW, MH, K, EW, EH, time.time() - t)
+    cv2.imwrite(os.path.join(HERE, "out_atlas_world.png"), w[2])
+    cv2.imwrite(os.path.join(HERE, "out_atlas_eu.png"), e[3])
