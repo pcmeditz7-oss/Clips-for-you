@@ -982,3 +982,54 @@ def museum():
     p.poly([(270, 320), (370, 320), (370, 420), (270, 420)], 0.25)
     p.poly([(20, 412), (620, 412), (630, 440), (10, 440)], 0.35)
     g, m = p.done(); return g, m, {}
+
+
+def sarajevo_plan():
+    """Stylised street plan of central Sarajevo, 1914, engraved on paper. 1700 x 880.
+    Miljacka west-east; Appel Quay on its north bank; Cumurija and Latin bridges; Franz Joseph St north from the Latin Bridge; town hall east."""
+    import lib
+    w, h = 1700, 880; S2 = 2; r = np.random.default_rng(14)
+    im = Image.new("L", (w * S2, h * S2), 0); d = ImageDraw.Draw(im)
+    def P_(pts): return [(x * S2, y * S2) for x, y in pts]
+    def ry(x): return 590 + 14 * math.sin(x / 260)                          # river centre line
+    # city blocks north of the quay, and south of the river (outlined, hatched)
+    for (x0, y0, x1, y1) in [(40, 300, 260, 470), (290, 330, 520, 470), (550, 310, 760, 470), (840, 290, 1100, 470), (1130, 300, 1210, 470),
+                             (1430, 280, 1530, 470), (40, 90, 300, 270), (330, 110, 620, 300), (650, 80, 1000, 270), (1030, 70, 1210, 270),
+                             (1270, 60, 1560, 250), (60, 700, 380, 860), (420, 690, 770, 860), (860, 700, 1180, 860), (1300, 690, 1650, 860)]:
+        x0 += r.uniform(-8, 8); x1 += r.uniform(-8, 8)
+        d.rectangle(P_([(x0, y0), (x1, y1)]), outline=255, width=3 * S2)
+        for k in range(int(x0) + 10, int(x1), 14):
+            d.line(P_([(k, y0 + 6), (k - 0, y1 - 6)]), fill=110, width=S2)
+    # the river: two banks and engraved water lines
+    xs = np.arange(0, w + 1, 10)
+    for off in (-34, 34):
+        d.line(P_([(x, ry(x) + off) for x in xs]), fill=255, width=4 * S2)
+    for off in range(-24, 26, 8):
+        for x in range(0, w, 60):
+            xx = x + r.uniform(0, 30); d.line(P_([(xx, ry(xx) + off), (xx + 26, ry(xx + 26) + off)]), fill=150, width=S2)
+    # Appel Quay: double road line
+    for y in (500, 540):
+        d.line(P_([(0, y), (1640, y)]), fill=255, width=3 * S2)
+    # Franz Joseph Street going north from the Latin Bridge corner
+    for x in (1220, 1262):
+        d.line(P_([(x, 500), (x, 0)]), fill=255, width=3 * S2)
+    # bridges
+    for bx, wd in ((800, 34), (1241, 40)):
+        for dx in (-wd / 2, wd / 2):
+            d.line(P_([(bx + dx, 540), (bx + dx, ry(bx) + 40)]), fill=255, width=4 * S2)
+    # town hall at the east end
+    d.rectangle(P_([(1560, 330), (1690, 470)]), fill=200, outline=255, width=4 * S2)
+    # labels
+    fl = lib.font("elite", 22 * S2); fi = lib.font("italic", 34 * S2)
+    d.text((40 * S2, 508 * S2), "A P P E L   Q U A Y", fill=255, font=fl)
+    d.text((360 * S2, (ry(360) - 18) * S2), "Miljacka", fill=255, font=fi)
+    d.text((740 * S2, 650 * S2), "ĆUMURIJA BR.", fill=255, font=fl)
+    d.text((1150 * S2, 650 * S2), "LATIN BRIDGE", fill=255, font=fl)
+    d.text((1276 * S2, 380 * S2), "FRANZ", fill=255, font=fl); d.text((1276 * S2, 408 * S2), "JOSEPH ST.", fill=255, font=fl)
+    d.text((1556 * S2, 290 * S2), "TOWN HALL", fill=255, font=fl)
+    d.text((1600 * S2, 30 * S2), "N", fill=255, font=lib.font("serifb", 40 * S2))
+    d.line(P_([(1660, 80), (1660, 20)]), fill=255, width=4 * S2); d.polygon(P_([(1648, 34), (1660, 12), (1672, 34)]), fill=255)
+    ink = cv2.resize(np.asarray(im, np.float32) / 255, (w, h), interpolation=cv2.INTER_AREA)
+    g, m = _paper(w, h, 21, ink)
+    return g, m, {"west": (60, 520), "bomb": (800, 520), "corner": (1241, 520), "hall": (1590, 520), "princip": (1205, 470),
+                  "fjs": (1241, 400), "river_b": (830, 600)}
