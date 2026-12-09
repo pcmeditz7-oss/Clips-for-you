@@ -59,3 +59,9 @@ Working title on screen: *ONE WRONG TURN*
 - [Britannica: First Battle of the Marne](https://www.britannica.com/event/First-Battle-of-the-Marne) · [History.com: The First Battle of the Marne](https://www.history.com/articles/the-first-battle-of-the-marne-100-years-ago) · [World History Encyclopedia: First Battle of the Marne](https://www.worldhistory.org/article/2891/first-battle-of-the-marne/)
 - John Horne and Alan Kramer, *German Atrocities, 1914: A History of Denial* (Yale, 2001)
 - Christopher Clark, *The Sleepwalkers* (2012) · Margaret MacMillan, *The War That Ended Peace* (2013) · T. G. Otte, *July Crisis* (Cambridge, 2014)
+
+## Map data
+
+- 1914 borders: [historical-basemaps](https://github.com/aourednik/historical-basemaps) by André Ourednik and contributors, `world_1914.geojson` (GPL-3.0). Used as source data for the engraved borders; boundaries are simplified and approximate.
+- Land, coastlines, rivers and the modern outline used to clip Bosnia and New Guinea: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+- The Western Front line of December 1914, the Aisne and the Sarajevo street plan are hand-traced approximations for illustration, not survey data.
