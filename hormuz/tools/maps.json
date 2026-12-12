@@ -1,0 +1,10 @@
+{
+  "gulf":       { "service": "World_Imagery",       "z": 6,  "lon_min": 30.0, "lon_max": 74.0,  "lat_min": 8.0,   "lat_max": 40.0 },
+  "hormuz":     { "service": "World_Imagery",       "z": 9,  "lon_min": 52.5, "lon_max": 60.5,  "lat_min": 23.5,  "lat_max": 29.5 },
+  "musandam":   { "service": "World_Imagery",       "z": 11, "lon_min": 55.6, "lon_max": 57.4,  "lat_min": 25.6,  "lat_max": 27.2 },
+  "asia":       { "service": "World_Imagery",       "z": 5,  "lon_min": 15.0, "lon_max": 150.0, "lat_min": -20.0, "lat_max": 58.0 },
+  "india":      { "service": "World_Imagery",       "z": 6,  "lon_min": 45.0, "lon_max": 95.0,  "lat_min": 2.0,   "lat_max": 34.0 },
+  "relief_me":  { "service": "World_Shaded_Relief", "z": 6,  "lon_min": 26.0, "lon_max": 92.0,  "lat_min": 2.0,   "lat_max": 44.0 },
+  "relief_hz":  { "service": "World_Shaded_Relief", "z": 8,  "lon_min": 50.0, "lon_max": 62.0,  "lat_min": 22.0,  "lat_max": 30.5 },
+  "relief_world": { "service": "World_Shaded_Relief", "z": 4, "lon_min": -20.0, "lon_max": 160.0, "lat_min": -45.0, "lat_max": 70.0 }
+}
