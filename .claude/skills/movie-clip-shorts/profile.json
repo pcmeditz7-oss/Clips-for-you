@@ -1,0 +1,18 @@
+{
+  "name": "Your Channel",
+  "handle": "@yourchannel",
+  "avatar": "",
+  "verified": false,
+  "watermark": false,
+  "style": "fact",
+  "style_file": "",
+  "cams": "",
+  "duration": 13,
+  "shots": "auto",
+  "music": "trending",
+  "own_song": "",
+  "reference_channels": ["https://www.youtube.com/@Scroll-Spheres"],
+  "competitors": [],
+  "movies_dir": "",
+  "setup_done": true
+}

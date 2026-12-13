@@ -1,0 +1,4 @@
+{
+  "cookies_from_browser": "",
+  "_note": "Empty = no browser sign-in (works with an up-to-date yt-dlp). Only if YouTube's bot check returns, and only with the user's OK: \"firefox\" (Chrome/Edge/Brave cookies are locked on Windows)."
+}

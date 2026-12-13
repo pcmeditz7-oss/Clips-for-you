@@ -1,0 +1,8 @@
+Fonts (all SIL Open Font License 1.1 - full texts next to the font files)
+- Anton (Anton-Regular.ttf) - The Anton Project Authors, see Anton-OFL.txt
+- Inter / Inter Display - The Inter Project Authors, see Inter-OFL.txt
+- Fira Sans / Fira Sans Condensed - The Mozilla Foundation and Telefonica S.A., see OFL-FiraSans.txt
+- Source Sans 3 - Adobe, see OFL-SourceSans3.txt
+Emoji
+- Twemoji graphics (assets/emoji/*.png) - Copyright Twitter, Inc and other contributors,
+  CC-BY 4.0 https://creativecommons.org/licenses/by/4.0/ (jdecked/twemoji fork)

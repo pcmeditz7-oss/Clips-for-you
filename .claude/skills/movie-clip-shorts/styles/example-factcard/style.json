@@ -1,0 +1,17 @@
+{
+  "name": "example-factcard",
+  "reference": "worked example: a style file finished from style_tool.py's starter (fact-card look)",
+  "fps": 30,
+  "background": "#000000",
+  "clip": {"x": 0, "y": 856, "w": 1080, "h": 680},
+  "watermark": false,
+  "elements": [
+    {"type": "profile", "center": true, "y": 168, "avatar": 126, "name_size": 50, "handle_size": 38,
+     "name_font": "InterDisplay-Bold.ttf", "handle_font": "InterDisplay-Regular.ttf",
+     "handle_color": "#b4b4b4", "badge": "white"},
+    {"type": "text", "field": "headline", "font": "Anton-Regular.ttf", "size": 120, "min_size": 80, "upper": true,
+     "color": "#fff000", "x0": 88, "x1": 992, "align": "center", "y": 360, "anchor": "top", "pitch": 1.05, "max_lines": 1},
+    {"type": "text", "field": "body", "font": "InterDisplay-Bold.ttf", "size": 50, "min_size": 42, "color": "#ffffff",
+     "x0": 50, "x1": 1030, "align": "center", "anchor": "above_clip", "gap": 40, "pitch": 1.24, "max_lines": 6}
+  ]
+}

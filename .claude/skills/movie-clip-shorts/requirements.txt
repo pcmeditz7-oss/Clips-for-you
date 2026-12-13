@@ -1,0 +1,14 @@
+# core
+Pillow>=10
+numpy>=1.24
+yt-dlp
+# finder tools (scene search in your own movie files)
+scenedetect>=0.6
+opencv-python
+faster-whisper>=1.0
+# keep the movie's voices ("audio": "auto" / "voice")
+audio-separator[cpu]
+audioread
+# read on-video captions of viral channels (caption_study.py)
+rapidocr_onnxruntime
+# also needed, not pip: ffmpeg + ffprobe on PATH  ->  scripts/setup_check.py installs it with your OK
