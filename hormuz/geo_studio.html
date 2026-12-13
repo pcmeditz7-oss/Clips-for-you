@@ -1,0 +1,1944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Strait of Hormuz — The World's Most Critical Oil Chokepoint</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 720px; height: 1280px; overflow: hidden; background: #030a10; }
+  canvas { position: absolute; inset: 0; width: 720px; height: 1280px; display: block; }
+  #gl { z-index: 1; visibility: hidden; }
+  #hud { z-index: 2; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="720" height="1280"></canvas>
+<canvas id="hud" width="720" height="1280"></canvas>
+<script src="vendor/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const W = 720, H = 1280;
+  const params = new URLSearchParams(location.search);
+  const DUR = parseFloat(params.get('dur') || '45.0') || 45.0;
+
+  const glCanvas = document.getElementById('gl');
+  const hudCanvas = document.getElementById('hud');
+  const ctx = hudCanvas.getContext('2d');
+
+  // --- Math & Easing ---
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, t) => { const u = clamp((t - a) / Math.max(1e-6, b - a), 0, 1); return u * u * (3 - 2 * u); };
+  const easeOut = (a, b, t) => { const u = clamp((t - a) / Math.max(1e-6, b - a), 0, 1); return 1 - Math.pow(1 - u, 3); };
+  const easeBack = (a, b, t) => {
+    const u = clamp((t - a) / Math.max(1e-6, b - a), 0, 1);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+  };
+  const merc = (lat) => {
+    const r = clamp(lat, -85, 85) * Math.PI / 180;
+    return Math.asinh(Math.tan(r)) * 180 / Math.PI;
+  };
+  const invMerc = (y) => Math.atan(Math.sinh(y * Math.PI / 180)) * 180 / Math.PI;
+
+  // --- Assets ---
+  const loadImg = (src) => new Promise((res) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+  const loadJson = async (src) => {
+    try { const r = await fetch(src); return r.ok ? await r.json() : null; } catch { return null; }
+  };
+
+  // --- Three.js 3D Globe Engine ---
+  class GlobeEngine {
+    constructor(canvas) {
+      this.ok = false;
+      this.overlayCanvas = document.createElement('canvas');
+      this.overlayCanvas.width = 2048;
+      this.overlayCanvas.height = 1024;
+      this.octx = this.overlayCanvas.getContext('2d');
+      try {
+        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+        this.renderer.setSize(W, H, false);
+        this.renderer.setPixelRatio(1);
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 100);
+        this.camera.position.set(0, 0, 4.4);
+
+        const amb = new THREE.AmbientLight(0xdff0ff, 0.92);
+        this.scene.add(amb);
+        const sun = new THREE.DirectionalLight(0xffffff, 0.68);
+        sun.position.set(3.2, 2.0, 4.5);
+        this.scene.add(sun);
+        const rim = new THREE.DirectionalLight(0x44d2ff, 0.40);
+        rim.position.set(-4.0, -1.5, -2.5);
+        this.scene.add(rim);
+
+        this.group = new THREE.Group();
+        this.scene.add(this.group);
+
+        const geo = new THREE.SphereGeometry(1.0, 96, 64);
+        this.baseMat = new THREE.MeshPhongMaterial({
+          color: 0xffffff,
+          specular: new THREE.Color(0x1b3c54),
+          shininess: 8,
+        });
+        this.earthMesh = new THREE.Mesh(geo, this.baseMat);
+        this.group.add(this.earthMesh);
+
+        this.overlayTex = new THREE.CanvasTexture(this.overlayCanvas);
+        this.overlayTex.minFilter = THREE.LinearFilter;
+        const ovMat = new THREE.MeshBasicMaterial({ map: this.overlayTex, transparent: true, depthWrite: false });
+        this.overlayMesh = new THREE.Mesh(new THREE.SphereGeometry(1.004, 96, 64), ovMat);
+        this.group.add(this.overlayMesh);
+
+        // Soft cyan atmospheric rim halo
+        const atmoMat = new THREE.ShaderMaterial({
+          transparent: true,
+          side: THREE.BackSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          vertexShader: `
+            varying vec3 vNormal;
+            void main() {
+              vNormal = normalize(normalMatrix * normal);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vNormal;
+            void main() {
+              float intensity = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.8);
+              gl_FragColor = vec4(0.22, 0.78, 1.0, 0.95) * intensity;
+            }
+          `,
+        });
+        this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.085, 64, 48), atmoMat));
+        this.ok = true;
+      } catch (e) {
+        console.warn('WebGL fallback:', e);
+      }
+    }
+
+    setTexture(img) {
+      if (!this.ok || !img) return;
+      const tex = new THREE.Texture(img);
+      tex.needsUpdate = true;
+      tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+      this.baseMat.map = tex;
+      this.baseMat.needsUpdate = true;
+    }
+
+    drawLatitudeBands(bands) {
+      // bands: [{ latMin, latMax, color, alpha, labelLat, labelText, lineColor }]
+      const c = this.octx, ow = this.overlayCanvas.width, oh = this.overlayCanvas.height;
+      c.clearRect(0, 0, ow, oh);
+      const latToY = (lat) => ((90 - lat) / 180) * oh;
+
+      for (const b of bands) {
+        if (b.alpha <= 0.005) continue;
+        const yTop = latToY(b.latMax);
+        const yBot = latToY(b.latMin);
+        c.save();
+        c.globalAlpha = b.alpha;
+        c.fillStyle = b.color;
+        c.fillRect(0, yTop, ow, yBot - yTop);
+        if (b.lineColor) {
+          c.strokeStyle = b.lineColor;
+          c.lineWidth = b.lineWidth || 5;
+          c.beginPath();
+          c.moveTo(0, yBot); c.lineTo(ow, yBot);
+          c.stroke();
+        }
+        c.restore();
+      }
+      // Draw crisp degree labels repeating along longitude so visible at any spin angle
+      for (const b of bands) {
+        if (!b.labelText || b.alpha <= 0.02) continue;
+        const y = latToY(b.labelLat);
+        c.save();
+        c.globalAlpha = Math.min(1, b.alpha * 1.4);
+        c.font = '800 34px "Plus Jakarta Sans", Inter, Arial, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'bottom';
+        c.lineWidth = 6;
+        c.strokeStyle = 'rgba(0,0,0,0.65)';
+        c.fillStyle = '#ffffff';
+        for (let lon = -150; lon <= 150; lon += 60) {
+          const x = ((lon + 180) / 360) * ow;
+          c.strokeText(b.labelText, x, y - 6);
+          c.fillText(b.labelText, x, y - 6);
+        }
+        c.restore();
+      }
+      if (this.overlayTex) this.overlayTex.needsUpdate = true;
+    }
+
+    render(lonDeg, latDeg, dist, opacity = 1) {
+      if (!this.ok || opacity <= 0.005) return false;
+      this.camera.position.set(0, 0, dist);
+      // Align Three.js SphereGeometry UV (prime meridian at +X) so lonDeg faces +Z camera
+      this.group.rotation.order = 'XYZ';
+      this.group.rotation.y = (-lonDeg - 90) * Math.PI / 180;
+      this.group.rotation.x = latDeg * Math.PI / 180;
+      this.group.updateMatrixWorld(true);
+      this.camera.updateMatrixWorld(true);
+      this.renderer.render(this.scene, this.camera);
+      return true;
+    }
+
+    // Project a lon/lat on the sphere surface to HUD pixels (call after render). Returns [x, y, visible].
+    project(lonDeg, latDeg, alt = 0) {
+      if (!this.ok) return [-9999, -9999, false];
+      const phi = (lonDeg + 180) * Math.PI / 180, theta = (90 - latDeg) * Math.PI / 180;
+      const r = 1 + alt;
+      const v = new THREE.Vector3(-Math.cos(phi) * Math.sin(theta) * r, Math.cos(theta) * r, Math.sin(phi) * Math.sin(theta) * r);
+      v.applyMatrix4(this.group.matrixWorld);
+      const visible = v.z * this.camera.position.z - v.lengthSq() > 0;
+      v.project(this.camera);
+      return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, visible];
+    }
+  }
+
+  // --- GeoFX Motion Graphics Library (All 12 GeoGlobeTales Primitives) ---
+  const GeoFX = {
+    drawStarrySpace(ctx, t) {
+      const grad = ctx.createRadialGradient(W * 0.25, H * 0.22, 40, W * 0.5, H * 0.5, 900);
+      grad.addColorStop(0, '#0c302f');
+      grad.addColorStop(0.45, '#071b24');
+      grad.addColorStop(1, '#02080d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      // Subtle emerald aurora sheen
+      const g2 = ctx.createRadialGradient(W * 0.78, H * 0.72, 20, W * 0.7, H * 0.7, 520);
+      g2.addColorStop(0, 'rgba(38, 178, 140, 0.16)');
+      g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+      // Deterministic crisp twinkling starfield
+      for (let i = 0; i < 110; i++) {
+        const sx = ((i * 197.3 + 41) % W);
+        const sy = ((i * 353.7 + 97) % H);
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * (1.8 + (i % 5) * 0.6) + i));
+        const r = (i % 9 === 0) ? 2.1 : 1.15;
+        ctx.fillStyle = `rgba(220, 245, 255, ${(0.25 + 0.65 * tw).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+
+    drawShadowText(ctx, text, x, y, font, fill = '#ffffff', align = 'center', strokeW = 6) {
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 8, 18, 0.85)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 3;
+      if (strokeW > 0) {
+        ctx.lineWidth = strokeW;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(2, 10, 20, 0.82)';
+        ctx.strokeText(text, x, y);
+      }
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    },
+
+    // 1. Pulsing Glowing Danger Ring + Icon Badge (skull | question | x | warning)
+    dangerBadge(ctx, pt, { icon = 'skull', label = '', color = '#ff2a3c', radius = 92, prog = 1, pulse = 0, dashed = false }) {
+      if (prog <= 0.01) return;
+      const [x, y] = pt;
+      const sc = Math.min(1.12, easeBack(0, 0.7, prog));
+      const alpha = clamp(prog * 2.4, 0, 1);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+
+      // Outer red radial glow
+      const rg = ctx.createRadialGradient(0, 0, radius * 0.25, 0, 0, radius * 1.65);
+      rg.addColorStop(0, color + '55');
+      rg.addColorStop(0.6, color + '22');
+      rg.addColorStop(1, color + '00');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Animated sweep / dashed ring
+      ctx.save();
+      ctx.scale(sc, sc);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 22;
+      ctx.strokeStyle = '#ff6b78';
+      ctx.lineWidth = 4.5;
+      if (dashed) {
+        ctx.setLineDash([14, 10]);
+        ctx.lineDashOffset = -pulse * 40;
+      }
+      ctx.beginPath();
+      const sweep = dashed ? Math.PI * 2 * clamp(prog * 1.4, 0, 1) : Math.PI * 2 * clamp(prog * 1.35, 0, 1);
+      ctx.arc(0, 0, radius, -Math.PI / 2, -Math.PI / 2 + sweep);
+      ctx.stroke();
+
+      // Subtle dark glass inner disc
+      if (!dashed) {
+        ctx.fillStyle = 'rgba(200, 18, 36, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Crisp vector icon inside badge
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#ffffff';
+      if (icon === 'skull') {
+        const s = radius * 0.54;
+        // Crossbones
+        ctx.lineWidth = s * 0.14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.85, -s * 0.35); ctx.lineTo(s * 0.85, s * 0.65);
+        ctx.moveTo(s * 0.85, -s * 0.35); ctx.lineTo(-s * 0.85, s * 0.65);
+        ctx.stroke();
+        // Cranium
+        ctx.beginPath();
+        ctx.arc(0, -s * 0.14, s * 0.56, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.lineTo(s * 0.34, s * 0.34);
+        ctx.lineTo(s * 0.34, s * 0.55);
+        ctx.lineTo(-s * 0.34, s * 0.55);
+        ctx.lineTo(-s * 0.34, s * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        // Eyes + nose
+        ctx.fillStyle = '#a0101e';
+        ctx.beginPath(); ctx.arc(-s * 0.21, -s * 0.08, s * 0.13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(s * 0.21, -s * 0.08, s * 0.13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, s * 0.04); ctx.lineTo(-s * 0.09, s * 0.22); ctx.lineTo(s * 0.09, s * 0.22); ctx.closePath(); ctx.fill();
+      } else if (icon === 'question') {
+        ctx.font = `900 ${Math.round(radius * 1.45)}px "Plus Jakarta Sans", Inter, Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', 0, 5);
+      } else if (icon === 'drop') {
+        const s = radius * 0.46;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 1.15);
+        ctx.bezierCurveTo(s * 0.3, -s * 0.62, s * 0.86, -s * 0.05, s * 0.86, s * 0.36);
+        ctx.arc(0, s * 0.36, s * 0.86, 0, Math.PI, false);
+        ctx.bezierCurveTo(-s * 0.86, -s * 0.05, -s * 0.3, -s * 0.62, 0, -s * 1.15);
+        ctx.closePath();
+        ctx.fillStyle = '#121418';
+        ctx.fill();
+        ctx.lineWidth = s * 0.13;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.ellipse(-s * 0.36, s * 0.3, s * 0.14, s * 0.3, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (icon === 'x') {
+        const s = radius * 0.58;
+        ctx.lineWidth = radius * 0.24;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#ff3848';
+        ctx.beginPath();
+        ctx.moveTo(-s, -s); ctx.lineTo(s, s);
+        ctx.moveTo(s, -s); ctx.lineTo(-s, s);
+        ctx.stroke();
+        ctx.lineWidth = radius * 0.13;
+        ctx.strokeStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-s, -s); ctx.lineTo(s, s);
+        ctx.moveTo(s, -s); ctx.lineTo(-s, s);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Label above badge (slightly arched feel)
+      if (label) {
+        const lp = easeOut(0.15, 0.75, prog);
+        ctx.save();
+        ctx.globalAlpha = alpha * lp;
+        ctx.translate(0, -radius - 26);
+        ctx.rotate(-0.05);
+        this.drawShadowText(ctx, label, 0, 0, '900 32px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffffff', 'center', 7);
+        ctx.restore();
+      }
+      ctx.restore();
+    },
+
+    // 2. Strait Corridor Highlight Bridge + Angled Title
+    straitBridge(ctx, p1, p2, title, prog, color = '#42f0ff') {
+      if (prog <= 0.01) return;
+      const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+      const len = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      const midX = (p1[0] + p2[0]) / 2, midY = (p1[1] + p2[1]) / 2;
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(ang);
+      ctx.globalAlpha = clamp(prog, 0, 1);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 28;
+      const bw = Math.max(46, len * 0.42);
+      const grad = ctx.createLinearGradient(-len / 2, 0, len / 2, 0);
+      grad.addColorStop(0, 'rgba(70, 240, 255, 0.15)');
+      grad.addColorStop(0.5, 'rgba(95, 245, 255, 0.62)');
+      grad.addColorStop(1, 'rgba(70, 240, 255, 0.15)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-len * 0.5 * prog, -bw / 2, len * prog, bw);
+      ctx.strokeStyle = 'rgba(215, 252, 255, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(-len * 0.5 * prog, -bw / 2, len * prog, bw);
+      ctx.restore();
+
+      if (title) {
+        ctx.save();
+        ctx.translate(midX, midY);
+        ctx.rotate(-0.22);
+        ctx.globalAlpha = clamp(prog * 1.3, 0, 1);
+        const s = 0.88 + 0.12 * easeBack(0, 0.7, prog);
+        ctx.scale(s, s);
+        this.drawShadowText(ctx, title, 0, 0, '900 58px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffffff', 'center', 9);
+        ctx.restore();
+      }
+    },
+
+    // 3. Fog Cloud Bloom + Ship's Graveyard Crosses & Life Preservers
+    fogGraveyard(ctx, pt, prog, t) {
+      if (prog <= 0.01) return;
+      const [cx, cy] = pt;
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Soft layered volumetric storm-fog clouds
+      const puffs = [
+        [-42, -16, 68], [28, -22, 62], [-8, 12, 74], [52, 16, 54], [-58, 20, 52], [4, -36, 56],
+      ];
+      for (let i = 0; i < puffs.length; i++) {
+        const [px, py, r] = puffs[i];
+        const dr = r * (0.45 + 0.55 * easeOut(0, 0.5, prog));
+        const ox = px + Math.sin(t * 0.9 + i) * 7;
+        const oy = py + Math.cos(t * 0.8 + i) * 5;
+        const g = ctx.createRadialGradient(ox, oy, dr * 0.1, ox, oy, dr);
+        g.addColorStop(0, `rgba(225, 236, 244, ${(0.56 * prog).toFixed(2)})`);
+        g.addColorStop(0.55, `rgba(185, 205, 222, ${(0.30 * prog).toFixed(2)})`);
+        g.addColorStop(1, 'rgba(160, 185, 205, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(ox, oy, dr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Staggered nautical crosses + orange-white life preservers
+      const items = [
+        { x: -12, y: 8, sc: 1.15, type: 'cross', delay: 0.14 },
+        { x: -58, y: 12, sc: 0.88, type: 'cross', delay: 0.24 },
+        { x: 42, y: 18, sc: 0.92, type: 'cross', delay: 0.32 },
+        { x: 16, y: -28, sc: 0.78, type: 'cross', delay: 0.40 },
+        { x: -46, y: -30, sc: 0.85, type: 'ring', delay: 0.46 },
+        { x: 48, y: -24, sc: 0.92, type: 'ring', delay: 0.54 },
+      ];
+      for (const it of items) {
+        const p = easeBack(it.delay, it.delay + 0.32, prog);
+        if (p <= 0.01) continue;
+        ctx.save();
+        ctx.translate(it.x, it.y + (1 - p) * 26);
+        ctx.scale(it.sc * p, it.sc * p);
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 10;
+        if (it.type === 'cross') {
+          ctx.fillStyle = '#5c2620';
+          ctx.strokeStyle = '#c88c74';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-5, -34, 10, 62);
+          ctx.strokeRect(-5, -34, 10, 62);
+          ctx.fillRect(-20, -18, 40, 10);
+          ctx.strokeRect(-20, -18, 40, 10);
+        } else {
+          // Life preserver buoy
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = '#e5432e';
+          ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc';
+          for (let a = 0; a < 4; a++) {
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, a * Math.PI / 2 - 0.24, a * Math.PI / 2 + 0.24);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    },
+
+    // 4. Double-Headed Dimension Measurement Arrow
+    dimensionArrow(ctx, p1, p2, line1, line2, prog, color = '#5ef2ff') {
+      if (prog <= 0.01) return;
+      const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+      const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+      const len = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      const half = (len * 0.48) * easeOut(0, 0.7, prog);
+
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(ang);
+      ctx.globalAlpha = clamp(prog * 1.4, 0, 1);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-half, 0); ctx.lineTo(half, 0);
+      ctx.stroke();
+
+      // Arrowheads
+      const ah = 13;
+      for (const dir of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(dir * half, 0);
+        ctx.lineTo(dir * (half - ah), -ah * 0.65);
+        ctx.lineTo(dir * (half - ah), ah * 0.65);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Crisp readable horizontal label anchored cleanly beside arrow midpoint
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = clamp(prog * 1.4, 0, 1);
+      const offX = (dx >= 0 ? 1 : -1) * 76;
+      const offY = -12;
+      this.drawShadowText(ctx, line1, mx + offX, my + offY, '900 36px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffffff', 'center', 7);
+      if (line2) {
+        this.drawShadowText(ctx, line2, mx + offX, my + offY + 32, '700 24px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#b8f7ff', 'center', 6);
+      }
+      ctx.restore();
+    },
+
+    // 5. Soft Ocean-Only Color Wash Regions (feathered blur + land-masked via geo.json!)
+    oceanWash(ctx, project, regions, features, prog) {
+      if (prog <= 0.01) return;
+      if (!this._washCanvas) {
+        this._washCanvas = document.createElement('canvas');
+        this._washCanvas.width = W;
+        this._washCanvas.height = H;
+        this._wctx = this._washCanvas.getContext('2d');
+      }
+      const wc = this._wctx;
+      wc.clearRect(0, 0, W, H);
+      wc.save();
+      wc.filter = 'blur(18px)';
+      for (let i = 0; i < regions.length; i++) {
+        const reg = regions[i];
+        const p = easeOut(i * 0.14, i * 0.14 + 0.55, prog);
+        if (p <= 0.01) continue;
+        const pts = reg.pts.map(([lo, la]) => project(lo, la));
+        wc.globalAlpha = p * (reg.alpha || 0.44);
+        wc.fillStyle = reg.color;
+        wc.beginPath();
+        pts.forEach(([x, y], idx) => (idx === 0 ? wc.moveTo(x, y) : wc.lineTo(x, y)));
+        wc.closePath();
+        wc.fill();
+      }
+      wc.restore();
+
+      // Mask out land polygons so ocean washes ONLY tint ocean water
+      if (features && features.length) {
+        wc.save();
+        wc.globalCompositeOperation = 'destination-out';
+        wc.fillStyle = '#000000';
+        for (const ft of features) {
+          const g = ft.geometry;
+          const polys = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+          for (const poly of polys) {
+            const ring = poly[0];
+            if (ring.length < 4) continue;
+            wc.beginPath();
+            for (let i = 0; i < ring.length; i++) {
+              const [x, y] = project(ring[i][0], ring[i][1]);
+              if (i === 0) wc.moveTo(x, y); else wc.lineTo(x, y);
+            }
+            wc.closePath();
+            wc.fill();
+          }
+        }
+        wc.restore();
+      }
+
+      ctx.drawImage(this._washCanvas, 0, 0);
+
+      for (let i = 0; i < regions.length; i++) {
+        const reg = regions[i];
+        const p = easeOut(i * 0.14, i * 0.14 + 0.55, prog);
+        if (p <= 0.01 || !reg.label) continue;
+        const lp = project(reg.labelPos[0], reg.labelPos[1]);
+        ctx.save();
+        ctx.globalAlpha = p;
+        ctx.translate(lp[0], lp[1]);
+        ctx.rotate(reg.angle || 0);
+        const lines = reg.label.split('\n');
+        lines.forEach((ln, li) => {
+          this.drawShadowText(ctx, ln, 0, (li - (lines.length - 1) / 2) * 38, '800 34px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffffff', 'center', 7);
+        });
+        ctx.restore();
+      }
+    },
+
+    // 6. Glowing Neon Coastlines from geo.json + Curved Inward Funnel Arrows
+    coastlineGlow(ctx, project, features, names, prog, color = '#ffbe18') {
+      if (prog <= 0.01 || !features) return;
+      const nameSet = new Set(names);
+      ctx.save();
+      ctx.globalAlpha = clamp(prog, 0, 1);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 24;
+      ctx.lineJoin = 'round';
+      for (const ft of features) {
+        if (!nameSet.has(ft.properties.NAME)) continue;
+        const g = ft.geometry;
+        const polys = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+        for (const poly of polys) {
+          const ring = poly[0];
+          if (ring.length < 4) continue;
+          ctx.beginPath();
+          for (let i = 0; i < ring.length; i++) {
+            const [x, y] = project(ring[i][0], ring[i][1]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = color + '55';
+          ctx.fill();
+          ctx.strokeStyle = '#fff08a';
+          ctx.lineWidth = 4.5;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    },
+
+    funnelArrows(ctx, center, prog, t) {
+      if (prog <= 0.01) return;
+      const [cx, cy] = center;
+      const dirs = [
+        { sx: -145, sy: -115, cx: -70, cy: -85, ex: -26, ey: -18 },
+        { sx: 145, sy: -115, cx: 70, cy: -85, ex: 26, ey: -18 },
+        { sx: -145, sy: 115, cx: -70, cy: 85, ex: -26, ey: 18 },
+        { sx: 145, sy: 115, cx: 70, cy: 85, ex: 26, ey: 18 },
+      ];
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalAlpha = clamp(prog, 0, 1);
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      ctx.lineCap = 'round';
+      for (const d of dirs) {
+        const pulse = 1 + 0.06 * Math.sin(t * 5);
+        ctx.save();
+        ctx.scale(pulse, pulse);
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(d.sx, d.sy);
+        ctx.quadraticCurveTo(d.cx, d.cy, d.ex, d.ey);
+        ctx.stroke();
+        const ang = Math.atan2(d.ey - d.cy, d.ex - d.cx);
+        ctx.translate(d.ex, d.ey);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(12, 0); ctx.lineTo(-14, -13); ctx.lineTo(-14, 13); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    },
+
+    // 7. Dual Colliding Spinning Cyclones + Animated Wind Streamlines
+    cyclones(ctx, project, c1LonLat, c2LonLat, prog, t) {
+      if (prog <= 0.01) return;
+      const drawSpiral = (x, y, rad, spin, alpha) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(spin);
+        ctx.globalAlpha = alpha;
+        // Soft cloud vortex core
+        const g = ctx.createRadialGradient(0, 0, rad * 0.08, 0, 0, rad);
+        g.addColorStop(0, 'rgba(255,255,255,0.92)');
+        g.addColorStop(0.22, 'rgba(220,238,250,0.72)');
+        g.addColorStop(0.65, 'rgba(185,215,235,0.30)');
+        g.addColorStop(1, 'rgba(185,215,235,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.fill();
+        // Spiral arms
+        for (let arm = 0; arm < 5; arm++) {
+          ctx.beginPath();
+          for (let k = 0; k < 44; k++) {
+            const f = k / 43;
+            const a = arm * (Math.PI * 2 / 5) + f * 3.8;
+            const rr = rad * 0.1 + f * rad * 0.85;
+            const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = 'rgba(245, 252, 255, 0.52)';
+          ctx.lineWidth = rad * 0.075;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const merge = smooth(0.35, 0.72, prog);
+      const p1 = project(lerp(c1LonLat[0], c2LonLat[0], merge * 0.45), lerp(c1LonLat[1], c2LonLat[1], merge * 0.45));
+      const p2 = project(lerp(c2LonLat[0], c1LonLat[0], merge * 0.45), lerp(c2LonLat[1], c1LonLat[1], merge * 0.45));
+      const a = clamp(prog * 2.2, 0, 0.95);
+      drawSpiral(p1[0], p1[1], 112 - 20 * merge, t * 2.1, a);
+      drawSpiral(p2[0], p2[1], 88 + 6 * merge, -t * 2.6, a);
+
+      // Animated white wind streamline arcs shooting out on collision
+      const windP = smooth(0.55, 0.98, prog);
+      if (windP > 0.01) {
+        const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.globalAlpha = windP * 0.88;
+        ctx.strokeStyle = '#e8f9ff';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 14; i++) {
+          const side = i < 7 ? -1 : 1;
+          const idx = i % 7;
+          const spread = (idx - 3) * 26;
+          const reach = (110 + (idx % 3) * 45) * windP;
+          const wave = Math.sin(t * 7 + i) * 14;
+          ctx.beginPath();
+          ctx.moveTo(side * 12, spread * 0.28);
+          ctx.quadraticCurveTo(side * reach * 0.55, spread + wave, side * reach, spread * 1.45 - wave * 0.6);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    },
+
+    // 8. Multi-Branch Glowing Bézier Shipping Network with Live Rerouting
+    shippingNetwork(ctx, project, lanes, prog, t, color = '#f2fbff', glow = '#6ee7ff') {
+      if (prog <= 0.01) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < lanes.length; i++) {
+        const lane = lanes[i];
+        const lp = clamp((prog - i * 0.035) / 0.65, 0, 1);
+        if (lp <= 0.01) continue;
+        const pts = lane.map(([lo, la]) => project(lo, la));
+        // Sample smooth Catmull-Rom / quadratic polyline
+        const dense = [];
+        for (let s = 0; s < pts.length - 1; s++) {
+          const p0 = pts[Math.max(0, s - 1)], p1 = pts[s], p2 = pts[s + 1], p3 = pts[Math.min(pts.length - 1, s + 2)];
+          for (let k = 0; k < 14; k++) {
+            const u = k / 14, u2 = u * u, u3 = u2 * u;
+            const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3);
+            const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3);
+            dense.push([x, y]);
+          }
+        }
+        dense.push(pts[pts.length - 1]);
+        const endIdx = Math.max(2, Math.floor(dense.length * lp));
+
+        // Soft outer glow
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = 'rgba(120, 235, 255, 0.34)';
+        ctx.lineWidth = 7.5;
+        ctx.beginPath();
+        for (let k = 0; k < endIdx; k++) (k === 0 ? ctx.moveTo(dense[k][0], dense[k][1]) : ctx.lineTo(dense[k][0], dense[k][1]));
+        ctx.stroke();
+
+        // Crisp luminous core
+        ctx.shadowBlur = 6;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let k = 0; k < endIdx; k++) (k === 0 ? ctx.moveTo(dense[k][0], dense[k][1]) : ctx.lineTo(dense[k][0], dense[k][1]));
+        ctx.stroke();
+
+        // Animated ship pulse dot gliding along each shipping lane
+        const pulseIdx = Math.floor(((t * 0.42 + i * 0.17) % 1) * (endIdx - 1));
+        const pp = dense[pulseIdx];
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pp[0], pp[1], 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    },
+
+    // 9. True Spherical-Coordinate Country Drag & Mercator Scale Comparison
+    countryMorph(ctx, project, features, { name, fromLon, fromLat, toLon, toLat, prog, fill = 'rgba(0, 180, 255, 0.58)', stroke = '#dff8ff' }) {
+      if (!features) return;
+      const ft = features.find((f) => f.properties.NAME === name);
+      if (!ft) return;
+      const lon = lerp(fromLon, toLon, prog) + 5 * Math.sin(prog * Math.PI);
+      const lat = lerp(fromLat, toLat, prog);
+      const r0 = fromLat * Math.PI / 180;
+      const phi = lat * Math.PI / 180;
+      const polys = ft.geometry.type === 'MultiPolygon' ? ft.geometry.coordinates : [ft.geometry.coordinates];
+
+      ctx.save();
+      ctx.shadowColor = '#38d8ff';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.4;
+      for (const poly of polys) {
+        const ring = poly[0];
+        if (ring.length < 15) continue;
+        ctx.beginPath();
+        for (let i = 0; i < ring.length; i++) {
+          const l1 = (ring[i][0] - fromLon) * Math.PI / 180;
+          const p1 = ring[i][1] * Math.PI / 180;
+          const x = Math.cos(p1) * Math.cos(l1);
+          const y = Math.cos(p1) * Math.sin(l1);
+          const z = Math.sin(p1);
+          // Rotate to equator then up to target latitude
+          const X = x * Math.cos(r0) + z * Math.sin(r0);
+          const Z = -x * Math.sin(r0) + z * Math.cos(r0);
+          const nLon = lon + Math.atan2(y, X * Math.cos(phi) - Z * Math.sin(phi)) * 180 / Math.PI;
+          const nLat = Math.asin(clamp(X * Math.sin(phi) + Z * Math.cos(phi), -1, 1)) * 180 / Math.PI;
+          const [px, py] = project(nLon, nLat);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    // 10. Vertical Documentary B-Roll Cut-In (Real Photo w/ Blurred Bars & Camera Swell, or Clean Telemetry HUD Fallback)
+    stormCutIn(ctx, brollImg, prog, t, statLabel = '50 FT WAVES') {
+      if (prog <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = prog;
+      if (brollImg) {
+        // Blurred full-bleed background fill matching vertical Reels framing
+        ctx.save();
+        ctx.filter = 'blur(26px) brightness(0.45)';
+        const bgSc = Math.max(W / brollImg.width, H / brollImg.height) * 1.1;
+        ctx.drawImage(brollImg, (W - brollImg.width * bgSc) / 2, (H - brollImg.height * bgSc) / 2, brollImg.width * bgSc, brollImg.height * bgSc);
+        ctx.restore();
+
+        const boxY = 260, boxH = 680;
+        const pitch = Math.sin(t * 2.5) * 14;
+        const roll = Math.sin(t * 1.9) * 0.025;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, boxY, W, boxH);
+        ctx.clip();
+        const sc = Math.max(W / brollImg.width, boxH / brollImg.height) * (1.08 + 0.06 * smooth(0, 1, prog) + 0.02 * Math.sin(t * 1.5));
+        ctx.translate(W / 2, boxY + boxH / 2 + pitch * 0.4);
+        ctx.rotate(roll);
+        ctx.drawImage(brollImg, -brollImg.width * sc / 2, -brollImg.height * sc / 2, brollImg.width * sc, brollImg.height * sc);
+        ctx.restore();
+
+        // Crisp subtle frame lines + cinematic stat callout pill
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, boxY); ctx.lineTo(W, boxY);
+        ctx.moveTo(0, boxY + boxH); ctx.lineTo(W, boxY + boxH);
+        ctx.stroke();
+
+        if (statLabel) {
+          ctx.fillStyle = 'rgba(8, 16, 26, 0.72)';
+          ctx.strokeStyle = 'rgba(94, 242, 255, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(W / 2 - 148, boxY + 24, 296, 54, 999);
+          ctx.fill();
+          ctx.stroke();
+          this.drawShadowText(ctx, statLabel, W / 2, boxY + 52, '900 28px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#5ef2ff', 'center', 0);
+        }
+      } else {
+        // Offline / no-photo clean HUD stat callout over the live satellite map
+        const sc = easeBack(0, 0.55, prog);
+        ctx.translate(W / 2, H * 0.44);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = 'rgba(6, 16, 28, 0.78)';
+        ctx.strokeStyle = '#5ef2ff';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#38e8ff';
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.roundRect(-190, -56, 380, 112, 22);
+        ctx.fill();
+        ctx.stroke();
+        this.drawShadowText(ctx, statLabel, 0, -8, '900 44px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffffff', 'center', 0);
+        this.drawShadowText(ctx, 'OPEN-OCEAN SWELL', 0, 32, '700 18px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#8cefff', 'center', 0);
+      }
+      ctx.restore();
+    },
+
+    // 11. Radial Whip-Zoom Flash Overlay between Map <-> B-roll <-> 3D Globe
+    whipFlash(ctx, intensity) {
+      if (intensity <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = intensity * 0.68;
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        const g = ctx.createLinearGradient(W / 2, H / 2, W / 2 + Math.cos(a) * 860, H / 2 + Math.sin(a) * 860);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(0.55, 'rgba(180,235,255,0.35)');
+        g.addColorStop(1, 'rgba(255,255,255,0.85)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 14 * intensity;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + Math.cos(a) * 90, H / 2 + Math.sin(a) * 90);
+        ctx.lineTo(W / 2 + Math.cos(a) * 860, H / 2 + Math.sin(a) * 860);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    // 12. Slide-In Character Cutout PNG OR Clean Frosted Documentary Quote Card
+    sailorCameo(ctx, cameoImg, prog, t, quoteLine1 = '“Below 40° — no laws.', quoteLine2 = 'Below 50° — no God.”', attrib = 'OLD SAILORS’ PROVERB') {
+      if (prog <= 0.01) return;
+      const p = easeBack(0, 0.72, prog);
+      ctx.save();
+      if (cameoImg) {
+        ctx.translate(-30 + 30 * p, H - 300 + (1 - p) * 290);
+        ctx.rotate(Math.sin(t * 2.5) * 0.015);
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 22;
+        const h = 340, w = (cameoImg.width / cameoImg.height) * h;
+        ctx.drawImage(cameoImg, 12, -40, w, h);
+      } else {
+        // Sleek frosted-glass quote card floating cleanly below the 3D globe & above captions
+        ctx.globalAlpha = clamp(prog * 1.4, 0, 1);
+        ctx.translate(W / 2, 922 + (1 - p) * 44);
+        ctx.fillStyle = 'rgba(8, 18, 28, 0.80)';
+        ctx.strokeStyle = 'rgba(255, 168, 52, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.roundRect(-265, -52, 530, 104, 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        this.drawShadowText(ctx, quoteLine1, 0, -20, '800 24px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffffff', 'center', 0);
+        this.drawShadowText(ctx, quoteLine2, 0, 10, '800 24px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffb347', 'center', 0);
+        this.drawShadowText(ctx, attrib, 0, 36, '700 12px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#94a3b8', 'center', 0);
+      }
+      ctx.restore();
+    },
+
+    // 13. Clean GeoGlobeTales Word-Synced Captions (Zero Overlap)
+    captions(ctx, caps, t) {
+      for (const [st, en, text] of caps) {
+        if (t >= st && t < en) {
+          const a = Math.min(1, (t - st + 0.02) * 16, (en - t) * 16);
+          ctx.save();
+          ctx.globalAlpha = clamp(a, 0, 1);
+          this.drawShadowText(ctx, text, W / 2, 1045, '700 34px "Plus Jakarta Sans", Inter, Arial, sans-serif', '#ffffff', 'center', 7);
+          ctx.restore();
+          break;
+        }
+      }
+    },
+  };
+
+  function buildCaptionsFromWords(words, maxWords = 4) {
+    if (!Array.isArray(words) || !words.length) return [];
+    const out = [];
+    let buf = [];
+    const flush = () => {
+      if (!buf.length) return;
+      out.push([buf[0][1], buf[buf.length - 1][2] + 0.08, buf.map((b) => b[0]).join(' ')]);
+      buf = [];
+    };
+    for (let i = 0; i < words.length; i++) {
+      const tok = String(words[i][0] || '').trim();
+      const st = Number(words[i][1]), en = Number(words[i][2]);
+      if (!tok) continue;
+      // Split naturally on speech pauses (>160ms) so sentences never merge awkwardly
+      if (buf.length && (st - buf[buf.length - 1][2]) > 0.16) flush();
+      buf.push([tok, st, en]);
+      if (buf.length >= maxWords || /[.?!,:;]$/.test(tok)) flush();
+    }
+    flush();
+    for (let i = 0; i < out.length - 1; i++) {
+      out[i][1] = Math.min(out[i][1], Math.max(out[i][0] + 0.06, out[i + 1][0] - 0.02));
+    }
+    return out;
+  }
+
+  // --- Map Layer Drawing Helper (Global Esri + High-Res Regional Patch) ---
+  function makeCamera(lon, lat, spanDeg, rotDeg = 0) {
+    const cx = lon, cy = merc(lat);
+    const pxPerDeg = W / spanDeg;
+    const rad = rotDeg * Math.PI / 180;
+    const c = Math.cos(rad), s = Math.sin(rad);
+    const project = (lo, la) => {
+      const dx = lo - cx, dy = merc(la) - cy;
+      return [W / 2 + (dx * c + dy * s) * pxPerDeg, H / 2 + (-dy * c + dx * s) * pxPerDeg];
+    };
+    const drawMap = (ctx, earthMerc, layers) => {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#072438';
+      ctx.fillRect(0, 0, W, H);
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(rad);
+      ctx.scale(pxPerDeg, pxPerDeg);
+      ctx.translate(-cx, cy);
+      // Base global Mercator Earth (lon: -180..180, mercY: -180..180, note canvas +Y goes south so y = -merc)
+      if (earthMerc) {
+        ctx.drawImage(earthMerc, -180, -180, 360, 360);
+      }
+      // Crisp high-res regional Esri satellite patches overlaid at exact geographic bounds (coarse -> fine)
+      for (const L of layers || []) {
+        const regionImg = L.img, regionMeta = L.meta;
+        if (!regionImg || !regionMeta) continue;
+        const rx = regionMeta.lonMin;
+        const rw = regionMeta.lonMax - regionMeta.lonMin;
+        const ry = -regionMeta.mercMax;
+        const rh = regionMeta.mercMax - regionMeta.mercMin;
+        // Skip layers far finer than needed at this zoom (avoids shimmer + wasted fill)
+        if ((regionImg.width / rw) > pxPerDeg * 6) continue;
+        ctx.drawImage(regionImg, rx, ry, rw, rh);
+      }
+      ctx.restore();
+    };
+    return { project, drawMap };
+  }
+
+
+  // ============================================================================
+  // Extra Hormuz primitives
+  // ============================================================================
+  const FONT = '"Plus Jakarta Sans", Inter, Arial, sans-serif';
+
+  function densify(pts, steps = 14) {
+    const dense = [];
+    for (let s = 0; s < pts.length - 1; s++) {
+      const p0 = pts[Math.max(0, s - 1)], p1 = pts[s], p2 = pts[s + 1], p3 = pts[Math.min(pts.length - 1, s + 2)];
+      for (let k = 0; k < steps; k++) {
+        const u = k / steps, u2 = u * u, u3 = u2 * u;
+        dense.push([
+          0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+          0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3),
+        ]);
+      }
+    }
+    dense.push(pts[pts.length - 1]);
+    return dense;
+  }
+
+  // Rounded label pill that pops in (clamped inside the frame)
+  GeoFX.pill = function (ctx, text, x, y, prog, { font = `800 26px ${FONT}`, fg = '#ffffff', bg = 'rgba(6, 16, 28, 0.84)', border = '#5ef2ff', padX = 16, h = 44 } = {}) {
+    if (prog <= 0.01) return;
+    ctx.save();
+    ctx.font = font;
+    const w = ctx.measureText(text).width + padX * 2;
+    const cx = clamp(x, w / 2 + 12, W - w / 2 - 12);
+    const sc = Math.min(1.08, easeBack(0, 0.75, prog));
+    ctx.globalAlpha *= clamp(prog * 2, 0, 1);
+    ctx.translate(cx, y);
+    ctx.scale(sc, sc);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, h / 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 2);
+    ctx.restore();
+  };
+
+  // Two opposing traffic-separation lanes (stylised 2-mile lanes + buffer) with gliding tankers
+  GeoFX.tssLanes = function (ctx, project, centerline, prog, t, sep = 30, laneW = 17) {
+    if (prog <= 0.01) return;
+    const pts = densify(centerline.map(([lo, la]) => project(lo, la)), 18);
+    const n = Math.max(2, Math.floor(pts.length * easeOut(0, 0.7, prog)));
+    const off = (side) => {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+        out.push([pts[i][0] - dy / L * sep * side, pts[i][1] + dx / L * sep * side]);
+      }
+      return out;
+    };
+    const lanes = [
+      { path: off(-1), color: '#5ef2ff', dir: -1 },
+      { path: off(1), color: '#ffbe18', dir: 1 },
+    ];
+    ctx.save();
+    ctx.globalAlpha = clamp(prog * 1.6, 0, 1);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // buffer zone hatch
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = sep * 2 - laneW - 4;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) (i ? ctx.lineTo(pts[i][0], pts[i][1]) : ctx.moveTo(pts[i][0], pts[i][1]));
+    ctx.stroke();
+    for (const ln of lanes) {
+      const p = ln.path;
+      ctx.shadowColor = ln.color;
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = ln.color + '88';
+      ctx.lineWidth = laneW;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) (i ? ctx.lineTo(p[i][0], p[i][1]) : ctx.moveTo(p[i][0], p[i][1]));
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([14, 12]);
+      ctx.lineDashOffset = ln.dir * t * 60;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // tankers gliding along the lane
+      for (let k = 0; k < 3; k++) {
+        let f = ((t * 0.09 + k / 3) % 1);
+        if (ln.dir < 0) f = 1 - f;
+        const idx = Math.floor(f * (n - 2));
+        const a = p[idx], b = p[idx + 1];
+        const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + (ln.dir < 0 ? Math.PI : 0);
+        ctx.save();
+        ctx.translate(a[0], a[1]);
+        ctx.rotate(ang);
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(15, 0); ctx.lineTo(8, -6); ctx.lineTo(-13, -6); ctx.lineTo(-13, 6); ctx.lineTo(8, 6); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#d33a2c';
+        ctx.fillRect(-12, -2.5, 6, 5);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    return lanes.map((l) => l.path[Math.floor(n * 0.45)]);
+  };
+
+  // Dashed glowing overland pipeline
+  GeoFX.pipeline = function (ctx, project, pts, prog, t, color = '#ff9a1e') {
+    if (prog <= 0.01) return null;
+    const dense = densify(pts.map(([lo, la]) => project(lo, la)), 10);
+    const n = Math.max(2, Math.floor(dense.length * clamp(prog, 0, 1)));
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 20;
+    ctx.strokeStyle = color + '66';
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) (i ? ctx.lineTo(dense[i][0], dense[i][1]) : ctx.moveTo(dense[i][0], dense[i][1]));
+    ctx.stroke();
+    ctx.shadowBlur = 6;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 6;
+    ctx.setLineDash([18, 10]);
+    ctx.lineDashOffset = -t * 55;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (const q of [dense[0], dense[n - 1]]) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(q[0], q[1], 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.restore();
+    return dense[n - 1];
+  };
+
+  // Procedural documentary B-roll: dusk tanker + live barrel counter (used when no assets/broll.jpg)
+  GeoFX.tankerCutIn = function (ctx, prog, lt, t) {
+    if (prog <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = prog;
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#120f1c');
+    bg.addColorStop(0.5, '#1a1420');
+    bg.addColorStop(1, '#05080d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const boxY = 250, boxH = 700, hor = boxY + 390;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, boxY, W, boxH);
+    ctx.clip();
+    const push = 1 + 0.05 * smooth(0, 4, lt);
+    ctx.translate(W / 2, hor);
+    ctx.scale(push, push);
+    ctx.rotate(Math.sin(t * 1.3) * 0.006);
+    ctx.translate(-W / 2, -hor);
+
+    const sky = ctx.createLinearGradient(0, boxY - 40, 0, hor);
+    sky.addColorStop(0, '#1d2550');
+    sky.addColorStop(0.5, '#a0505e');
+    sky.addColorStop(0.85, '#f08a4b');
+    sky.addColorStop(1, '#ffc46a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(-40, boxY - 40, W + 80, hor - boxY + 41);
+    const sunX = W * 0.7, sunY = hor - 46;
+    const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 260);
+    sg.addColorStop(0, 'rgba(255, 246, 210, 1)');
+    sg.addColorStop(0.12, 'rgba(255, 220, 150, 0.9)');
+    sg.addColorStop(0.4, 'rgba(255, 160, 90, 0.25)');
+    sg.addColorStop(1, 'rgba(255, 140, 80, 0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(sunX - 260, sunY - 260, 520, 520);
+    // distant mountain coast (Musandam-like silhouette)
+    ctx.fillStyle = 'rgba(70, 40, 70, 0.85)';
+    ctx.beginPath();
+    ctx.moveTo(-40, hor);
+    const ridge = [[-40, -18], [40, -46], [90, -30], [150, -70], [200, -38], [260, -52], [320, -20], [380, -8], [420, 0]];
+    for (const [x, y] of ridge) ctx.lineTo(x, hor + y);
+    ctx.closePath();
+    ctx.fill();
+    // sea
+    const sea = ctx.createLinearGradient(0, hor, 0, boxY + boxH);
+    sea.addColorStop(0, '#d98a5a');
+    sea.addColorStop(0.12, '#6a4a5a');
+    sea.addColorStop(0.5, '#1d2f45');
+    sea.addColorStop(1, '#08121d');
+    ctx.fillStyle = sea;
+    ctx.fillRect(-40, hor, W + 80, boxY + boxH - hor + 40);
+    // sun glitter path
+    for (let k = 0; k < 46; k++) {
+      const yy = hor + 4 + Math.pow(k / 45, 1.7) * (boxH - 400);
+      const wid = 16 + k * 3.2;
+      const fl = 0.5 + 0.5 * Math.sin(t * 6 + k * 1.7);
+      ctx.fillStyle = `rgba(255, 214, 150, ${(0.55 * (1 - k / 46) * fl).toFixed(3)})`;
+      ctx.fillRect(sunX - wid / 2 + Math.sin(k * 2.3 + t * 2) * 10, yy, wid, 2 + k * 0.08);
+    }
+    // wave lines
+    ctx.strokeStyle = 'rgba(160, 200, 230, 0.18)';
+    ctx.lineWidth = 1.5;
+    for (let k = 1; k < 22; k++) {
+      const yy = hor + Math.pow(k / 21, 1.6) * (boxH - 390);
+      ctx.beginPath();
+      for (let x = -40; x <= W + 40; x += 16) {
+        const y = yy + Math.sin(x * 0.03 + t * (1.2 + k * 0.05) + k) * (1 + k * 0.25);
+        x === -40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    // tanker
+    const L = 560;
+    const shipX = lerp(470, 330, smooth(0, 4, lt));
+    const sy = hor + 30 + Math.sin(t * 1.6) * 2.5;
+    ctx.save();
+    ctx.translate(shipX, sy);
+    ctx.rotate(Math.sin(t * 1.1) * 0.005);
+    // wake
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(L / 2 + 30, 18, 60, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(-L / 2 + 10, 16, 40, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // hull
+    ctx.fillStyle = '#16181f';
+    ctx.beginPath();
+    ctx.moveTo(-L / 2 - 14, -34);
+    ctx.lineTo(L / 2 + 8, -34);
+    ctx.lineTo(L / 2, 14);
+    ctx.lineTo(-L / 2 + 26, 14);
+    ctx.quadraticCurveTo(-L / 2 - 8, 4, -L / 2 - 14, -34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#7d2b22';
+    ctx.fillRect(-L / 2 + 14, 4, L - 14, 10);
+    // rim light from the sun
+    ctx.strokeStyle = 'rgba(255, 190, 120, 0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-L / 2 - 12, -34); ctx.lineTo(L / 2 + 8, -34);
+    ctx.stroke();
+    // deck pipes + manifold
+    ctx.strokeStyle = '#3a3f4a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-L / 2 + 30, -40); ctx.lineTo(L / 2 - 110, -40);
+    ctx.stroke();
+    ctx.fillStyle = '#2a2e37';
+    for (let k = 0; k < 6; k++) ctx.fillRect(-L / 2 + 60 + k * 62, -50, 8, 16);
+    ctx.fillRect(-30, -62, 10, 28);
+    // superstructure at stern
+    ctx.fillStyle = '#e8e2d6';
+    ctx.fillRect(L / 2 - 120, -112, 84, 78);
+    ctx.fillRect(L / 2 - 132, -94, 108, 10);
+    ctx.fillStyle = '#2b3240';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) ctx.fillRect(L / 2 - 112 + c * 13, -104 + r * 20, 8, 7);
+    ctx.fillStyle = 'rgba(255, 170, 90, 0.45)';
+    ctx.fillRect(L / 2 - 120, -112, 10, 78);
+    // funnel
+    ctx.fillStyle = '#20232b';
+    ctx.fillRect(L / 2 - 70, -140, 26, 30);
+    ctx.fillStyle = '#c8372b';
+    ctx.fillRect(L / 2 - 70, -132, 26, 7);
+    // mast
+    ctx.strokeStyle = '#20232b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-L / 2 + 20, -34); ctx.lineTo(-L / 2 + 20, -78);
+    ctx.stroke();
+    ctx.restore();
+    // vignette inside the box
+    const vg = ctx.createRadialGradient(W / 2, hor, 120, W / 2, hor, 620);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(-40, boxY - 40, W + 80, boxH + 80);
+    ctx.restore();
+
+    // frame lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, boxY); ctx.lineTo(W, boxY);
+    ctx.moveTo(0, boxY + boxH); ctx.lineTo(W, boxY + boxH);
+    ctx.stroke();
+
+    // live barrel counter
+    const cnt = Math.round(20000000 * easeOut(0.35, 2.9, lt));
+    const cp = easeBack(0.1, 0.7, lt);
+    ctx.save();
+    ctx.translate(W / 2, boxY + 110);
+    ctx.scale(cp, cp);
+    GeoFX.drawShadowText(ctx, cnt.toLocaleString('en-US'), 0, 0, `900 76px ${FONT}`, '#ffffff', 'center', 9);
+    GeoFX.drawShadowText(ctx, 'BARRELS OF OIL · EVERY DAY', 0, 62, `800 27px ${FONT}`, '#ffd27a', 'center', 6);
+    ctx.restore();
+    ctx.restore();
+  };
+
+  // Mini price-spike chart card
+  GeoFX.priceSpike = function (ctx, cx, cy, prog, t) {
+    if (prog <= 0.01) return;
+    const p = easeBack(0, 0.5, prog);
+    const w = 440, h = 200;
+    ctx.save();
+    ctx.globalAlpha = clamp(prog * 2, 0, 1);
+    ctx.translate(cx, cy + (1 - p) * 40);
+    ctx.fillStyle = 'rgba(8, 14, 24, 0.86)';
+    ctx.strokeStyle = 'rgba(255, 70, 80, 0.8)';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowBlur = 24;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    GeoFX.drawShadowText(ctx, 'OIL PRICES', -w / 2 + 24, -h / 2 + 34, `900 30px ${FONT}`, '#ffffff', 'left', 0);
+    // grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k < 4; k++) {
+      const y = -h / 2 + 70 + k * 30;
+      ctx.beginPath(); ctx.moveTo(-w / 2 + 24, y); ctx.lineTo(w / 2 - 24, y); ctx.stroke();
+    }
+    // series
+    const x0 = -w / 2 + 24, x1 = w / 2 - 40, yb = h / 2 - 24, yt = -h / 2 + 66;
+    const N = 60, draw = easeOut(0.15, 1.0, prog);
+    const pts = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N;
+      const base = 0.18 + 0.04 * Math.sin(i * 1.3) + 0.03 * Math.sin(i * 0.47);
+      const spike = Math.pow(smooth(0.5, 1.0, f), 1.6) * 0.82;
+      pts.push([lerp(x0, x1, f), lerp(yb, yt, Math.min(1, base + spike))]);
+    }
+    const n = Math.max(2, Math.floor(pts.length * draw));
+    ctx.strokeStyle = '#ff3a48';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = '#ff3a48';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) (i ? ctx.lineTo(pts[i][0], pts[i][1]) : ctx.moveTo(pts[i][0], pts[i][1]));
+    ctx.stroke();
+    const a = pts[n - 2], b = pts[n - 1];
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    ctx.fillStyle = '#ff3a48';
+    ctx.translate(b[0], b[1]);
+    ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(16, 0); ctx.lineTo(-8, -12); ctx.lineTo(-8, 12); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  // Great-circle arcs drawn on the 3D globe (visible side only)
+  function globeArc(ctx, a, b, prog, color = '#ffd27a') {
+    if (prog <= 0.01) return;
+    const toV = ([lo, la]) => {
+      const l = lo * Math.PI / 180, p = la * Math.PI / 180;
+      return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)];
+    };
+    const va = toV(a), vb = toV(b);
+    const dot = clamp(va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2], -1, 1);
+    const om = Math.acos(dot), so = Math.sin(om) || 1;
+    const N = 48, n = Math.floor(N * clamp(prog, 0, 1));
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    let pen = false, last = null;
+    for (let i = 0; i <= n; i++) {
+      const f = i / N;
+      const k1 = Math.sin((1 - f) * om) / so, k2 = Math.sin(f * om) / so;
+      const x = k1 * va[0] + k2 * vb[0], y = k1 * va[1] + k2 * vb[1], z = k1 * va[2] + k2 * vb[2];
+      const lo = Math.atan2(y, x) * 180 / Math.PI, la = Math.asin(clamp(z, -1, 1)) * 180 / Math.PI;
+      const alt = 0.09 * Math.sin(Math.PI * f);
+      const [px, py, vis] = globe.project(lo, la, alt);
+      if (vis) { pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; last = [px, py]; } else pen = false;
+    }
+    ctx.stroke();
+    if (last) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(last[0], last[1], 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Keyframed map camera: geometric zoom with a fixed screen-point path (feels like a true zoom)
+  function camAt(keys, t) {
+    if (t <= keys[0][0]) return keys[0].slice(1);
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i], b = keys[i + 1];
+      if (t < b[0]) {
+        const u = smooth(a[0], b[0], t);
+        const s0 = a[3], s1 = b[3];
+        const span = Math.exp(lerp(Math.log(s0), Math.log(s1), u));
+        const f = Math.abs(s0 - s1) / Math.max(s0, s1) > 0.08 ? (s0 - span) / (s0 - s1) : u;
+        const my = lerp(merc(a[2]), merc(b[2]), f);
+        return [lerp(a[1], b[1], f), invMerc(my), span, lerp(a[4], b[4], u)];
+      }
+    }
+    return keys[keys.length - 1].slice(1);
+  }
+
+  // ============================================================================
+  // STRAIT OF HORMUZ — 60s film data
+  // ============================================================================
+  let earthMerc = null, earthGlobe = null, mapLayers = [], brollImg = null, cameoImg = null, geoFeatures = null, captions = [];
+  const globe = new GlobeEngine(glCanvas);
+
+  const HZ = [56.42, 26.62];                 // Strait of Hormuz focal point
+  const LARAK = [56.37, 26.845], MUSANDAM = [56.51, 26.51];   // Larak Is. (Iran) -> Quoin Is. (Oman)
+  const TSS = [[55.62, 26.47], [56.0, 26.6], [56.38, 26.69], [56.63, 26.58], [56.76, 26.34], [56.82, 26.04], [56.88, 25.72]];
+
+  const MAP1_KEYS = [
+    [0.0, 54.2, 25.4, 40, -3],
+    [3.8, 56.42, 26.62, 4.6, 0],
+    [5.9, 56.44, 26.68, 1.95, 0],
+    [8.3, 56.44, 26.68, 1.8, 0],
+    [9.7, 56.55, 26.34, 2.9, 0],
+    [11.95, 56.6, 26.3, 2.55, 0],
+  ];
+  const MAP2_KEYS = [
+    [29.1, 53.0, 26.6, 21.5, 0],
+    [36.4, 53.4, 26.5, 18.5, 0],
+    [38.4, 56.4, 26.45, 7.6, 0],
+    [40.8, 56.42, 26.5, 7.0, 0],
+    [43.3, 84.0, 20.0, 124, 0],
+    [47.6, 84.0, 20.0, 124, 0],
+    [49.3, 47.6, 22.6, 34, 0],
+    [54.4, 47.9, 22.9, 31.5, 0],
+    [56.4, 56.44, 26.68, 2.15, 0],
+    [60.2, 56.44, 26.68, 1.9, 0],
+  ];
+
+  const oceanRegions = [
+    { label: 'Persian\nGulf', labelPos: [51.4, 27.1], color: '#18db8e', alpha: 0.5,
+      pts: [[47.2, 30.8], [50.9, 30.8], [54.6, 28.4], [56.55, 27.6], [56.55, 26.15], [55.9, 23.6], [51.4, 23.3], [47.6, 26.6]] },
+    { label: 'Gulf of\nOman', labelPos: [59.3, 24.0], color: '#f8ca24', alpha: 0.5,
+      pts: [[56.55, 27.6], [60.8, 25.8], [62.2, 24.6], [59.6, 22.0], [57.3, 23.0], [56.55, 26.15]] },
+    { label: 'Arabian\nSea', labelPos: [59.6, 18.6], color: '#3d8bff', alpha: 0.6,
+      pts: [[62.2, 24.6], [68.5, 24.8], [68.5, 6.0], [50.0, 6.0], [52.5, 15.5], [57.2, 18.2], [59.6, 22.0]] },
+  ];
+
+  const gulfLanes = [
+    [[48.4, 29.6], [49.6, 28.6], [51.6, 27.5], [54.0, 26.75], [55.6, 26.55], [56.38, 26.68], [56.7, 26.45], [56.85, 26.0], [57.6, 25.1], [59.0, 24.3]],
+    [[50.25, 29.2], [51.2, 28.3], [53.2, 27.2], [55.2, 26.65], [56.35, 26.66], [56.72, 26.4], [56.95, 25.9], [58.2, 24.8]],
+    [[50.2, 26.65], [51.8, 26.85], [54.0, 26.6], [55.9, 26.58], [56.4, 26.64], [56.78, 26.3], [57.2, 25.6], [58.8, 23.9]],
+    [[51.65, 25.95], [53.0, 26.3], [54.8, 26.45], [56.1, 26.6], [56.42, 26.62], [56.8, 26.2], [57.6, 25.4]],
+    [[55.0, 25.05], [55.4, 25.7], [56.0, 26.45], [56.42, 26.64], [56.75, 26.35], [56.9, 25.8], [58.2, 24.4]],
+  ];
+
+  const worldLanes = [
+    // China
+    [[56.42, 26.62], [57.6, 25.0], [61.0, 21.5], [68.0, 15.0], [76.0, 7.0], [81.0, 5.6], [90.0, 6.0], [95.5, 5.8], [100.6, 3.0], [103.8, 1.25], [109.0, 8.0], [114.0, 18.5], [118.5, 24.5], [121.6, 29.9]],
+    // Japan
+    [[56.42, 26.62], [58.0, 24.6], [62.0, 20.0], [70.0, 12.0], [79.0, 5.2], [92.0, 5.6], [98.0, 4.8], [103.8, 1.3], [111.0, 10.0], [118.5, 20.0], [126.0, 27.5], [132.0, 31.5], [135.2, 34.0]],
+    // Korea
+    [[56.42, 26.62], [57.8, 24.8], [63.0, 19.0], [73.0, 10.0], [80.5, 5.5], [97.0, 5.5], [103.8, 1.3], [112.0, 12.0], [120.5, 22.5], [124.5, 30.0], [129.0, 35.0]],
+    // India
+    [[56.42, 26.62], [57.6, 25.0], [61.0, 23.4], [66.5, 21.8], [70.0, 21.0], [72.8, 19.0]],
+    // India east / Bay of Bengal
+    [[56.42, 26.62], [58.2, 24.2], [64.0, 17.0], [72.0, 9.5], [78.0, 6.0], [82.5, 9.0], [85.5, 15.0], [88.0, 21.5]],
+    // Europe via Suez
+    [[56.42, 26.62], [57.8, 24.6], [59.5, 21.0], [55.5, 15.5], [48.5, 12.6], [43.4, 12.65], [40.8, 16.0], [37.5, 21.5], [34.8, 26.2], [33.2, 28.6], [32.55, 29.95], [32.35, 31.3], [29.5, 32.6], [24.0, 34.0], [14.0, 36.5]],
+    // Cape of Good Hope -> Atlantic
+    [[56.42, 26.62], [58.6, 23.8], [60.5, 17.0], [57.0, 4.0], [50.0, -10.0], [42.0, -25.0], [32.0, -34.5], [20.0, -36.5], [8.0, -30.0]],
+  ];
+  const destLabels = [
+    { text: 'CHINA', pos: [112.5, 33.5], at: 43.22 },
+    { text: 'INDIA', pos: [78.5, 22.5], at: 43.82 },
+    { text: 'JAPAN', pos: [137.0, 29.0], at: 44.42 },
+    { text: 'KOREA', pos: [124.0, 40.5], at: 45.07 },
+    { text: '◀ EUROPE', pos: [34.0, 45.5], at: 45.78 },
+  ];
+
+  const PIPE_SAUDI = [[49.7, 25.95], [47.6, 25.35], [44.6, 24.85], [41.2, 24.45], [38.06, 24.09]];
+  const PIPE_UAE = [[53.65, 23.85], [54.6, 24.15], [55.55, 24.65], [56.33, 25.12]];
+  const rerouteLanes = [
+    [[38.06, 24.09], [36.7, 25.9], [34.7, 27.9], [33.3, 29.0], [32.55, 29.95], [32.35, 31.3], [30.0, 32.6], [25.0, 34.0]],
+    [[38.06, 24.09], [38.6, 21.0], [40.4, 17.0], [42.4, 14.0], [43.4, 12.65], [46.5, 12.3], [51.5, 13.0], [58.0, 13.8], [66.0, 14.5]],
+    [[56.33, 25.12], [57.6, 24.3], [59.6, 22.4], [62.6, 19.8], [67.0, 17.0]],
+    [[56.33, 25.12], [58.2, 23.6], [60.6, 20.0], [61.6, 14.5], [63.0, 8.0]],
+  ];
+  const trappedShips = [[49.8, 28.4], [51.2, 27.6], [52.6, 26.9], [50.6, 26.5], [53.9, 26.2], [54.9, 25.9], [52.0, 25.4], [55.6, 26.3], [48.9, 29.3]];
+
+  const ARABIA = ['Saudi Arabia', 'United Arab Emirates', 'Oman', 'Qatar', 'Kuwait', 'Bahrain', 'Yemen'];
+  const GULF_STATES = [
+    { name: 'Saudi Arabia', label: 'SAUDI ARABIA', pos: [45.2, 23.6], at: 17.11 },
+    { name: 'Iraq', label: 'IRAQ', pos: [43.6, 33.0], at: 18.31 },
+    { name: 'Kuwait', label: 'KUWAIT', pos: [47.6, 29.35], at: 19.04 },
+    { name: 'United Arab Emirates', label: 'UAE', pos: [54.2, 23.5], at: 19.92 },
+    { name: 'Qatar', label: 'QATAR', pos: [51.2, 25.35], at: 20.62 },
+    { name: 'Iran', label: 'IRAN', pos: [54.5, 32.0], at: 21.33 },
+  ];
+
+  function vignette(ctx) {
+    const vg = ctx.createRadialGradient(W / 2, H * 0.48, 220, W / 2, H * 0.5, 820);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(2,10,18,0.5)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function countryLabel(ctx, text, pt, prog, size = 30, color = '#ffffff') {
+    if (prog <= 0.01) return;
+    const s = Math.min(1.1, easeBack(0, 0.6, prog));
+    ctx.save();
+    ctx.globalAlpha *= clamp(prog * 2, 0, 1);
+    ctx.translate(pt[0], pt[1]);
+    ctx.scale(s, s);
+    GeoFX.drawShadowText(ctx, text, 0, 0, `900 ${size}px ${FONT}`, color, 'center', 7);
+    ctx.restore();
+  }
+
+  // ============================================================================
+  // Deterministic frame renderer
+  // ============================================================================
+  function renderAt(tIn, opts = {}) {
+    const t = tIn * (60.0 / DUR);   // timeline authored for 60s
+    ctx.clearRect(0, 0, W, H);
+
+    const inGlobe1 = t >= 11.9 && t < 22.4;
+    const inBroll = t >= 22.4 && t < 26.4;
+    const inGlobe2 = t >= 26.4 && t < 29.1;
+
+    if (inGlobe1 || inGlobe2) {
+      GeoFX.drawStarrySpace(ctx, t);
+      let lon, lat, dist, bands, zp = 0;
+      if (inGlobe1) {
+        const gt = t - 11.9;
+        zp = smooth(4.3, 6.3, gt);
+        lon = lerp(-12, 50.5, smooth(0, 5.4, gt)) + 1.0 * smooth(6.3, 10.5, gt);
+        lat = lerp(2, 24, smooth(0.5, 5.2, gt)) + 3 * zp;
+        dist = lerp(lerp(6.1, 5.35, easeOut(0, 2.2, gt)), 1.98, zp) - 0.07 * smooth(6.3, 10.5, gt);
+        const bf = 1 - 0.8 * zp;
+        bands = [
+          { latMin: -0.7, latMax: 0.7, color: '#ffe838', alpha: 0.95 * smooth(0.4, 1.1, gt) * bf },
+          { latMin: 23.2, latMax: 23.7, color: '#ffffff', alpha: 0.95 * smooth(1.25, 1.9, gt) * bf },
+          { latMin: 23.7, latMax: 31.5, color: '#ff8c1a', alpha: 0.5 * smooth(2.3, 3.1, gt) * bf },
+          { latMin: 31.5, latMax: 31.9, color: '#ffffff', alpha: 0.8 * smooth(2.3, 3.1, gt) * bf },
+        ];
+      } else {
+        const gt = t - 26.4;
+        lon = lerp(42, 60, gt / 2.7);
+        lat = lerp(20, 24, gt / 2.7);
+        dist = lerp(4.7, 5.0, easeOut(0, 2.7, gt));
+        bands = [{ latMin: 23.7, latMax: 31.5, color: '#ff8c1a', alpha: 0.22 }];
+      }
+      globe.drawLatitudeBands(bands);
+      if (globe.render(lon, lat, dist, 1)) ctx.drawImage(glCanvas, 0, 0);
+
+      if (inGlobe1) {
+        const gt = t - 11.9;
+        const bf = 1 - zp;
+        // Crisp HUD band labels pinned to the visible face of the spinning globe
+        const lbl = (text, la, prog, col, size = 26) => {
+          if (prog <= 0.01) return;
+          const [x, y, vis] = globe.project(lon - 24, la);
+          if (!vis) return;
+          ctx.save();
+          ctx.globalAlpha = prog;
+          GeoFX.drawShadowText(ctx, text, x, y - 20, `900 ${size}px ${FONT}`, col, 'center', 6);
+          ctx.restore();
+        };
+        lbl('EQUATOR 0°', 0, smooth(0.5, 1.1, gt) * bf, '#ffe838');
+        lbl('TROPIC OF CANCER', 23.4, smooth(1.3, 1.9, gt) * bf, '#ffffff');
+        lbl('30°N', 31.7, smooth(2.4, 3.1, gt) * bf, '#ffc27a', 24);
+        // "Largest pool of crude oil" callout above the globe
+        const oilP = smooth(2.6, 3.2, gt) * (1 - smooth(4.6, 5.1, gt));
+        GeoFX.pill(ctx, 'LARGEST POOL OF CRUDE OIL ON EARTH', W / 2, 165, oilP, { border: '#ff9a1e', fg: '#ffd27a', font: `900 26px ${FONT}` });
+
+        // Gulf producers light up one by one (projected straight off the 3D sphere)
+        const gp = (lo, la) => { const r = globe.project(lo, la); return [r[0], r[1]]; };
+        for (const c of GULF_STATES) {
+          const p = smooth(c.at - 0.05, c.at + 0.35, t);
+          if (p <= 0.01) continue;
+          GeoFX.coastlineGlow(ctx, gp, geoFeatures, [c.name], p * 0.95, c.name === 'Iran' ? '#ff6a3d' : '#ffbe18');
+        }
+        for (const c of GULF_STATES) {
+          const p = smooth(c.at - 0.05, c.at + 0.35, t);
+          const pt = globe.project(c.pos[0], c.pos[1]);
+          if (pt[2]) countryLabel(ctx, c.label, pt, p, c.label.length > 8 ? 28 : 30);
+        }
+        // Hormuz marker
+        const hp = smooth(2.6, 3.2, gt);
+        const hpt = globe.project(HZ[0], HZ[1]);
+        if (hpt[2]) {
+          GeoFX.dangerBadge(ctx, [hpt[0], hpt[1]], { icon: '', color: '#ff2838', radius: lerp(26, 46, zp), prog: hp, pulse: t, dashed: true });
+          const lp = hp * smooth(5.4, 6.0, gt);
+          ctx.save();
+          ctx.globalAlpha = lp;
+          GeoFX.drawShadowText(ctx, 'HORMUZ', hpt[0] + 18, hpt[1] + 74, `900 28px ${FONT}`, '#ff8a8a', 'center', 6);
+          ctx.restore();
+        }
+      } else {
+        const gt = t - 26.4;
+        const hpt = globe.project(HZ[0], HZ[1]);
+        if (hpt[2]) GeoFX.dangerBadge(ctx, [hpt[0], hpt[1]], { icon: '', color: '#ff2838', radius: 26, prog: smooth(0.1, 0.6, gt), pulse: t, dashed: true });
+        const dests = [[121.6, 29.9], [139.8, 35.5], [72.8, 19.0], [4.4, 51.9], [129.0, 35.1], [-74, 40.6]];
+        dests.forEach((d, i) => globeArc(ctx, HZ, d, smooth(0.2 + i * 0.12, 1.4 + i * 0.12, gt)));
+        // Big stat + cameo source card
+        const sp = smooth(0.15, 0.6, gt) * (1 - smooth(2.45, 2.7, gt));
+        ctx.save();
+        ctx.globalAlpha = sp;
+        const sc = Math.min(1.08, easeBack(0, 0.6, sp));
+        ctx.translate(W / 2, 175);
+        ctx.scale(sc, sc);
+        GeoFX.drawShadowText(ctx, '1 IN 5', 0, 0, `900 96px ${FONT}`, '#ffd27a', 'center', 10);
+        GeoFX.drawShadowText(ctx, 'BARRELS THE WORLD BURNS', 0, 70, `900 28px ${FONT}`, '#ffffff', 'center', 7);
+        ctx.restore();
+        GeoFX.sailorCameo(ctx, null, smooth(0.5, 1.1, gt) * (1 - smooth(2.45, 2.7, gt)), t,
+          '~20 million barrels per day', '≈ 20% of global oil use', 'SOURCE: U.S. ENERGY INFORMATION ADMINISTRATION');
+      }
+    } else if (inBroll) {
+      const lt = t - 22.4;
+      const prog = 1;
+      if (brollImg) GeoFX.stormCutIn(ctx, brollImg, prog, t, '20M BARRELS / DAY');
+      else GeoFX.tankerCutIn(ctx, prog, lt, t);
+    } else {
+      // === MAP ACTS (1, 3, 4) — continuous high-res Esri satellite ===
+      const [lon, lat, span, rot] = t < 11.9 ? camAt(MAP1_KEYS, t) : camAt(MAP2_KEYS, t);
+      const cam = makeCamera(lon, lat, span, rot);
+      const P = cam.project;
+      cam.drawMap(ctx, earthMerc, mapLayers);
+      vignette(ctx);
+
+      if (t < 11.9) {
+        // ---- ACT 1: Hook & scale ----
+        const b1 = smooth(0.35, 1.0, t) * (1 - smooth(3.5, 3.95, t));
+        GeoFX.dangerBadge(ctx, P(HZ[0], HZ[1]), { icon: 'drop', label: '#1 OIL CHOKEPOINT', color: '#ff2838', radius: 86, prog: b1, pulse: t });
+
+        const b2 = smooth(3.95, 4.5, t) * (1 - smooth(5.5, 5.95, t));
+        GeoFX.straitBridge(ctx, P(56.33, 26.98), P(56.46, 26.42), 'Strait of Hormuz', b2);
+
+        const b4 = smooth(5.85, 6.45, t) * (1 - smooth(8.15, 8.55, t));
+        GeoFX.dimensionArrow(ctx, P(LARAK[0], LARAK[1]), P(MUSANDAM[0], MUSANDAM[1]), '21 mi', '(33 km)', b4);
+        const iranP = smooth(6.2, 6.8, t) * (1 - smooth(8.15, 8.55, t));
+        countryLabel(ctx, 'IRAN', P(56.9, 27.35), iranP, 34);
+        countryLabel(ctx, 'OMAN', P(56.3, 26.3), iranP, 30);
+
+        const b5 = smooth(8.45, 9.3, t) * (1 - smooth(11.5, 11.95, t));
+        const marks = GeoFX.tssLanes(ctx, P, TSS, b5, t);
+        if (marks && b5 > 0.2) {
+          const lp = smooth(9.3, 9.8, t) * (1 - smooth(11.5, 11.95, t));
+          GeoFX.pill(ctx, '2 mi', marks[0][0] - 70, marks[0][1] - 40, lp, { border: '#5ef2ff' });
+          GeoFX.pill(ctx, '2 mi', marks[1][0] + 70, marks[1][1] + 40, smooth(9.6, 10.1, t) * (1 - smooth(11.5, 11.95, t)), { border: '#ffbe18' });
+          GeoFX.pill(ctx, 'ONE LANE IN · ONE LANE OUT', W / 2, 170, smooth(10.2, 10.7, t) * (1 - smooth(11.5, 11.95, t)), { font: `900 26px ${FONT}` });
+        }
+      } else {
+        // ---- ACT 3: Geographic mechanism ----
+        const b6 = smooth(29.3, 30.4, t) * (1 - smooth(33.2, 33.8, t));
+        GeoFX.oceanWash(ctx, P, oceanRegions, geoFeatures, b6);
+        const exitP = smooth(31.8, 32.5, t) * (1 - smooth(35.0, 35.5, t));
+        GeoFX.dangerBadge(ctx, P(HZ[0], HZ[1]), { icon: '', label: 'ONLY EXIT', color: '#ff2b3a', radius: 46, prog: exitP, pulse: t, dashed: true });
+
+        const fadeC = (1 - smooth(39.3, 39.8, t)) * (1 - 0.55 * smooth(36.6, 37.8, t));
+        const iranG = smooth(33.6, 34.2, t) * fadeC;
+        const arabG = smooth(35.3, 35.9, t) * fadeC;
+        GeoFX.coastlineGlow(ctx, P, geoFeatures, ['Iran'], iranG, '#ff4a3d');
+        GeoFX.coastlineGlow(ctx, P, geoFeatures, ARABIA, arabG, '#ffbe18');
+        const lblFade = 1 - smooth(36.4, 36.9, t);
+        countryLabel(ctx, 'IRAN', P(55.2, 31.2), iranG * lblFade, 46, '#ffffff');
+        countryLabel(ctx, 'ARABIA', P(47.0, 21.8), arabG * lblFade, 46, '#ffffff');
+
+        const fun = smooth(36.7, 38.4, t) * (1 - smooth(39.4, 39.9, t));
+        GeoFX.shippingNetwork(ctx, P, gulfLanes, fun, t);
+        GeoFX.funnelArrows(ctx, P(56.5, 26.5), smooth(37.2, 37.8, t) * (1 - smooth(39.3, 39.8, t)), t);
+
+        // ---- ACT 4: Twist + live reroute ----
+        const q = smooth(39.8, 40.4, t) * (1 - smooth(41.3, 41.8, t));
+        GeoFX.dangerBadge(ctx, P(HZ[0], HZ[1]), { icon: 'question', label: 'WHAT IF IT CLOSES?', color: '#ff2b3a', radius: 74, prog: q, pulse: t, dashed: true });
+
+        const netP = smooth(42.1, 45.9, t);
+        if (netP > 0.01 && t < 49.6) {
+          const live = 1 - smooth(47.2, 47.9, t);
+          ctx.save();
+          ctx.globalAlpha = live;
+          GeoFX.shippingNetwork(ctx, P, worldLanes, netP, t);
+          ctx.restore();
+          const dead = smooth(47.2, 47.9, t) * (1 - smooth(48.6, 49.5, t));
+          if (dead > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = dead * 0.55;
+            GeoFX.shippingNetwork(ctx, P, worldLanes, 1, 0, '#ff8a8a', '#ff2838');
+            ctx.restore();
+          }
+          for (const d of destLabels) {
+            const p = smooth(d.at - 0.05, d.at + 0.3, t) * (1 - smooth(47.3, 47.9, t));
+            const pt = P(d.pos[0], d.pos[1]);
+            GeoFX.pill(ctx, d.text, pt[0], pt[1], p, { border: '#6ee7ff' });
+          }
+          const hub = smooth(42.0, 42.6, t) * (1 - smooth(46.8, 47.1, t));
+          const hp = P(HZ[0], HZ[1]);
+          GeoFX.pill(ctx, 'HORMUZ', hp[0] - 10, hp[1] - 52, hub, { border: '#ff6b78' });
+        }
+        const xP = smooth(47.0, 47.45, t) * (1 - smooth(54.3, 54.8, t));
+        GeoFX.dangerBadge(ctx, P(HZ[0], HZ[1]), { icon: 'x', color: '#ff2233', radius: lerp(46, 40, smooth(47.6, 49.3, t)), prog: xP, pulse: t });
+        const blockP = smooth(47.15, 47.6, t) * (1 - smooth(48.3, 48.8, t));
+        GeoFX.pill(ctx, 'BLOCKED', W / 2, 170, blockP, { border: '#ff3a48', fg: '#ff8a8a', font: `900 34px ${FONT}`, h: 56 });
+
+        // Bypass pipelines + rerouted lanes
+        const pipeFade = 1 - smooth(54.3, 54.8, t);
+        if (t > 48.3 && pipeFade > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = pipeFade;
+          const pp = smooth(48.4, 49.7, t);
+          GeoFX.pipeline(ctx, P, PIPE_SAUDI, pp, t);
+          GeoFX.pipeline(ctx, P, PIPE_UAE, smooth(48.8, 49.8, t), t);
+          GeoFX.shippingNetwork(ctx, P, rerouteLanes, smooth(49.5, 51.6, t), t, '#fff0dc', '#ffb347');
+          const yb = P(38.06, 24.09), fj = P(56.33, 25.12);
+          GeoFX.pill(ctx, 'YANBU', yb[0] + 10, yb[1] + 46, smooth(49.4, 49.9, t), { border: '#ff9a1e' });
+          GeoFX.pill(ctx, 'FUJAIRAH', fj[0] + 30, fj[1] + 48, smooth(49.7, 50.2, t), { border: '#ff9a1e' });
+          GeoFX.pill(ctx, 'BYPASS PIPELINES', P(46.5, 26.6)[0], P(46.5, 26.6)[1] - 60, smooth(48.7, 49.2, t) * (1 - smooth(50.0, 50.4, t)), { border: '#ff9a1e', fg: '#ffd27a' });
+          ctx.restore();
+        }
+        // Bypass capacity stat card
+        const statP = smooth(50.1, 50.6, t) * (1 - smooth(54.3, 54.8, t));
+        if (statP > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = clamp(statP * 2, 0, 1);
+          const s = Math.min(1.06, easeBack(0, 0.6, statP));
+          ctx.translate(W / 2, 205);
+          ctx.scale(s, s);
+          ctx.fillStyle = 'rgba(6, 14, 24, 0.86)';
+          ctx.strokeStyle = 'rgba(255, 154, 30, 0.85)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-250, -78, 500, 156, 20);
+          ctx.fill();
+          ctx.stroke();
+          GeoFX.drawShadowText(ctx, '~2.6M of 20M', 0, -22, `900 54px ${FONT}`, '#ffd27a', 'center', 0);
+          GeoFX.drawShadowText(ctx, 'barrels/day could bypass', 0, 26, `800 26px ${FONT}`, '#ffffff', 'center', 0);
+          GeoFX.drawShadowText(ctx, 'U.S. EIA ESTIMATE OF SPARE PIPELINE CAPACITY', 0, 56, `700 13px ${FONT}`, '#94a3b8', 'center', 0);
+          ctx.restore();
+        }
+        // The rest is trapped
+        const trapP = smooth(52.0, 52.5, t) * (1 - smooth(54.3, 54.8, t));
+        if (trapP > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = trapP;
+          trappedShips.forEach(([lo, la], i) => {
+            const [x, y] = P(lo, la);
+            const blink = 0.55 + 0.45 * Math.sin(t * 9 + i * 1.7);
+            ctx.shadowColor = '#ff2838';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = `rgba(255, 70, 80, ${blink.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, 7, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+          const tp = P(51.6, 28.7);
+          GeoFX.pill(ctx, 'TRAPPED', tp[0], tp[1] - 30, trapP, { border: '#ff3a48', fg: '#ff9a9a' });
+        }
+        GeoFX.priceSpike(ctx, W / 2, 800, smooth(52.95, 53.6, t) * (1 - smooth(54.5, 54.95, t)), t);
+
+        // Finale: back on the 21-mile gap
+        const fin = smooth(55.4, 56.0, t);
+        GeoFX.dimensionArrow(ctx, P(LARAK[0], LARAK[1]), P(MUSANDAM[0], MUSANDAM[1]), '21 mi', '(33 km)', fin);
+        const tt = smooth(56.6, 57.2, t);
+        if (tt > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = tt;
+          const s = Math.min(1.06, easeBack(0, 0.6, tt));
+          ctx.translate(W / 2, 190);
+          ctx.scale(s, s);
+          GeoFX.drawShadowText(ctx, 'STRAIT OF HORMUZ', 0, 0, `900 56px ${FONT}`, '#ffffff', 'center', 9);
+          GeoFX.drawShadowText(ctx, '21 MILES · 1 IN 5 BARRELS OF OIL', 0, 56, `900 26px ${FONT}`, '#ffd27a', 'center', 7);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Radial whip-zoom transitions at map <-> globe <-> B-roll boundaries
+    const whip = Math.max(...[11.9, 22.4, 26.4, 29.1].map((c) => Math.exp(-Math.pow((t - c) / 0.24, 2))));
+    GeoFX.whipFlash(ctx, whip);
+
+    GeoFX.captions(ctx, captions, tIn);
+
+    const endFade = smooth(59.55, 60.0, t);
+    if (endFade > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${endFade.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (opts.showStamp) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(14, 14, 118, 42);
+      ctx.font = '700 24px monospace';
+      ctx.fillStyle = '#dcfc69';
+      ctx.fillText(tIn.toFixed(1) + 's', 26, 43);
+      ctx.restore();
+    }
+  }
+
+  window.renderAt = renderAt;
+  window.GeoFX = GeoFX;
+
+  // Feather a regional layer's edges so it blends seamlessly into the coarser imagery below it
+  function featherLayer(img, frac = 0.05) {
+    if (!img) return null;
+    const w = img.width, h = img.height;
+    const m = document.createElement('canvas');
+    m.width = w; m.height = h;
+    const mx = m.getContext('2d');
+    const gh = mx.createLinearGradient(0, 0, w, 0);
+    gh.addColorStop(0, 'rgba(0,0,0,0)'); gh.addColorStop(frac, '#000'); gh.addColorStop(1 - frac, '#000'); gh.addColorStop(1, 'rgba(0,0,0,0)');
+    mx.fillStyle = gh;
+    mx.fillRect(0, 0, w, h);
+    mx.globalCompositeOperation = 'destination-in';
+    const gv = mx.createLinearGradient(0, 0, 0, h);
+    gv.addColorStop(0, 'rgba(0,0,0,0)'); gv.addColorStop(frac, '#000'); gv.addColorStop(1 - frac, '#000'); gv.addColorStop(1, 'rgba(0,0,0,0)');
+    mx.fillStyle = gv;
+    mx.fillRect(0, 0, w, h);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'destination-in';
+    x.drawImage(m, 0, 0);
+    return c;
+  }
+
+  // Compose a high-res equirectangular globe texture: base Earth + reprojected regional Esri layers
+  function buildGlobeTexture(base, layers) {
+    const maxT = globe.ok ? globe.renderer.capabilities.maxTextureSize : 4096;
+    const TW = Math.min(8192, maxT), TH = TW / 2;
+    const cv = document.createElement('canvas');
+    cv.width = TW;
+    cv.height = TH;
+    const c = cv.getContext('2d');
+    c.imageSmoothingQuality = 'high';
+    if (base) c.drawImage(base, 0, 0, TW, TH);
+    for (const L of layers) {
+      const img = L.img, m = L.meta;
+      if (!img || !m) continue;
+      const x0 = (m.lonMin + 180) / 360 * TW, x1 = (m.lonMax + 180) / 360 * TW;
+      const yTop = Math.floor((90 - m.latMax) / 180 * TH), yBot = Math.ceil((90 - m.latMin) / 180 * TH);
+      for (let y = yTop; y < yBot; y++) {
+        const la = 90 - (y + 0.5) / TH * 180;
+        if (la > m.latMax || la < m.latMin) continue;
+        const sy = (m.mercMax - merc(la)) / (m.mercMax - m.mercMin) * img.height;
+        c.drawImage(img, 0, clamp(sy, 0, img.height - 1), img.width, 1, x0, y, x1 - x0, 1);
+      }
+    }
+    return cv;
+  }
+
+  async function init() {
+    const [mercI, globeI, wideI, wideM, regI, regM, strI, strM, zmI, zmM, brI, camI, gj, words] = await Promise.all([
+      loadImg('assets/earth_merc.jpg'),
+      loadImg('assets/earth_globe.jpg'),
+      loadImg('assets/region_wide.jpg'),
+      loadJson('assets/region_wide_meta.json'),
+      loadImg('assets/region.jpg'),
+      loadJson('assets/region_meta.json'),
+      loadImg('assets/region_strait.jpg'),
+      loadJson('assets/region_strait_meta.json'),
+      loadImg('assets/region_zoom.jpg'),
+      loadJson('assets/region_zoom_meta.json'),
+      loadImg('assets/broll.jpg'),
+      loadImg('assets/cameo.png'),
+      loadJson('geo.json'),
+      loadJson('words.json'),
+    ]);
+    earthMerc = mercI;
+    earthGlobe = globeI;
+    mapLayers = [
+      { img: featherLayer(wideI, 0.03), meta: wideM },
+      { img: featherLayer(regI, 0.05), meta: regM },
+      { img: featherLayer(strI, 0.07), meta: strM },
+      { img: featherLayer(zmI, 0.07), meta: zmM },
+    ];
+    brollImg = brI;
+    cameoImg = camI;
+    geoFeatures = gj?.features || [];
+    globe.setTexture(buildGlobeTexture(earthGlobe || earthMerc, mapLayers.slice(0, 2)));
+    captions = buildCaptionsFromWords(words, 4);
+    renderAt(0.5);
+    window.__READY = true;
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
