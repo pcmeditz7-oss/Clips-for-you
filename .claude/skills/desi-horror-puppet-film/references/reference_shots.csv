@@ -1,0 +1,267 @@
+shot,start_s,length_s,scene,move,zoom_ratio,roll_deg,pan_pct,tilt_pct,speaking
+1,0.00,0.70,hook + world rule,pull,0.96,-0.1,0.1,-1.2,yes
+2,0.70,1.70,hook + world rule,push,1.16,0.6,0.7,-1.2,yes
+3,2.40,1.67,hook + world rule,push,1.19,-3.0,3.2,-9.9,yes
+4,4.07,1.47,hook + world rule,hold,1.03,-14.3,0.6,0.8,yes
+5,5.53,1.57,hook + world rule,push,1.28,-3.8,8.6,-9.4,yes
+6,7.10,2.43,hook + world rule,pull,0.95,2.3,-2.2,-17.0,yes
+7,9.53,1.90,hook + world rule,push,1.58,-0.5,7.3,-84.2,yes
+8,11.43,1.40,hook + world rule,push,1.07,1.7,-1.6,-1.8,yes
+9,12.83,2.27,hook + world rule,hold,1.03,-18.8,-0.6,-0.5,yes
+10,15.10,1.40,hook + world rule,pull,0.89,-2.1,3.9,0.3,yes
+11,16.50,2.60,hook + world rule,pull,0.81,6.7,9.0,-0.1,yes
+12,19.10,1.83,hook + world rule,push,1.23,-18.2,-0.9,-2.8,yes
+13,20.93,1.23,hook + world rule,pull,0.96,0.7,-1.6,-0.1,yes
+14,22.17,1.23,hook + world rule,hold,1.00,-0.4,0.5,-18.8,yes
+15,23.40,1.17,hook + world rule,hold,1.00,-3.5,0.4,-4.6,yes
+16,24.57,1.97,trigger + inspection,push,1.05,2.3,13.5,-4.4,yes
+17,26.53,0.93,trigger + inspection,pull,0.95,0.7,1.3,-3.0,yes
+18,27.47,1.30,trigger + inspection,pull,0.67,1.9,3.6,-7.0,yes
+19,28.77,0.50,trigger + inspection,hold,1.00,-0.1,0.2,0.1,no
+20,29.27,2.20,trigger + inspection,push,1.84,3.2,-4.8,-13.4,yes
+21,31.47,0.93,trigger + inspection,push,1.21,3.9,4.2,2.2,yes
+22,32.40,1.03,trigger + inspection,push,1.79,-3.1,6.2,-7.4,yes
+23,33.43,2.17,trigger + inspection,push,1.34,-5.0,-6.5,-0.6,yes
+24,35.60,2.10,trigger + inspection,pull,0.78,4.7,-53.6,-30.9,yes
+25,37.70,1.87,trigger + inspection,push,1.70,2.8,8.5,62.7,yes
+26,39.57,2.03,trigger + inspection,push,1.24,12.9,-1.4,-5.3,yes
+27,41.60,2.17,trigger + inspection,push,1.29,1.6,1.4,1.9,yes
+28,43.77,1.80,trigger + inspection,push,1.39,0.1,-13.2,11.7,yes
+29,45.57,2.50,trigger + inspection,push,1.59,-16.5,6.5,-4.7,yes
+30,48.07,1.03,trigger + inspection,push,1.20,2.7,3.1,3.1,yes
+31,49.10,1.60,trigger + inspection,push,1.37,-0.9,1.9,5.4,yes
+32,50.70,0.90,trigger + inspection,hold,1.00,0.4,-0.4,0.0,yes
+33,51.60,1.47,trigger + inspection,pull,0.94,2.0,-5.8,-4.3,yes
+34,53.07,1.67,trigger + inspection,pull,0.91,0.4,1.4,-0.7,yes
+35,54.73,2.07,trigger + inspection,hold,1.03,-0.5,0.3,-11.0,yes
+36,56.80,1.50,trigger + inspection,push,1.11,0.2,0.2,-0.9,yes
+37,58.30,0.87,trigger + inspection,push,1.21,-2.8,-1.0,-1.3,yes
+38,59.17,0.77,trigger + inspection,hold,1.00,-0.1,0.2,0.3,no
+39,59.93,1.93,trigger + inspection,pull,0.91,6.3,1.0,-13.0,yes
+40,61.87,2.33,trigger + inspection,push,1.14,-17.6,-2.1,3.0,yes
+41,64.20,0.87,trigger + inspection,hold,1.00,-1.1,0.0,0.8,yes
+42,65.07,0.97,trigger + inspection,pull,0.94,6.8,1.1,-2.9,no
+43,66.03,1.43,trigger + inspection,pull,0.67,-5.4,-4.3,-2.2,yes
+44,67.47,1.03,trigger + inspection,pull,0.96,2.8,1.4,-2.4,yes
+45,68.50,2.50,warm reveal,push,1.11,-2.1,-13.4,-0.7,yes
+46,71.00,2.53,warm reveal,push,1.09,0.6,0.4,-9.0,yes
+47,73.53,2.97,warm reveal,push,1.17,-2.7,-0.0,3.3,yes
+48,76.50,1.53,warm reveal,pull,0.96,-1.1,-0.0,3.6,yes
+49,78.03,2.37,warm reveal,pull,0.79,3.1,0.6,-7.0,yes
+50,80.40,1.20,warm reveal,hold,0.99,-9.1,-7.1,10.6,yes
+51,81.60,0.70,warm reveal,hold,1.02,0.0,-0.5,8.1,yes
+52,82.30,1.43,warm reveal,push,1.35,-6.7,2.4,6.3,yes
+53,83.73,2.50,threat + plan,push,1.05,-9.5,-2.9,-0.4,yes
+54,86.23,1.30,threat + plan,push,1.12,3.5,2.2,3.0,yes
+55,87.53,1.20,threat + plan,hold,1.01,-7.7,0.5,-2.9,yes
+56,88.73,1.77,threat + plan,push,1.62,9.1,-6.2,-3.6,yes
+57,90.50,1.50,threat + plan,hold,1.01,-0.3,0.1,-0.8,yes
+58,92.00,2.27,threat + plan,pull,0.95,-7.3,8.0,26.9,yes
+59,94.27,1.40,threat + plan,push,1.04,-2.1,-0.8,-0.5,yes
+60,95.67,1.90,threat + plan,push,1.19,13.4,7.3,5.8,yes
+61,97.57,1.37,threat + plan,push,1.05,0.6,0.1,-1.5,yes
+62,98.93,1.30,threat + plan,push,1.12,0.1,-0.2,-1.1,yes
+63,100.23,1.27,threat + plan,push,1.08,-1.9,6.2,-2.5,yes
+64,101.50,1.23,threat + plan,push,1.13,-1.1,-3.7,-0.8,yes
+65,102.73,1.80,threat + plan,pull,0.85,5.6,-4.5,6.1,yes
+66,104.53,1.83,threat + plan,push,1.42,-7.9,3.0,-17.4,yes
+67,106.37,1.90,threat + plan,push,1.16,-2.9,2.2,-6.6,yes
+68,108.27,1.33,threat + plan,pull,0.95,21.4,-0.1,0.6,yes
+69,109.60,1.47,threat + plan,push,1.05,0.4,-0.6,0.5,yes
+70,111.07,1.70,threat + plan,pull,0.96,18.0,-13.8,3.2,yes
+71,112.77,1.27,threat + plan,push,1.17,-1.0,0.0,-2.5,yes
+72,114.03,1.73,threat + plan,push,1.15,-8.6,4.4,-15.0,yes
+73,115.77,2.17,threat + plan,push,1.18,2.9,-4.9,-6.9,yes
+74,117.93,1.40,escape to the bridge,pull,0.95,-2.9,-3.7,-29.1,no
+75,119.33,1.47,escape to the bridge,hold,1.01,-0.8,-1.0,-0.5,yes
+76,120.80,1.50,escape to the bridge,push,1.29,4.0,7.8,3.3,yes
+77,122.30,0.90,escape to the bridge,hold,0.98,-1.5,-2.2,0.5,yes
+78,123.20,1.47,escape to the bridge,push,2.37,4.5,-8.3,-1.4,yes
+79,124.67,0.87,escape to the bridge,push,1.05,-7.7,-1.4,-15.3,yes
+80,125.53,0.87,escape to the bridge,push,1.27,-7.1,0.6,2.5,yes
+81,126.40,0.97,escape to the bridge,push,1.11,0.8,-0.4,-1.7,yes
+82,127.37,1.27,escape to the bridge,push,1.12,-1.1,2.8,-3.9,yes
+83,128.63,0.93,escape to the bridge,push,1.26,1.8,0.5,-9.7,yes
+84,129.57,2.63,escape to the bridge,push,1.34,-13.8,12.0,-6.6,yes
+85,132.20,0.70,village + accusation,pull,0.86,-0.3,1.1,-26.0,yes
+86,132.90,0.90,village + accusation,hold,1.00,-0.3,-0.2,-0.0,no
+87,133.80,0.50,village + accusation,push,1.10,-2.7,-2.0,-3.3,yes
+88,134.30,1.17,village + accusation,push,1.24,3.8,-6.1,-3.6,yes
+89,135.47,0.80,village + accusation,push,1.16,40.6,-7.9,6.2,yes
+90,136.27,0.77,village + accusation,push,1.37,-0.1,0.1,-1.8,yes
+91,137.03,1.23,village + accusation,push,1.42,0.4,0.0,3.6,yes
+92,138.27,1.10,village + accusation,pull,0.87,1.1,1.4,4.5,yes
+93,139.37,1.87,village + accusation,push,1.36,2.4,-1.6,-57.8,yes
+94,141.23,0.97,village + accusation,pull,0.85,1.6,10.1,-6.5,yes
+95,142.20,1.23,village + accusation,hold,1.03,1.0,0.5,-0.0,yes
+96,143.43,1.43,village + accusation,push,1.14,-2.4,-4.1,-4.3,yes
+97,144.87,1.33,village + accusation,pull,0.83,3.3,-2.2,4.8,yes
+98,146.20,1.73,village + accusation,push,1.17,-4.1,-2.3,0.8,yes
+99,147.93,1.53,village + accusation,push,1.06,7.0,-1.9,-9.2,yes
+100,149.47,1.30,village + accusation,push,1.12,3.6,-3.8,-11.0,yes
+101,150.77,1.10,village + accusation,push,1.21,5.4,9.3,-3.1,yes
+102,151.87,1.20,village + accusation,pull,0.77,6.7,11.5,0.7,yes
+103,153.07,1.40,village + accusation,push,1.24,6.0,3.0,7.8,yes
+104,154.47,2.27,village + accusation,push,1.52,5.3,-7.8,-5.6,yes
+105,156.73,0.83,village + accusation,push,1.12,-0.3,2.3,0.1,yes
+106,157.57,1.23,village + accusation,push,1.11,0.5,-3.6,-6.5,yes
+107,158.80,1.57,village + accusation,push,1.16,-0.7,-4.3,-4.9,yes
+108,160.37,0.73,sister as bait + rescue,push,1.29,-0.2,0.7,-3.1,yes
+109,161.10,0.97,sister as bait + rescue,push,1.14,3.6,-4.5,-3.3,yes
+110,162.07,0.90,sister as bait + rescue,push,1.20,1.6,-0.7,-2.0,yes
+111,162.97,1.67,sister as bait + rescue,push,1.35,-3.4,8.4,3.2,yes
+112,164.63,1.50,sister as bait + rescue,push,1.25,4.8,2.3,-3.7,yes
+113,166.13,2.57,sister as bait + rescue,push,1.46,-8.0,-2.2,-1.5,yes
+114,168.70,3.60,sister as bait + rescue,push,3.01,-0.4,9.8,1.0,yes
+115,172.30,1.63,sister as bait + rescue,push,1.92,0.5,7.5,7.1,no
+116,173.93,1.97,sister as bait + rescue,push,1.43,-6.5,2.0,-8.0,yes
+117,175.90,1.70,sister as bait + rescue,push,1.07,0.3,-4.8,7.4,yes
+118,177.60,1.33,sister as bait + rescue,push,1.14,1.7,0.6,-1.0,yes
+119,178.93,2.27,sister as bait + rescue,hold,0.98,0.5,-9.3,10.4,yes
+120,181.20,1.43,sister as bait + rescue,push,1.17,-2.6,-7.2,-1.7,yes
+121,182.63,3.57,sister as bait + rescue,push,1.24,5.4,4.6,6.6,yes
+122,186.20,1.37,sister as bait + rescue,pull,0.83,-0.6,0.4,3.9,yes
+123,187.57,1.90,sister as bait + rescue,push,1.15,-2.5,0.3,-1.6,yes
+124,189.47,2.03,sister as bait + rescue,push,1.26,-4.6,-0.3,-4.3,yes
+125,191.50,3.50,sister as bait + rescue,push,1.48,6.3,-6.8,-10.5,yes
+126,195.00,1.40,sister as bait + rescue,push,1.59,4.1,4.9,-12.8,yes
+127,196.40,1.33,sister as bait + rescue,push,1.32,-1.6,-2.4,-3.6,yes
+128,197.73,1.53,sister as bait + rescue,push,1.35,2.4,-0.9,-57.5,yes
+129,199.27,0.90,sister as bait + rescue,push,1.11,-3.4,-4.9,-12.8,yes
+130,200.17,1.23,sister as bait + rescue,push,1.24,0.8,-0.9,-10.0,yes
+131,201.40,1.20,sister as bait + rescue,push,1.26,1.1,-1.4,-1.0,yes
+132,202.60,1.80,sister as bait + rescue,pull,0.90,4.2,0.3,-33.0,yes
+133,204.40,2.10,sister as bait + rescue,pull,0.79,-4.1,-3.1,4.5,yes
+134,206.50,3.73,sister as bait + rescue,pull,0.96,1.8,-1.2,-17.2,no
+135,210.23,3.40,sister as bait + rescue,push,3.08,8.7,10.5,-65.9,yes
+136,213.63,1.97,twist,push,1.37,-1.2,-5.5,-11.8,yes
+137,215.60,0.97,twist,push,1.18,-6.2,-2.0,-1.2,yes
+138,216.57,1.50,twist,push,1.28,-4.4,-0.3,-12.2,yes
+139,218.07,2.10,twist,push,1.26,2.1,13.8,-2.2,yes
+140,220.17,2.10,twist,push,1.42,9.9,4.2,-3.0,yes
+141,222.27,3.73,twist,push,1.53,-4.8,3.7,-10.2,yes
+142,226.00,1.47,twist,push,1.04,6.6,-1.0,8.9,no
+143,227.47,1.83,twist,push,1.48,6.1,0.8,-0.2,yes
+144,229.30,3.80,twist,push,1.89,2.2,21.0,-18.0,yes
+145,233.10,1.87,twist,push,1.17,7.4,-1.9,-3.9,yes
+146,234.97,1.37,twist,push,1.04,1.8,-5.6,1.5,yes
+147,236.33,1.57,twist,push,1.04,4.3,0.8,-7.1,yes
+148,237.90,1.93,twist,hold,0.97,3.7,-0.1,0.9,no
+149,239.83,2.13,twist,push,1.11,6.5,2.2,8.8,yes
+150,241.97,0.70,twist,hold,1.02,-4.9,2.6,2.5,no
+151,242.67,4.13,twist,push,2.71,5.0,2.5,22.8,yes
+152,246.80,1.37,confession flashback,push,1.17,-2.1,-0.1,4.6,yes
+153,248.17,1.27,confession flashback,pull,0.85,-1.9,5.6,4.4,yes
+154,249.43,1.40,confession flashback,push,1.17,-0.4,-0.3,-2.9,yes
+155,250.83,2.30,confession flashback,push,1.81,5.7,12.2,-9.7,yes
+156,253.13,2.23,confession flashback,push,1.18,2.5,8.5,-1.5,yes
+157,255.37,2.23,confession flashback,push,1.52,-3.5,-1.9,0.5,yes
+158,257.60,2.57,confession flashback,hold,1.03,1.6,-0.7,0.3,yes
+159,260.17,1.63,confession flashback,push,1.09,-3.9,-1.2,-4.7,yes
+160,261.80,2.03,confession flashback,push,1.10,-4.6,-2.3,1.4,yes
+161,263.83,0.57,confession flashback,pull,0.91,0.8,-0.0,1.0,yes
+162,264.40,2.17,confession flashback,push,1.05,3.9,1.3,-5.1,yes
+163,266.57,2.53,confession flashback,push,1.39,7.5,5.5,4.6,yes
+164,269.10,4.23,confession flashback,push,1.58,2.3,17.1,22.0,yes
+165,273.33,2.20,confession flashback,push,1.23,-3.1,-3.6,-0.1,yes
+166,275.53,2.27,confession flashback,push,1.79,-1.6,3.1,-14.3,yes
+167,277.80,1.30,confession flashback,push,1.15,11.4,0.8,-2.5,yes
+168,279.10,4.47,confession flashback,push,1.79,1.9,-26.5,-2.3,yes
+169,283.57,2.27,confession flashback,pull,0.56,-2.1,-7.8,14.0,yes
+170,285.83,2.87,confession flashback,push,1.42,4.6,2.2,4.5,yes
+171,288.70,1.37,confession flashback,hold,0.97,-0.7,-2.3,-1.1,yes
+172,290.07,1.00,confession flashback,hold,1.00,0.4,0.0,-0.3,yes
+173,291.07,5.30,confession flashback,push,1.21,-15.8,-8.7,19.6,yes
+174,296.37,3.07,confession flashback,push,1.82,8.1,3.4,53.8,yes
+175,299.43,3.40,confession flashback,push,1.04,4.3,2.4,-1.3,yes
+176,302.83,1.37,confession flashback,hold,1.02,0.9,-4.1,-4.1,yes
+177,304.20,2.23,confession flashback,push,1.27,1.5,2.4,-4.0,yes
+178,306.43,4.07,confession flashback,push,1.76,-9.7,-5.6,5.7,yes
+179,310.50,3.50,confession flashback,push,1.36,2.4,-0.7,-6.8,yes
+180,314.00,1.53,confession flashback,push,1.45,1.3,0.4,-8.9,yes
+181,315.53,2.17,farewell,pull,0.96,0.1,-1.6,-1.5,yes
+182,317.70,2.67,farewell,push,1.54,4.2,-3.3,49.5,yes
+183,320.37,5.80,farewell,push,1.40,-5.5,9.2,-8.5,yes
+184,326.17,1.73,farewell,pull,0.73,3.5,-5.5,-2.6,yes
+185,327.90,2.03,farewell,push,1.51,0.1,-0.1,2.4,yes
+186,329.93,1.33,farewell,push,1.53,11.3,9.0,-1.1,yes
+187,331.27,3.20,witch at the door,push,2.29,14.0,22.8,42.8,yes
+188,334.47,1.20,witch at the door,hold,0.99,-5.0,3.3,0.8,yes
+189,335.67,2.90,witch at the door,push,1.45,12.0,-3.1,-1.7,yes
+190,338.57,1.73,witch at the door,push,2.02,-97.2,43.3,-101.4,yes
+191,340.30,2.17,witch at the door,pull,0.68,-7.3,-0.2,1.5,yes
+192,342.47,2.80,witch at the door,push,1.24,5.0,0.9,6.3,yes
+193,345.27,2.70,witch at the door,push,1.54,-9.4,-3.9,21.2,yes
+194,347.97,2.53,witch at the door,push,1.28,4.3,0.7,-7.2,yes
+195,350.50,2.10,witch at the door,push,1.30,-2.0,-0.3,1.5,yes
+196,352.60,1.23,witch at the door,push,1.15,6.9,-3.6,-1.2,yes
+197,353.83,2.93,witch at the door,push,1.04,-2.7,-3.6,-2.8,yes
+198,356.77,2.73,witch at the door,pull,0.82,2.3,2.2,3.4,yes
+199,359.50,2.77,witch at the door,push,1.08,1.8,1.5,-7.1,yes
+200,362.27,2.77,witch at the door,pull,0.90,-0.0,-2.0,2.4,yes
+201,365.03,3.17,witch at the door,push,1.08,-0.5,0.6,2.8,yes
+202,368.20,2.83,witch at the door,push,1.29,-3.6,-0.8,0.8,yes
+203,371.03,2.93,witch at the door,push,1.27,5.3,1.2,-0.9,yes
+204,373.97,2.27,witch at the door,push,1.08,6.3,0.1,3.3,yes
+205,376.23,2.53,witch at the door,push,1.32,-3.1,-0.4,3.6,yes
+206,378.77,2.43,witch at the door,push,1.13,-2.6,0.3,-16.1,yes
+207,381.20,1.57,witch at the door,push,1.28,-0.5,-0.1,-1.3,yes
+208,382.77,0.87,witch at the door,push,1.51,6.0,-1.5,-35.6,no
+209,383.63,0.77,witch at the door,push,1.19,-1.9,2.4,-6.0,yes
+210,384.40,1.63,witch at the door,push,1.45,-1.4,5.5,16.9,yes
+211,386.03,1.33,witch at the door,push,1.19,9.1,1.1,-5.5,no
+212,387.37,1.43,witch at the door,pull,0.69,-0.7,5.1,7.7,yes
+213,388.80,1.27,witch at the door,push,1.28,-3.5,-4.3,-50.3,no
+214,390.07,2.63,witch at the door,pull,0.91,0.7,2.6,22.8,yes
+215,392.70,1.60,witch at the door,push,1.15,8.8,-2.0,-2.3,yes
+216,394.30,0.70,witch at the door,hold,0.98,-2.2,1.8,4.2,no
+217,395.00,3.67,witch at the door,pull,0.86,-0.9,-0.6,5.5,yes
+218,398.67,4.43,mob wants to burn her,pull,0.63,7.2,-21.0,-0.6,yes
+219,403.10,2.07,mob wants to burn her,push,1.47,-5.5,-0.9,-7.7,no
+220,405.17,1.13,mob wants to burn her,push,1.26,-2.0,-8.4,-10.3,yes
+221,406.30,2.67,mob wants to burn her,push,1.80,-12.0,-28.7,-174.6,yes
+222,408.97,4.97,mob wants to burn her,push,1.34,-3.0,-13.2,7.4,yes
+223,413.93,1.43,mob wants to burn her,push,1.09,2.1,0.9,-0.2,yes
+224,415.37,1.13,mob wants to burn her,push,1.04,-1.2,-0.0,-0.4,no
+225,416.50,0.67,mob wants to burn her,push,1.04,-1.1,-0.2,-0.7,no
+226,417.17,2.60,mob wants to burn her,hold,1.02,-0.7,0.1,0.5,yes
+227,419.77,1.77,mob wants to burn her,pull,0.81,2.8,3.9,13.4,yes
+228,421.53,2.93,mob wants to burn her,pull,0.94,-0.2,-6.0,-0.4,yes
+229,424.47,0.60,mob wants to burn her,push,1.07,0.2,0.7,-0.8,yes
+230,425.07,1.13,mob wants to burn her,push,1.19,0.2,-0.4,4.5,yes
+231,426.20,2.03,mob wants to burn her,push,1.08,1.8,-2.2,3.3,yes
+232,428.23,0.63,mob wants to burn her,hold,1.01,0.3,1.6,0.1,yes
+233,428.87,2.57,mob wants to burn her,push,1.24,-4.4,2.1,-1.0,yes
+234,431.43,4.60,mob wants to burn her,push,1.22,5.0,-0.5,-2.1,yes
+235,436.03,1.53,mob wants to burn her,push,1.11,0.4,3.0,2.9,yes
+236,437.57,2.17,mob wants to burn her,push,1.22,-0.4,7.8,3.6,yes
+237,439.73,2.43,mob wants to burn her,push,1.57,-1.8,0.2,-3.7,yes
+238,442.17,2.83,two mothers,push,1.32,-0.2,-3.0,3.6,yes
+239,445.00,2.20,two mothers,pull,0.88,3.5,0.5,-10.9,yes
+240,447.20,3.37,two mothers,push,1.40,-2.0,-0.3,-22.5,yes
+241,450.57,3.53,two mothers,push,1.08,-0.8,-2.1,-0.3,yes
+242,454.10,2.73,two mothers,push,1.10,-3.1,-3.5,0.4,yes
+243,456.83,2.93,two mothers,push,1.25,-1.2,-0.5,-3.1,yes
+244,459.77,4.03,two mothers,push,1.06,5.5,7.2,1.2,yes
+245,463.80,3.17,two mothers,push,1.07,-6.6,0.7,-0.5,yes
+246,466.97,3.87,two mothers,push,1.34,-2.3,0.7,1.4,yes
+247,470.83,4.13,two mothers,pull,0.78,13.5,-8.7,-21.8,yes
+248,474.97,1.90,two mothers,hold,1.01,-1.2,-0.6,1.1,yes
+249,476.87,2.00,two mothers,pull,0.89,-6.2,-0.3,9.4,yes
+250,478.87,2.90,two mothers,push,1.35,-2.3,3.6,7.4,yes
+251,481.77,1.63,two mothers,pull,0.86,-0.8,-1.6,5.9,yes
+252,483.40,2.47,two mothers,push,1.87,1.4,8.9,-27.6,yes
+253,485.87,2.33,two mothers,push,1.39,-5.2,9.2,-4.3,yes
+254,488.20,1.77,two mothers,push,1.26,1.1,0.8,4.3,yes
+255,489.97,1.43,two mothers,hold,1.02,0.5,1.1,-0.6,yes
+256,491.40,2.40,two mothers,push,1.08,-1.6,-6.5,0.1,yes
+257,493.80,1.90,two mothers,push,1.11,0.8,-2.8,-3.5,yes
+258,495.70,1.63,two mothers,pull,0.69,-10.3,-2.3,-6.1,yes
+259,497.33,2.97,dawn sting,push,3.28,-17.3,30.3,5.4,yes
+260,500.30,1.83,dawn sting,push,1.94,4.9,-13.5,15.4,yes
+261,502.13,1.27,dawn sting,push,1.79,2.5,13.2,-7.9,yes
+262,503.40,1.97,dawn sting,pull,0.70,-8.7,10.3,-6.3,yes
+263,505.37,1.80,dawn sting,push,2.53,-1.7,3.7,-28.7,yes
+264,507.17,2.27,dawn sting,pull,0.47,11.1,7.7,-3.7,yes
+265,509.43,3.23,dawn sting,push,2.23,9.0,23.3,-7.7,yes
+266,512.67,1.33,dawn sting,pull,0.81,0.2,-0.6,-3.9,yes
