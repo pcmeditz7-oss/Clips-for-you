@@ -1,6 +1,6 @@
 // Plays timeline.json. window.frame(i) draws one finished frame (3D + grade + subtitle) and returns a JPEG data URL.
 import * as T from 'three';
-import {Puppet,POSES} from './puppet.js';
+import {Puppet,POSES,PRESETS} from './puppet.js';
 import {SETS,PROPS} from './sets.js';
 import {rng} from './textures.js';
 const q=new URLSearchParams(location.search),TL=await (await fetch(q.get('tl')||'/timeline.json')).json();
@@ -9,6 +9,8 @@ const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSi
 const out=document.getElementById('out');out.width=W;out.height=H;const g=out.getContext('2d',{willReadFrequently:false});
 await document.fonts.load('40px Anton');await document.fonts.ready;
 const V=(...a)=>new T.Vector3(...a),lerp=T.MathUtils.lerp,ease=x=>x*x*(3-2*x),cl=T.MathUtils.clamp;
+// half-real faces: cast "mask" is a built-in name, a path made by face_rig.py ("faces/zoya"), or false for the sculpted clay face
+{const L={},preset=c=>c.mask===undefined?(PRESETS[c.preset||'girl']||{}).mask:c.mask;for(const[k,c]of Object.entries(TL.cast)){const m=preset(c);if(!m||c.faceTex)continue;const u=m.includes('/')?'/'+m.replace(/^\/+/,''):'/engine/faces/'+m;L[u]??=(async()=>{const r=await fetch(u+'.json');if(!r.ok)throw Error(`cast ${k}: no face called "${m}"`);const map=await new T.TextureLoader().loadAsync(u+'.jpg');map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;return{rig:await r.json(),map}})();c.maskData=await L[u]}}
 for(const[k,c]of Object.entries(TL.cast))if(c.faceTex){try{c.faceMap=await new T.TextureLoader().loadAsync('/'+c.faceTex.replace(/^\/+/,''));c.faceMap.colorSpace=T.SRGBColorSpace}catch{throw Error(`cast ${k}: cannot load faceTex ${c.faceTex}`)}}
 // scene cache per set variant
 const worlds={};function world(sh){const key=sh.set+JSON.stringify(sh.setOpts||{});if(worlds[key])return worlds[key];if(!SETS[sh.set])throw Error('unknown set '+sh.set+' — use one of '+Object.keys(SETS));

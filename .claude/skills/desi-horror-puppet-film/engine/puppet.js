@@ -2,6 +2,7 @@
 // jointed sleeves with gold cuffs. Units are metres, puppets face +z, feet on y=0.
 import * as T from 'three';
 import {cloth,veil,skin,shade,rng} from './textures.js';
+import {FaceMask} from './facemask.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), cl=T.MathUtils.clamp, lerp=T.MathUtils.lerp, ss=T.MathUtils.smoothstep;
 const G=(x,y,cx,cy,rx,ry)=>Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));
 const mat=(o)=>new T.MeshStandardMaterial({roughness:.86,metalness:0,...o});
@@ -68,7 +69,7 @@ export class Puppet{
     this.seed=(P.seed??[...(P.name||P.color)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))>>>0;const R=rng(this.seed);
     this.root=new T.Group();this.body=new T.Group();this.root.add(this.body);this.head=new T.Group();this.body.add(this.head);
     const mS=mat({map:P.faceMap||skin(P.skin,{age:P.age||0,dead:witch?1:0,hair:man?0:1,stubble:man?1:0}),roughness:.62});
-    const mH=mat({color:witch?'#587590':P.skin,roughness:.68});if(!witch)mH.color.lerp(new T.Color('#e0b8a0'),.10);if(witch){mS.emissive=new T.Color('#1d3a5c');mS.emissiveMap=mS.map;mS.emissiveIntensity=1.1;mH.emissive=new T.Color('#0a1826')}this.mS=mS;this.mH=mH;
+    const md=P.maskData;const mH=mat({color:witch?'#587590':md?md.rig.skin:P.skin,roughness:.68});if(!witch)mH.color.lerp(new T.Color('#e0b8a0'),.10);if(witch){mS.emissive=new T.Color('#1d3a5c');mS.emissiveMap=mS.map;mS.emissiveIntensity=1.1;mH.emissive=new T.Color('#0a1826')}this.mS=mS;this.mH=mH;
     // dress
     this.mD=mat({map:cloth(P.color,P.border||P.trim,{border:.10,band:P.band||null}),side:T.DoubleSide});this.dress=mesh(surf(132,26),this.mD);this.body.add(this.dress);
     const mC=mat({map:cloth(P.color,P.trim)});this.mC=mC;const mG=mat({color:P.trim,roughness:.42,metalness:.25});
@@ -94,10 +95,15 @@ export class Puppet{
     [this.cav,this.uL,this.lL,this.te].forEach(o=>{o.castShadow=false;o.frustumCulled=false;off.add(o)});this.fangs=[];
     if(witch||P.fangs)for(const s of[-1,1]){const f=mesh(new T.ConeGeometry(.0048,.020,8),mT);f.rotation.x=Math.PI;f.userData.s=s;off.add(f);this.fangs.push(f)}
     if(P.nosering){const q=face(.15,-.30);const o=mesh(new T.TorusGeometry(.009,.0014,6,20),mG,[q[0]+.004,q[1]-.004,q[2]+.003]);o.rotation.y=1.1;off.add(o)}
-    if(P.moustache){const n=22,geo=strip(n),a=geo.attributes.position;for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*.40,k=Math.abs(x)/.40,y=-.405-.115*k*k,th=.052*Math.pow(1-k*k*.96,.7);[th,0,-th].forEach((d,r)=>{const q=face(x,y+d);a.setXYZ(r*n+i,q[0],q[1],q[2]+(r===1?.0075:.0012))})}geo.computeVertexNormals();off.add(mesh(geo,browM))}
+    if(P.moustache&&!md){const n=22,geo=strip(n),a=geo.attributes.position;for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*.40,k=Math.abs(x)/.40,y=-.405-.115*k*k,th=.052*Math.pow(1-k*k*.96,.7);[th,0,-th].forEach((d,r)=>{const q=face(x,y+d);a.setXYZ(r*n+i,q[0],q[1],q[2]+(r===1?.0075:.0012))})}geo.computeVertexNormals();off.add(mesh(geo,browM))}
     this.tears=[-1,1].map(s=>{const pts=[];for(let i=0;i<7;i++){const q=face(s*(EX-.03+.07*Math.sin(i*.55)),-.09-.092*i);pts.push(V(q[0],q[1],q[2]+.0015))}const o=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),18,.0017,6),new T.MeshStandardMaterial({color:'#e8d6cc',roughness:.02,metalness:.1,transparent:true,opacity:.34}));o.visible=false;off.add(o);return o});
+    if(md){ // the half-real face replaces the clay one; everything else on the puppet stays
+      const fm=this.fm=new FaceMask(md.rig,md.map,{witch,eye:P.eye,fangs:witch||P.fangs,tint:P.tint});off.add(fm.g);[this.skull,this.cav,this.uL,this.lL,this.te,...this.fangs,...this.brows,...this.eyes.map(e=>e.g)].forEach(o=>o.visible=false);
+      if(witch){fm.mat.emissive=new T.Color('#1d3a5c');fm.mat.emissiveMap=md.map;fm.mat.emissiveIntensity=.8}
+      this.tears.forEach((o,i)=>{const s=i?1:-1,E=md.rig.eyes[i],pts=[];for(let k=0;k<7;k++){const x=E.c[0]+s*(.002+.006*Math.sin(k*.5)),y=E.c[1]-E.h*.5-.002-.0125*k;pts.push(V(x,y,fm.at(x,y)+.0006))}o.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),20,.0011,6)});
+      const n=off.children.find(o=>o.geometry?.type==='TorusGeometry'&&o.geometry.parameters.radius===.009);if(n){const v=md.rig.p.slice(md.rig.ring*3,md.rig.ring*3+3);n.position.set(v[0]+.001,v[1]-.004,v[2]+.002);n.scale.setScalar(.72)}}
     // headgear
-    off.add(mesh(new T.SphereGeometry(1,28,20),black,[0,.012,-.038],[.108,.142,.112]));
+    off.add(mesh(new T.SphereGeometry(1,28,20),black,[0,.012,-.038],md?[.100,.138,.070]:[.108,.142,.112]));
     if(wom){off.add(Object.assign(mesh(new T.TorusGeometry(.083,.044,16,40),mC,[0,.128,-.02],[1.12,1.06,.92]),{}));off.children.at(-1).rotation.x=Math.PI/2-.16;off.add(mesh(new T.SphereGeometry(1,28,16),mC,[0,.150,-.026],[.112,.050,.108]))}
     if(man){const kar=P.cap==='karakul';const mk=kar?mat({color:'#0b0a0b',roughness:1}):mC;for(let i=0;i<(kar?4:4);i++){const o=mesh(new T.TorusGeometry(kar?.082:.088-.004*i,kar?.030:.034,12,36),mk,[(R()-.5)*.008,.095+i*(kar?.022:.030),-.014],[1.1,1,.9]);o.rotation.set(Math.PI/2-.1+(R()-.5)*.12,(R()-.5)*.14,0);off.add(o)}off.add(mesh(new T.SphereGeometry(1,24,14),mk,[0,.165+(kar?0:.022),-.014],[.085,.035,.085]))}
     // hair
@@ -129,7 +135,7 @@ export class Puppet{
     for(const y of this.eyes){y.ball.rotation.set(-gz[1]*.5,gz[0]*.55+jit,0);const c=lerp(.34,-.92,open/1.1);y.up.rotation.x=c;y.lo.rotation.x=lerp(-.36,.52,cl(open,0,1));if(witch){y.up.visible=y.lo.visible=false}}
     this.brows.forEach(g=>{const{s:q,y}=g.userData;g.position.y=y+e[0]*.010-(e[1]<0?-e[1]*.004:0);g.rotation.z=-q*e[1]*.42});
     this.tears.forEach(x=>x.visible=!!o.tears);
-    const gap=cl(Math.max(e[4]*(talk?.5:1)+talk*(witch?.95:.62),talk?0:e[4]),0,1.1);this.skull.morphTargetInfluences[0]=gap;this.mouth(gap,e[3],talk);
+    const gap=cl(Math.max(e[4]*(talk?.5:1)+talk*(witch?.95:.62),talk?0:e[4]),0,1.1);if(this.fm)this.fm.pose(e,open,gap,[gz[0]+jit*2,gz[1]]);else{this.skull.morphTargetInfluences[0]=gap;this.mouth(gap,e[3],talk)}
     // hair, veil, dress
     for(const q of this.st){const{s:k,a,k:r}=q.userData;const f=witch?(crawl?.26:.16):.05;q.rotation.set(-Math.cos(a)*f*.5+Math.sin(t*1.7+r*9)*.03-(crawl?-.15:0),0,k*(Math.sin(a)*f*(.4+r)+.02)+Math.sin(t*1.4+r*7)*.025+(p.hairSpread||0)*k*r);q.scale.y=hang?-1:1}
     if(this.veil)this.drape(hy,hp,t,p);this.skirt(t,p,crawl);
