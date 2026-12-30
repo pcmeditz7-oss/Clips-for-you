@@ -1,0 +1,13 @@
+# 32 दिसंबर – 2D film
+
+Canvas-2D horror film (402 shots, 24 fps, 1920×1080, 15:47) on the sound mix in `../audio`.
+
+- `engine/people3.js`, `back3.js` – characters, back views, arm poses, party guests
+- `engine/places3.js`, `props3.js` – places and objects
+- `engine/kit3.js` – helpers for the shots (crowd, fireworks, pages, torch, lift doors, mirrors …)
+- `src/s1.js s2.js s3.js` – the 402 shots, scene by scene; joined into `engine/shots3.js`
+- `mkfilm.py` – makes `engine/film3.js` (camera, light, captions) from the older film's `film.js`
+- `bake.sh` draws the backgrounds, `still.sh .5 0 1 2…` makes a contact sheet, `chk.js` checks the timing, `all.sh` renders all shots, `join.sh` adds the sound
+
+`film.js people.js places.js props.js` are the same files as in `../../aakhri_pehra/film2d/engine`.
+Not included: the drawing engine of the purchased "Laalten" skill (`draw.js face.js hair.js body.js cast.js scenes.js`), fonts, `data/` and rendered files.
