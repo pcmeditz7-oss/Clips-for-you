@@ -246,8 +246,8 @@
       "set": "insert-table",
       "time": "night",
       "transition": "rip",
-      "say": "Phir Uchiha clan ne, gaon ke khilaaf bagawat ki thaani.",
-      "speak": "फिर उचिहा क्लैन ने, गाँव के ख़िलाफ़ बग़ावत की ठानी।",
+      "say": "Phir Uchiha clan ne, gaon se bagawat ki thaan li.",
+      "speak": "फिर उचिहा क्लैन ने, गाँव से बग़ावत की ठान ली।",
       "insert": {
         "prop": "scroll",
         "args": {
@@ -460,8 +460,8 @@
         "at": "haarne",
         "on": "bhai"
       },
-      "say": "Par ye ladaai, Itachi haarne hi aaya tha.",
-      "speak": "पर ये लड़ाई, इताची हारने ही आया था।",
+      "say": "Par is ladaai mein, Itachi khud haarne aaya tha.",
+      "speak": "पर इस लड़ाई में, इताची ख़ुद हारने आया था।",
       "cast": [
         {
           "id": "bhai",
@@ -485,7 +485,7 @@
           "facing": -1,
           "beats": [
             {
-              "at": "Itachi",
+              "at": "khud",
               "pose": "punch",
               "face": "rage"
             }

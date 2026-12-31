@@ -1,0 +1,35 @@
+{
+  "style": "masterpiece, high score, safe, anime screencap, cel shading, bold lineart, vivid contrast, cinematic lighting",
+  "negative": "lowres, bad anatomy, bad hands, text, error, missing finger, extra digits, fewer digits, cropped, worst quality, low quality, low score, bad score, average score, signature, watermark, username, blurry, blood, headband, forehead protector, painterly, sketch, soft focus, oversized clothes, sword wound",
+  "characters": {
+    "BHAI": "teenage boy, short messy brown hair, brown eyes, dark teal haori over black ninja outfit, long yellow scarf",
+    "CHHOTU": "little boy, child, short messy brown hair, big round brown eyes, orange kimono",
+    "BADA": "teenage boy, short spiky brown hair, sharp brown eyes, orange haori over black ninja outfit, bandaged forearms",
+    "MUKHIYA": "tall old man, long black hooded robe, plain wooden mask covering face"
+  },
+  "scenes": {
+    "s01": "1boy, solo, {BHAI}, standing on a tiled rooftop at night, huge full moon behind him, sad downcast eyes, scarf blowing in wind, cowboy shot, from below, dark blue sky",
+    "s02": "1boy, solo, {BHAI}, confident smile, dynamic pose, leaping through the air above a traditional japanese village, blue sky, clouds, daytime, foreshortening, action",
+    "s03a": "1boy, solo, {CHHOTU}, happy open mouth smile, reaching both arms toward viewer, shrine torii gate, sunset, cowboy shot",
+    "s03b": "2boys, from behind, teenage boy with teal haori and yellow scarf holding hands with a little boy in orange kimono, walking on a path to a shrine torii gate, sunset, long shadows, height difference, faceless, wide shot",
+    "s05": "no humans, burning paper scroll on a wooden table, fire, dark room, embers floating, ominous shadows, still life",
+    "s06a": "1boy, solo, {MUKHIYA}, looming, pointing at viewer, dark bamboo forest, night, moonlight, ominous, from below",
+    "s06b": "1boy, solo, {BHAI}, shocked, wide eyes, sweat, open mouth, close-up, face, dark bamboo forest, night, dramatic shadows",
+    "s07": "1boy, solo, {BHAI}, crying, streaming tears, clenched teeth, looking down, heavy rain, night, wet hair, close-up, portrait, blue lighting",
+    "s08a": "1boy, solo, {BHAI}, cold expression, empty eyes, looking down at viewer, shaded face, standing in open doorway, full moon behind, night, backlighting",
+    "s08b": "1boy, solo, {CHHOTU}, crying, scared, tears, sitting on wooden floor, trembling, dark hallway, night, moonlight, from above",
+    "s09": "1boy, solo, {BHAI}, from behind, walking away in deep snow, snowy mountains, night, very wide shot, small figure, footprints, lonely",
+    "s10a": "1boy, solo, {BADA}, furious, clenched teeth, glaring at viewer, blue electricity around his fist, stormy sky, lightning, wind, cowboy shot",
+    "s10b": "1boy, solo, {BHAI}, calm expression, closed mouth, standing on ruined stone rooftop, stormy sky, scarf blowing in wind, cowboy shot",
+    "s11a": "1boy, solo, {BADA}, shouting, lunging toward viewer, punching, fist covered in blue lightning, foreshortening, motion blur, speed lines, rain, dynamic angle",
+    "s11b": "1boy, solo, {BHAI}, eyes closed, gentle smile, arms lowered, bright blue light shining on him, wind, rain, upper body",
+    "s13": "1boy, solo, {BHAI}, closed eyes, peaceful gentle smile, tears on cheeks, wet hair, rain, light rays breaking through clouds, face, close-up, emotional",
+    "s14": "1boy, solo, {BADA}, kneeling, crying, looking down at a photograph in his hands, candle light, dark wooden room, tears, from side",
+    "s15a": "1boy, solo, {BADA}, sitting on rooftop edge, looking at sunrise, from side, dawn, pink orange sky, cherry petals, wind, wide shot",
+    "s15b": "1boy, solo, {BHAI}, gentle smile, looking back at viewer, translucent, glowing light particles, dawn, pink sky, cherry petals, upper body",
+    "s04a": "1boy, solo, {BHAI}, gentle smile, leaning forward, extending one arm toward viewer, pointing two fingers at viewer, foreshortening, sunset, shrine, warm light, upper body",
+    "s04b": "1boy, solo, {CHHOTU}, hand on own forehead, pout, one eye closed, embarrassed smile, standing, sunset, shrine background, warm light, cowboy shot",
+    "s12a": "1boy, solo, {BHAI}, exhausted, wet hair, weak gentle smile, extending one arm toward viewer, pointing two fingers at viewer, foreshortening, heavy rain, dark clouds, upper body",
+    "s12b": "1boy, solo, {BADA}, shocked, wide eyes, tears, open mouth, wet hair, heavy rain, dark clouds, face, close-up"
+  }
+}
