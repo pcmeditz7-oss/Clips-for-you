@@ -1,0 +1,20 @@
+{
+  "title": "Aakhri Ghoonsa", "part": 3, "handle": "@yourchannel", "world": "power-arena", "music": "epic",
+  "scenes": [
+    { "id": "s01", "set": "ring", "time": "day", "camera": "open",
+      "say": "Drav ne aaj tak ek bhi ladaai nahi haari.", "speak": "द्राव ने आज तक एक भी लड़ाई नहीं हारी।",
+      "cast": [{ "id": "drav", "x": 0.5, "pose": "cross", "face": "smug", "beats": [{ "at": "ladaai", "pose": "power", "face": "evil", "aura": true }] }] },
+    { "id": "s02", "set": "dojo", "time": "sunset", "transition": "rip",
+      "say": "Aur Kairo ne, ek bhi jeeti nahi thi.", "speak": "और काइरो ने, एक भी जीती नहीं थी।",
+      "cast": [{ "id": "kairo", "x": 0.5, "pose": "sitSad", "face": "sad", "beats": [{ "at": "jeeti", "face": "cry" }] }] },
+    { "id": "s03", "set": "canyon", "time": "sunset", "transition": "slide-left", "camera": "push",
+      "say": "Nani Vajra boli, taaqat mutthi mein nahi, saans mein hai.", "speak": "नानी वज्रा बोली, ताक़त मुट्ठी में नहीं, साँस में है।",
+      "cast": [{ "id": "vajra", "x": 0.70, "pose": "point", "face": "calm", "facing": -1, "talk": true }, { "id": "kairo", "x": 0.28, "pose": "stand", "face": "worried", "facing": 1, "beats": [{ "at": "saans", "pose": "power", "face": "determined" }] }] },
+    { "id": "s04", "set": "ring", "time": "storm", "transition": "rip", "camera": { "move": "punch", "at": "ghoonsa" }, "fx": [{ "fx": "impact", "at": "ghoonsa", "x": 0.52, "y": 0.45 }, "speed"],
+      "say": "Aakhri round. Aakhri ghoonsa!", "speak": "आख़िरी राउंड। आख़िरी घूँसा!", "shout": { "text": "Dhadaam!", "at": "ghoonsa" },
+      "cast": [{ "id": "kairo", "x": 0.28, "pose": "guard", "face": "determined", "facing": 1, "aura": true, "beats": [{ "at": "aakhri#2", "pose": "punch", "face": "rage", "x": 0.38 }] }, { "id": "drav", "x": 0.76, "pose": "guard", "face": "angry", "facing": -1, "beats": [{ "at": "ghoonsa", "pose": "hurt", "face": "shock", "x": 0.82 }] }] },
+    { "id": "s05", "set": "ring", "time": "sunset", "transition": "rip", "camera": "pull", "hold": 0.5, "fx": ["confetti"],
+      "say": "Aur jeetne ke baad, Kairo ne sabse pehle haath badhaya.", "speak": "और जीतने के बाद, काइरो ने सबसे पहले हाथ बढ़ाया।",
+      "cast": [{ "id": "kairo", "x": 0.30, "pose": "reach", "face": "happy", "facing": 1 }, { "id": "drav", "x": 0.74, "pose": "kneel", "face": "tearsmile", "facing": -1, "beats": [{ "at": "haath", "pose": "reach" }] }] }
+  ]
+}
