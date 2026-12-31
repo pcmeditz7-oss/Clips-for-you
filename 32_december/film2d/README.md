@@ -12,7 +12,7 @@ Canvas-2D horror film (402 shots, 24 fps, 1920×1080, 15:47) on the sound mix in
 `film.js people.js places.js props.js` are the same files as in `../../aakhri_pehra/film2d/engine`.
 Not included: the drawing engine of the purchased "Laalten" skill (`draw.js face.js hair.js body.js cast.js scenes.js`), fonts, `data/` and rendered files.
 
-Teaser and thumbnails: `times.js` writes the start time of each shot, `teaser.sh` builds the 41 s teaser (`teaser_plan.py` = order of the pieces, `teaser_mix.py` = sound), `node thumb.js outdir` draws the three film thumbnails, `node teaser_thumb.js outdir` the two for the teaser.
+Teaser and thumbnails: `times.js` writes the start time of each shot, `teaser.sh` builds the 41 s teaser (`teaser_plan.py` = order of the pieces, `teaser_mix.py` = sound), `node thumb.js outdir` draws the three film thumbnails, `node teaser_thumb.js outdir` the two for the teaser. `node scary_thumb.js outdir ap1 ap2 d1 d2 t1 t2` draws the very dark set for all 2D videos (ap = Aakhri Pehra, d = 32 December, t = teaser; `scary_thumbs_in_page.js` holds the faces, blood, threads and titles).
 
 `teaser_vertical.sh` draws the same teaser again as 1080x1920 for Instagram (after `teaser.sh`; framing and big captions are in `teaser_vertical_in_page.js`).
 
