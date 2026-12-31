@@ -73,7 +73,24 @@ def sting(d=2.6):
     for f in (587.3, 622.3, 880, 932.3, 1174.7): o += np.sin(2 * np.pi * f * tt(d) + 2 * np.sin(2 * np.pi * 5.6 * tt(d))) * env(d, .008, .5) * .15
     return norm(o)
 def bell(d=3.5): return norm(sum(np.sin(2 * np.pi * 293.7 * m * tt(d)) * a * env(d, .002, r) for m, a, r in ((.5, .5, 1.6), (1, 1, 1.2), (1.19, .5, .9), (2.0, .5, .6), (2.74, .35, .35), (4.1, .2, .2))))
-SFX = dict(thunder=thunder, boom=boom, whoosh=whoosh, knock=knock, anklet=anklet, chain=chain, drip=drip, splash=splash, cloth=cloth, step=step, creak=creak, growl=growl, shriek=shriek, riser=riser, sting=sting, bell=bell)
+def fade(x, a=.05, b=.2): d = len(x) / SR; t = np.arange(len(x)) / SR; return x * np.clip(t / a, 0, 1) * np.clip((d - t) / b, 0, 1)
+def hiss(d=1.1): return norm(flt(noise(d), 3200, 9500) * np.sin(np.pi * tt(d) / d) ** .7 * (1 + .4 * np.sin(2 * np.pi * 31 * tt(d))))  # snake
+def burn(d=1.0):  # a body turning to embers
+    x = flt(noise(d), 700, 6000) * .12
+    for _ in range(int(d * 170)): mixin(x, flt(noise(.012), 1500, 9000) * env(.012, .0003, .0025), rs.rand() * d * .95, rs.rand() ** 2 * 1.5)
+    return norm(x * np.sin(np.pi * tt(d) / d) ** .5)
+def glass(d=1.0): return norm(bells([2100, 3300, 4700, 6100, 7400], 34, d, .05) + flt(noise(d), 3000, 11000) * env(d, .001, .05) * .8)
+def gasp(d=.55): t = tt(d); return norm(flt(noise(d), 900, 4200) * (t / d) ** 1.4 * np.clip((d - t) / .05, 0, 1) + flt(noise(d), 1800, 2600) * (t / d) ** 2 * .6 * np.clip((d - t) / .05, 0, 1))
+def ghostwind(d=1.6): return norm(fade(flt(noise(d), 300, 1200) * (.6 + .4 * np.sin(2 * np.pi * 1.3 * tt(d))) + np.sin(2 * np.pi * np.cumsum(420 + 60 * np.sin(2 * np.pi * .9 * tt(d))) / SR) * .10, .25, .5))
+def musicbox(notes=(1046.5, 1318.5, 1568, 1318.5, 1174.7, 1568), gap=.13):  # wind-up toy
+    o = np.zeros(int((len(notes) * gap + 1.4) * SR))
+    for i, f in enumerate(notes): t = tt(1.3); mixin(o, (np.sin(2 * np.pi * f * t) + .45 * np.sin(2 * np.pi * f * 3.01 * t) * np.exp(-t / .12) + .2 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t / .05)) * env(1.3, .001, .4), i * gap)
+    return norm(o)
+def been(notes=(440, 466, 523, 466, 440, 392), d=1.6):  # snake charmer's pipe
+    t = tt(d); f = np.interp(t, np.linspace(0, d, len(notes) * 2), np.repeat(notes, 2)) * (1 + .012 * np.sin(2 * np.pi * 6.5 * t)); p = np.cumsum(f) / SR; return norm(fade(flt((2 * np.mod(p, 1) - 1) * .6 + np.sign(np.sin(2 * np.pi * p)) * .4 + .35 * (2 * np.mod(147 * t, 1) - 1), 320, 2600), .05, .15))
+def train(d=2.2): t = tt(d); return norm(fade(sum(np.sin(2 * np.pi * f * (1 - .03 * (t / d) ** 3) * t + .4 * np.sin(2 * np.pi * 5 * t)) for f in (311, 370, 466)) + flt(noise(d), 800, 2600) * .25, .12, .5))
+SFX = dict(thunder=thunder, boom=boom, whoosh=whoosh, knock=knock, anklet=anklet, chain=chain, drip=drip, splash=splash, cloth=cloth, step=step, creak=creak, growl=growl, shriek=shriek, riser=riser, sting=sting, bell=bell,
+           hiss=hiss, burn=burn, glass=glass, gasp=gasp, ghostwind=ghostwind, musicbox=musicbox, been=been, train=train)
 
 # ---------------------------------------------------------------- beds (loops cut to length)
 def rain(d):
@@ -91,7 +108,9 @@ def morning(d):
     x = wind(d) * .4
     for _ in range(int(d * 1.6)): f = 2600 + rs.rand() * 1500; L = .09 + rs.rand() * .08; t = tt(L); mixin(x, np.sin(2 * np.pi * (f * t + (rs.rand() - .3) * 9000 * t ** 2)) * np.sin(np.pi * t / L) ** 2, rs.rand() * d, .05)
     return x
-BEDS = dict(rain=rain, rain_inside=rain_inside, fire=fire, wind=wind, water=water, morning=morning)
+def crickets(d): t = tt(d); return sum(np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * r * t + k), 0, 1) ** 6 * np.clip(np.sin(2 * np.pi * q * t + k), 0, 1) for f, r, q, k in ((4300, 27, .55, 0), (4750, 31, .38, 2), (3900, 23, .71, 4))) * .035
+def hum(d): t = tt(d); return flt(np.sign(np.sin(2 * np.pi * 100 * t)), 80, 900) * .035 * (1 - .6 * (np.sin(2 * np.pi * .31 * t) * np.sin(2 * np.pi * 7.3 * t) > .55)) + flt(noise(d), 4000, 8000) * .010  # dying tube light
+BEDS = dict(rain=rain, rain_inside=rain_inside, fire=fire, wind=wind, water=water, morning=morning, crickets=crickets, hum=hum)
 
 # ---------------------------------------------------------------- score
 MOODS = {  # drone, thin high tone, heartbeat level, heartbeat BPM, warm pad, plucked strings

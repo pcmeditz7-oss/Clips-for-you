@@ -1,10 +1,10 @@
 {
- "title": "Do Awaazein", "fps": 30, "size": [1280, 720], "tail": 0.7,
+ "title": "Do Awaazein", "fps": 24, "size": [1920, 1080], "tail": 0.7, "grade": "saturate(.72) contrast(1.05) brightness(1.0)",
  "cast": {
-  "zoya": {"preset": "girl", "color": "#123f56", "trim": "#c07a24", "border": "#c07a24"},
-  "ammi": {"preset": "lady", "color": "#4a3510", "trim": "#8f9a58", "border": "#8f9a58", "age": 0.6, "voice": "mother"},
-  "nakli": {"preset": "lady", "color": "#4a3510", "trim": "#8f9a58", "border": "#8f9a58", "age": 0.6, "voice": {"role": "mother", "pitch": -3.2, "rasp": 0.12}},
-  "daayan": {"preset": "witch"}
+  "zoya": {"preset": "noor", "color": "#14455e", "trim": "#c58a34", "border": "#c58a34", "dupatta": "#8a4214", "voice": "girl"},
+  "ammi": {"preset": "ammi"},
+  "nakli": {"preset": "ammi", "voice": {"role": "mother", "pitch": -3.2, "rasp": 0.12}},
+  "daayan": {"preset": "khala"}
  },
  "beats": [
   {"id": "b01", "set": "courtyard", "mood": "dread", "sfx": [{"name": "drip", "at": 0.1, "gain": -9}], "line": {"who": "zoya", "vo": true, "sub": "Hamare gaon mein ek kanoon hai.", "say": "हमारे गाँव में, एक क़ानून है।"},
@@ -13,7 +13,7 @@
     {"w": 0.8, "cast": [], "props": [{"type": "well", "pos": [0, 0, 0.1]}], "cam": {"frame": "INSERT", "on": [0, 0.42, 0.1], "pitch": 58, "move": "push", "amt": 1.6, "roll": [-5, 3]}}]},
   {"id": "b02", "set": "house", "gap": 0.3, "label": "Maghrib ke baad", "line": {"who": "zoya", "vo": true, "sub": "Andhere mein koi naam pukaare, toh jawab mat dena.", "say": "अँधेरे में कोई नाम पुकारे, तो जवाब मत देना।"},
    "shots": [
-    {"cast": [{"who": "zoya", "emotion": "neutral", "pose": "offer", "yaw": 12, "gaze": [0.2, -0.4], "pitch": 8}], "props": [{"type": "lantern", "pos": [0.34, 0.0, 0.5], "scale": 1.5}], "cam": {"frame": "MS", "yaw": -14}},
+    {"cast": [{"who": "zoya", "emotion": "neutral", "pose": "offer", "yaw": 12, "gaze": [0.2, -0.4], "pitch": 8}], "props": [{"type": "lantern", "pos": [0.34, 0.0, 0.5], "scale": 1.5}], "cam": {"frame": "MS", "yaw": -14, "scale": 1.12, "dy": 0.05}},
     {"cast": [{"who": "zoya", "emotion": "suspicious", "yaw": -8, "yaw2": 10, "gaze": [0.6, 0]}], "cam": {"frame": "CU", "yaw": 10}}]},
   {"id": "b03", "gap": 0.2, "sfx": [{"name": "knock", "at": 0.0, "gain": -4}], "pre": 0.75, "line": {"who": "ammi", "behind": true, "sub": "Zoya! Beta, darwaza kholo!", "say": "ज़ोया! बेटा, दरवाज़ा खोलो!"},
    "shots": [
@@ -61,10 +61,10 @@
     {"w": 0.8, "cast": [{"who": "zoya", "emotion": "shock"}], "cam": {"frame": "CU", "move": "pull", "roll": [-3, 4]}}]},
   {"id": "b15", "gap": 0.15, "sfx": [{"name": "growl", "at": 0.0, "gain": -20}], "line": {"who": "daayan", "rasp": 0.3, "sub": "Chutki... ab yaad rahega.", "say": "छुटकी। अब याद रहेगा।"},
    "shots": [
-    {"w": 0.55, "cast": [{"who": "nakli", "emotion": "grin", "noblink": true, "roll": 14}], "cam": {"frame": "CU", "move": "snap"}},
-    {"flash": [0.0, 0.32], "cast": [{"who": "daayan", "emotion": "grin", "roll": 14, "pose": "hunch"}], "cam": {"frame": "CU", "amt": 1.5, "roll": [2, 9]}}]},
+    {"w": 0.5, "cast": [{"who": "nakli", "emotion": "grin", "noblink": true, "roll": 14}], "cam": {"frame": "CU", "move": "snap"}},
+    {"w": 1.4, "cast": [{"who": "nakli", "turn": {"into": "daayan", "at": 0.12, "dur": 0.85, "burst": "ash", "glow": "#ff5a1c"}, "emotion": "grin", "roll": 14, "roll2": 4, "pose": "rest", "pose2": "claws", "from": 0.2, "to": 0.6}], "cam": {"frame": "MS", "frame2": "MCU", "on": "nakli.head", "move": "push", "amt": 1.2, "roll": [3, -5]}}]},
   {"id": "b16", "dur": 1.5, "sfx": [{"name": "sting", "at": 0.0, "gain": -3}, {"name": "shriek", "at": 0.05, "gain": -12}],
    "shots": [
-    {"flash": [0.03], "light": {"face": 0.8, "key": 0.8}, "cast": [{"who": "daayan", "pos": [-0.12, 0, -0.45], "pose": "hunch", "pose2": "wide", "emotion": "grin", "pitch": -6, "yaw": 12}, {"who": "zoya", "face": 172, "pos": [0.52, 0, 0.42], "pose": "hideEyes"}], "cam": {"frame": "MWS", "on": "daayan.upper", "dx": 0.1, "move": "pull", "amt": 1.6, "roll": [-3, 3]}}]}
+    {"flash": [0.03], "light": {"face": 0.8, "key": 0.8}, "cast": [{"who": "daayan", "pos": [-0.12, 0, -0.45], "pose": "claws", "pose2": "up", "emotion": "grin", "pitch": -6, "yaw": 12}, {"who": "zoya", "face": 172, "pos": [0.6, 0, 0.35], "pose": "hideEyes"}], "cam": {"frame": "MWS", "on": "daayan.upper", "dx": 0.1, "move": "pull", "amt": 1.6, "roll": [-3, 3]}}]}
  ]
 }

@@ -18,6 +18,13 @@
 Short template: rule → rule is tested → wrong person is trusted → proof → the proof was the trap.
 Long template: use the clock in `breakdown.md` section 10 as a list of jobs, with new content for each.
 
+## A long film (3 minutes and more)
+- One question carries it from the first minute to the last ("who in this village is still alive?"); every scene answers a small part.
+- Give each scene its own place and its own ghost. The six women with a final form (look.md) make natural episodes: a kind stranger, one wrong detail, the change.
+- The audience must know more than the hero from the second time on: show the wrong detail (wet hem, no shadow, backward feet) before the hero sees it.
+- Rest every 60–90 s: a quiet, kind scene with the bass gone. Without it fear becomes noise.
+- Bring everyone back in the last minute, in their final forms.
+
 ## Lines
 - 3 to 6 words, 12 at most. If a line has a comma, it is probably two lines.
 - Roman Urdu/Hindi for the subtitle, natural spoken words, no literary vocabulary.
