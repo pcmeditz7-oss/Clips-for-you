@@ -22,9 +22,9 @@ def run(D, O, N, render):
             for f in range(p + 1, q):
                 if za is None or zb is None: m = None; break
                 W = X.moving(p, f, q); x, e = r.at((f - p) / (q - p)); t = X.there(A, za, p, B, zb, q, x, f, W)[0]  # first from the picture's own movement
-                if r.fast or e > top or t > .085:  # then from the true movement in the 3D data; not for flying hair, that is too thin for it
+                if r.fast and e > .09 or e > top or t > .085:  # then from the true movement in the 3D data; with much flying hair only over a gap of one frame
                     y, _, e2, _ = X.mid(A, za, p, B, zb, q, f, x); t2 = X.there(A, za, p, B, zb, q, y, f, W)[0]; why[0] += 1
-                    if float(X.hh.mean()) > .12 or e2 > top or t2 > .085 or t2 > t + .02: m = None; break
+                    if float(X.hh.mean()) > (.12 if q - p > 2 else .6) or e2 > top or t2 > .085 or t2 > t + .02: m = None; break
                     x = y; why[1] += 1
                 m.append(x)
             if m is None: h = (p + q) // 2; H += [(p, h), (h, q)]

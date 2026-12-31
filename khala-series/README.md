@@ -30,12 +30,12 @@ cd work/ep1 && python3 gen.py && cd ..
 venv/bin/python run.py ep1/film.json ep1/out --size 1280x720 --spp 2 --jobs 2 --threads 2
 ```
 
-`ep1/one.sh NAME ID…` shows quick previews of single shots, `ep1/blpv.py SHOT…` one real Blender picture per shot, `ep1/clip.py OUT SHOT` the finished pictures of a rendered shot, `ep1/scene.py OUT.mp4 FIRST LAST` a run of shots with sound.
+`ep1/one.sh NAME ID…` shows quick previews of single shots, `ep1/blpv.py SHOT…` one real Blender picture per shot, `ep1/clip.py OUT SHOT` the finished pictures of a rendered shot, `ep1/scene.py OUT.mp4 FIRST LAST` a run of shots with sound, `ep1/many.py OUT.jpg FIRST LAST` one picture of every shot, `ep1/wait.py FIRST LAST` waits until these shots are rendered.
 
 ## How it saves time
 
 `plan.py` reads in the 3D data which frames lie evenly between two others and Blender renders the rest. `mid.py` makes the frames between from the motion of the picture. `exact.py` then looks up in the 3D data
 where the chain, the hands and the faces have to be: a frame where one of them is missing is made again from the true 3D movement, and if that is not good enough either, Blender renders it after all.
-Flying hair is always rendered. `bl.py` uses white-noise sampling (`TABULATED_SOBOL`): with Blender's default pattern the denoiser draws worm-like marks on walls at 2 samples.
+Flying hair is rendered at least every second frame. `bl.py` uses white-noise sampling (`TABULATED_SOBOL`): with Blender's default pattern the denoiser draws worm-like marks on walls at 2 samples.
 
 A beat whose id contains `wet` gets dripping hems and a puddle that mirrors light.

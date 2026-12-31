@@ -67,9 +67,13 @@ class Exact:
             (F, Q), hm = s.field(zi, a, Wa, W[3], ((f, W[1]), (b, Wb)), zj); V, ok = s.splat(F, np.dstack([F[..., :2] - G, Q[..., :2] - F[..., :2], F[..., 2], Q[..., 2], hm]))
             V = np.dstack([cv2.medianBlur(np.ascontiguousarray(V[..., n]), 5) for n in range(V.shape[2])])
             m1, m2 = G - V[..., :2], G + V[..., 2:4]; zt = lin(zj, m2); see = (np.abs(zt - V[..., 5]) < np.where(V[..., 6] > .3, .06, .012) + .01 * V[..., 5]).astype(np.float32); see = cv2.erode(see, np.ones((3, 3))); see = cv2.GaussianBlur(see, (0, 0), 1.) * (zt > 0)
-            k = (u * see)[..., None]; c1, c2 = cub(I, m1), cub(J, m2); C.append((c1 * (1 - k) + c2 * k, V[..., 4], ok, np.abs(ldr(c1) - ldr(c2)).mean(2) * (see > .5), V[..., 6]))
-        (x, zx, ox, ex, hx), (y, zy, oy, ey, hy) = C; k = np.clip(.5 + (zx - zy) / (.02 + .015 * np.minimum(zx, zy)), 0, 1); k = np.where(ox & oy, k, np.where(oy, 1., 0.)).astype(np.float32); hole = ~(ox | oy)
+            k = (u * see)[..., None]; c1, c2 = cub(I, m1), cub(J, m2); C.append((c1 * (1 - k) + c2 * k, V[..., 4], ok, np.abs(ldr(c1) - ldr(c2)).mean(2) * (see > .5), V[..., 6], see))
+        (x, zx, ox, ex, hx, sx), (y, zy, oy, ey, hy, sy) = C; k = np.clip(.5 + (zx - zy) / (.02 + .015 * np.minimum(zx, zy)), 0, 1); k = np.where(ox & oy, k, np.where(oy, 1., 0.)).astype(np.float32); hole = ~(ox | oy)
         o = x * (1 - k[..., None]) + y * k[..., None]; z = np.where(k > .5, zy, zx)
+        low = ((np.where(ox, sx, 0) * (1 - k) + np.where(oy, sy, 0) * k) < .6).astype(np.float32); low = cv2.GaussianBlur(cv2.dilate(low, np.ones((5, 5))), (0, 0), 1.)[..., None]  # seen in only one of the two pictures: take away single stray points
+        c = o.astype(np.float32)
+        for _ in range(2): c = np.dstack([cv2.medianBlur(np.ascontiguousarray(c[..., n]), 5) for n in range(3)])
+        o = o * (1 - low) + c * low
         if old is not None:  # flying hair: too thin for exact places, the picture's own flow makes it softer and calmer
             hh = np.clip(cv2.GaussianBlur(np.where(ox, hx, 0) * (1 - k) + np.where(oy, hy, 0) * k, (0, 0), 5) * 2.2, 0, 1); so = cv2.GaussianBlur(((hx * (1 - k) + hy * k < .2) & ((np.abs(zx - zy) > 0))).astype(np.float32), (0, 0), 1.2); s.hh = hh
             o = o * (1 - hh[..., None]) + old * hh[..., None]; o = np.where(hole[..., None], old, o); hole[:] = hole & False
