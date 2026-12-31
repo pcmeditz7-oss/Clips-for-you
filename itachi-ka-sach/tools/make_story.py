@@ -6,7 +6,7 @@ from PIL import Image
 P = sys.argv[1]; src = json.load(open(f'{P}/story.json', encoding='utf8'))
 # shots per scene: (image, spoken word the shot starts on or None, [zoom, centre x, centre y] start -> end)
 SHOTS = {
- 's01': [('s01', None, [1.5, .55, .28], [1.04, .5, .5])],
+ 's01': [('s01', None, [1.6, .55, .25], [1.3, .5, .25])],
  's02': [('s02', None, [1.05, .5, .55], [1.22, .5, .42])],
  's03': [('s03a', None, [1.04, .5, .5], [1.16, .5, .42]), ('s03b', 'mere', [1.05, .5, .5], [1.18, .5, .5])],
  's04': [('s04a', None, [1.04, .5, .5], [1.2, .5, .42]), ('s04b', 'Kehta', [1.05, .5, .5], [1.16, .5, .4])],
@@ -14,7 +14,7 @@ SHOTS = {
  's06': [('s06a', None, [1.05, .5, .5], [1.2, .5, .35]), ('s06b', 'sirf', [1.05, .5, .45], [1.25, .5, .4])],
  's07': [('s07', None, [1.04, .5, .5], [1.28, .5, .4])],
  's08': [('s08a', None, [1.05, .5, .5], [1.18, .5, .35]), ('s08b', 'nafrat', [1.22, .5, .45], [1.05, .5, .5])],
- 's09': [('s09', None, [1.28, .5, .55], [1.03, .5, .5])],
+ 's09': [('s09', None, [1.75, .32, .8], [1.42, .35, .85])],
  's10': [('s10b', None, [1.18, .45, .4], [1.18, .55, .4]), ('s10a', 'aamne', [1.05, .5, .45], [1.2, .5, .38])],
  's11': [('s11a', None, [1.05, .5, .5], [1.25, .5, .45]), ('s11b', 'haarne', [1.2, .5, .4], [1.06, .5, .45])],
  's12': [('s12a', None, [1.04, .5, .5], [1.2, .5, .42]), ('s12b', 'ungli', [1.05, .5, .45], [1.2, .5, .42])],
@@ -40,7 +40,7 @@ for s in src['scenes']:
     if i in TRANS: n['transition'] = TRANS[i]
     if i in SFX: n['sfx'] = SFX[i]
     scenes.append(n)
-out = {'title': src['title'], 'world': 'shadow-village', 'music': 'dark', 'voice': {'dir': 'voice'}, 'grain': 0.1, 'customSetsFile': 'art.js', 'scenes': scenes}
+out = {'title': src['title'], 'world': 'shadow-village', 'music': 'dark', 'voice': {'dir': 'voice'}, 'grain': 0.04, 'customSetsFile': 'art.js', 'scenes': scenes}
 json.dump(out, open(f'{P}/story_anime.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 
 js = ["window.CUSTOM_SETS = { anime: { far(p) { p.rc(-300, -300, 1400, 2000, { fill: '#0d0d14', ink: false }); } } };", 'window.ART = {};']
