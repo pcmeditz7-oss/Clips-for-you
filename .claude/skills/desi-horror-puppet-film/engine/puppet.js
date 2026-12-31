@@ -107,7 +107,8 @@ export class Puppet{
     if(P.sash&&!nm)for(let i=0;i<6;i++){const o=mesh(sash(R,i),fab({map:cloth(i%2?P.sash:shade(P.sash,.10),P.sash,{motif:'plain',key:'sash'})},P.sash),[0,1.145-i*.026-(i>2?.03:0),.006]);o.rotation.z=(R()-.5)*.16;this.chest.add(o)}
     // head
     const hd=this.head;this.hy0=fem?1.418:nm?HY0:1.375;hd.position.set(0,this.hy0,0);if(nm)hd.scale.setScalar(HS);const off=this.fo=new T.Group();off.position.set(0,.135,.022);hd.add(off);
-    this.skull=mesh(headGeo(witch?1:0),mS);off.add(this.skull);this.neck=mesh(new T.CapsuleGeometry(.043,.09,6,14),wK?mat({color:'#0d1118'}):mH,[0,-.13,-.02]);if(nm){this.neck=mneck(mH);this.chest.add(this.neck)}else off.add(this.neck);if(!fem&&!nm)this.chest.add(mesh(new T.SphereGeometry(1,20,14),mC,[0,1.33,-.005],[.095,.055,.085]));
+    this.skull=mesh(headGeo(witch?1:0),mS);off.add(this.skull);this.neck=mesh(new T.CapsuleGeometry(.043,.09,6,14),wK?mat({color:'#0d1118'}):mH,[0,-.13,-.02]);if(nm){this.neck=mneck(mH);this.chest.add(this.neck)}else off.add(this.neck);if(!fem&&!nm)this.chest.add(mesh(new T.SphereGeometry(1,20,14),mC,[0,1.33,-.005],[.095,.055,.085]));if(fem||nm){this.stretch=mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,1.26,-.01],[0,1.36,-.005],[0,1.45,.035],[0,1.50,.13],[0,1.505,.21]].map(v=>new T.Vector3(...v))),24,.043,14),mH);this.stretch.visible=false;this.chest.add(this.stretch)} // the long bent neck of somebody who crawls
+    
     const black=mat({color:witch?'#0c1016':'#090706',roughness:.95});
     // eyes
     this.eyes=[];const mE=new T.MeshStandardMaterial({map:eyeTex(P.eye),roughness:.16});if(witch||P.eye==='blind'){mE.emissive=new T.Color('#fff');mE.emissiveMap=mE.map;mE.emissiveIntensity=witch?.55:.16}this.mE=mE;
@@ -179,7 +180,7 @@ export class Puppet{
     if(o.wear!==undefined&&this.J&&o.wear!==this.on)this.wear(o.wear);if(this.J&&this.on)this.J.set({zip:Math.min(p.zip??1,s.zip??1),pop:p.pop??0,flap:cl((q0.hipX||0)-hX+RD(o.spinLag||0)*.5,-1,1)});
     // head
     const hy=T.MathUtils.degToRad((o.yaw||0)+(p.hy||0))+sw*.03,hp=T.MathUtils.degToRad((o.pitch||0)+(p.hp||0))+Math.sin(t*1.3)*.014+(o.talk||0)*-.03,hr=T.MathUtils.degToRad((o.roll||0)+(p.hr||0))+Math.sin(t*.7+1)*.02;
-    this.head.position.set(0,this.hy0+br,0);this.head.rotation.set(hp+(crawl?-1.30:0),hy,hr,'YXZ');if(crawl)this.head.position.set(0,1.35,.415);this.neck.visible=!crawl;
+    this.head.position.set(0,this.hy0+br,0);this.head.rotation.set(hp+(crawl?-1.30:0),hy,hr,'YXZ');if(crawl)this.head.position.set(...(this.stretch?[0,1.505,.215]:[0,1.35,.415]));this.neck.visible=!crawl;if(this.stretch)this.stretch.visible=crawl;
     const e=E2(o.emotion),blinkT=(t+this.seed%13*.31)%(2.7+this.seed%3*.5),blink=(this.wK||o.noblink)?0:Math.max(0,1-Math.abs(blinkT-.08)/.075),open=cl((s.eye==='blind'&&e[2]>.1?Math.max(e[2],.88):e[2])*(1-blink),0,s.fangs||s.eyeFx||witch?1.2:.94),talk=cl(o.talk||0,0,1);
     const gz=o.gaze||[0,0],jit=Math.sin(t*2.3)>.86?.06:0;
     for(const y of this.eyes){y.ball.rotation.set(-gz[1]*.5,gz[0]*.55+jit,0);const c=lerp(.34,-.92,open/1.1);y.up.rotation.x=c;y.lo.rotation.x=lerp(-.36,.52,cl(open,0,1));if(witch){y.up.visible=y.lo.visible=false}}

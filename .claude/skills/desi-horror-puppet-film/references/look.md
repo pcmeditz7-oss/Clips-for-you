@@ -73,7 +73,7 @@ neutral calm fear shock sad cry angry smile grin suspicious closed smirk hot. Ad
 Custom: `[brow raise, inner-brow tilt, eye opening, smile, mouth gap]`; `[0.9,0.2,0.95,-0.55,0.42]` is a real gasp of fear.
 
 ## Poses
-Acting: idle pray plead wide lift reachL reachR reachFwd pointR offer hideEyes torch push bent hunch crawl hang.
+Acting: idle pray plead wide lift reachL reachR reachFwd pointR offer hideEyes torch push bent hunch crawl hang. (`crawl` suits open hair; a veil worn over the head falls into the face.)
 Also usable: hips hipL hipR chest chestL chestR fold up upL upR low out crown heart veil swoon claws crouch skirt swag pointL snaps collar.
 Combine as a list, `["hipL","veil"]`, or pass a raw pose: `{"rh":[-0.12,1.12,0.5]}` (wrist target in metres: x to the actor's left,
 y up, z forward; shoulders at 1.25). `lift` raises the hem to show the feet. `step` makes the feet walk on the spot (steps per second).

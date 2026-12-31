@@ -57,7 +57,7 @@ a hidden face, an empty frame, two near-identical neighbours, a subtitle over th
 ```bash
 python3 <skill>/scripts/film.py all film.json
 ```
-On 4 CPU cores one minute of film (24 fps, one or two people in the picture) takes about 10 minutes at 720p and 20 at 1080p; a dance with seven people about
+On 4 CPU cores one minute of film (24 fps, one or two people in the picture) takes about 15 minutes at 720p and 20 at 1080p (`--workers 4`); a dance with seven people about
 twice as long. So a 4-minute film at 1080p is well over an hour: say this before you start.
 Run it in the background and tell the user. An interrupted render continues where it stopped, and after an edit only the parts that changed are made again,
 so fixing one shot in a long film takes a minute or two. Draft: `--scale 0.5`. Steps can run alone: `voices timeline sheet sound render mux qa`.
