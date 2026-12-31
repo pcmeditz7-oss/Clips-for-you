@@ -1,0 +1,95 @@
+{
+  "title": "Asli Hero Kaun?",
+  "world": "hero-metro",
+  "music": "heroic",
+  "voice": { "dir": "voice" },
+  "customCast": {
+    "gudiya": { "name": "Gudiya", "role": "little girl who lost her kite", "build": "kid", "size": 0.82, "skin": "#b9764a", "hair": { "style": "twin", "color": "#33222c" }, "lashes": 1, "eyes": { "style": "big", "color": "#5a3a1f" }, "top": { "style": "dress", "color": "#e2607a", "trim": "#f6d36a", "belt": "#f6d36a", "sleeve": "short" }, "bottom": { "style": "none" }, "socks": "#fff3dc", "shoes": "#3f7f8f" }
+  },
+  "scenes": [
+    { "id": "s01", "set": "street", "time": "day", "camera": "open",
+      "say": "Neel ko ek parcel mila. Likha tha, sheher ke hero ke liye.",
+      "speak": "नील को एक पार्सल मिला। लिखा था, शहर के हीरो के लिए।",
+      "cast": [{ "id": "neel", "x": 0.48, "pose": "hold", "hold": "box", "face": "happy", "facing": 1, "beats": [{ "at": "likha", "face": "worried", "lookY": 0.3 }, { "at": "hero", "pose": "show", "face": "shock" }] }] },
+
+    { "id": "s02", "set": "rooftop", "time": "night", "transition": "rip",
+      "say": "Neel hi Patang tha. Par parcel usne khola nahi.",
+      "speak": "नील ही पतंग था। पर पार्सल उसने खोला नहीं।",
+      "cast": [{ "id": "patang", "x": 0.5, "enter": "drop", "pose": "land", "face": "determined", "facing": 1, "beats": [{ "at": "patang", "pose": "hips", "face": "smug" }, { "at": "parcel", "pose": "hold", "face": "sad", "hold": "box" }] }] },
+
+    { "id": "s03", "set": "lab", "time": "night", "transition": "slide-left", "camera": "push",
+      "say": "Use laga, wo abhi hero bana hi nahi.",
+      "speak": "उसे लगा, वो अभी हीरो बना ही नहीं।",
+      "cast": [{ "id": "neel", "x": 0.42, "pose": "sitSad", "face": "sad", "facing": 1 }],
+      "props": [{ "id": "box", "x": 0.76, "y": 0.70, "s": 1.5 }] },
+
+    { "id": "s04", "set": "street", "time": "storm", "transition": "rip",
+      "say": "Phir Doctor Zung aaya. Jo bhi lohe ka tha, sab zang ho gaya.",
+      "speak": "फिर डॉक्टर ज़ंग आया। जो भी लोहे का था, सब ज़ंग हो गया।",
+      "cast": [{ "id": "zung", "x": 0.38, "enter": "right", "pose": "hips", "face": "evil", "facing": 1, "beats": [{ "at": "lohe", "pose": "cast", "face": "evil" }, { "at": "sab", "pose": "laugh", "face": "laugh" }] }],
+      "props": [{ "id": "gear", "x": 0.80, "y": 0.62, "s": 2, "at": "lohe", "args": { "color": "#a8542a" } }],
+      "fx": [{ "fx": "smoke", "at": "sab", "x": 0.80, "y": 0.56, "color": "#c87f45" }] },
+
+    { "id": "s05", "set": "rooftop", "time": "night", "transition": "slide-up", "camera": { "move": "punch", "at": "taar", "on": "patang" },
+      "say": "Patang lada. Par uske pankhon ke taar toot gaye.",
+      "speak": "पतंग लड़ा। पर उसके पंखों के तार टूट गए।",
+      "cast": [
+        { "id": "patang", "x": 0.28, "pose": "punch", "face": "rage", "facing": 1, "beats": [{ "at": "par", "pose": "guard", "face": "worried" }, { "at": "taar", "pose": "hurt", "face": "shock" }, { "at": "gaye", "pose": "kneel", "face": "hurt" }] },
+        { "id": "zung", "x": 0.77, "pose": "block", "face": "angry", "facing": -1, "beats": [{ "at": "pankhon", "pose": "cast", "face": "evil" }] }],
+      "fx": [{ "fx": "impact", "at": "taar", "x": 0.42, "y": 0.47 }] },
+
+    { "id": "s06", "set": "lab", "time": "night", "transition": "slide-left",
+      "say": "Haar ke, Neel ne aakhir wo parcel khola.",
+      "speak": "हार के, नील ने आख़िर वो पार्सल खोला।",
+      "cast": [{ "id": "neel", "x": 0.45, "pose": "slump", "face": "sad", "facing": 1, "beats": [{ "at": "aakhir", "pose": "hold", "face": "sad", "hold": "box" }, { "at": "khola", "pose": "read", "face": "shock", "hold": "letter", "holdArgs": { "lines": ["Bhaiya..."] } }] }] },
+
+    { "id": "s07", "set": "insert-table", "transition": "slide-left", "silence": true, "hold": 0.7,
+      "say": "Andar ek chhoti bachchi ki chitthi thi.",
+      "speak": "अंदर एक छोटी बच्ची की चिट्ठी थी।",
+      "insert": { "prop": "letter", "from": 0, "to": "60%", "args": { "lines": ["Bhaiya, aapne", "meri patang", "lautayi thi.", "Aap mere hero ho"], "sign": "- Gudiya", "ink": "#b2405f" } } },
+
+    { "id": "s08", "set": "street", "time": "sunset", "transition": "rip",
+      "say": "Us din, Neel ne mask pehna hi nahi tha.",
+      "speak": "उस दिन, नील ने मास्क पहना ही नहीं था।",
+      "cast": [
+        { "id": "neel", "x": 0.30, "pose": "show", "hold": "kite", "holdScale": 1.2, "face": "happy", "facing": 1, "beats": [{ "at": "mask", "face": "grin" }] },
+        { "id": "gudiya", "x": 0.75, "pose": "gasp", "face": "tearsmile", "facing": -1, "beats": [{ "at": "mask", "pose": "cheer", "face": "laugh" }] }] },
+
+    { "id": "s09", "set": "lab", "time": "dawn", "transition": "slide-left", "camera": "push",
+      "say": "Yaani hero Patang nahi, Neel tha.",
+      "speak": "यानी हीरो पतंग नहीं, नील था।",
+      "cast": [{ "id": "neel", "x": 0.5, "pose": "slump", "face": "tearsmile", "facing": 1, "beats": [{ "at": "neel", "pose": "power", "face": "determined" }] }] },
+
+    { "id": "s10", "set": "street", "time": "storm", "transition": "rip",
+      "say": "Agle din wo bina mask ke gaya. Sirf ek khaali dabba lekar.",
+      "speak": "अगले दिन वो बिना मास्क के गया। सिर्फ़ एक ख़ाली डब्बा लेकर।",
+      "cast": [
+        { "id": "neel", "x": 0.26, "enter": "left", "pose": "hips", "face": "determined", "facing": 1, "beats": [{ "at": "sirf", "pose": "show", "face": "smug", "hold": "box" }] },
+        { "id": "zung", "x": 0.77, "pose": "cross", "face": "smug", "facing": -1, "beats": [{ "at": "khaali", "pose": "laugh", "face": "laugh" }] }] },
+
+    { "id": "s11", "set": "street", "time": "storm", "transition": "slide-left",
+      "say": "Zung ne waar kiya. Par gatta kabhi zang nahi khaata!",
+      "speak": "ज़ंग ने वार किया। पर गत्ता कभी ज़ंग नहीं खाता!",
+      "shout": { "text": "Dhap!", "at": "gatta", "x": 0.36, "y": 0.27 },
+      "cast": [
+        { "id": "neel", "x": 0.24, "pose": "guard", "face": "determined", "facing": 1, "beats": [{ "at": "gatta", "pose": "point", "face": "grin", "talk": true }] },
+        { "id": "zung", "x": 0.72, "pose": "cast", "face": "evil", "facing": -1, "beats": [{ "at": "gatta", "pose": "scared", "face": "shock" }] }],
+      "props": [{ "id": "box", "x": 0.72, "y": 0.49, "s": 3.0, "at": "par", "anim": "fall", "front": true }] },
+
+    { "id": "s12", "set": "street", "time": "sunset", "transition": "rip", "fx": ["confetti"],
+      "say": "Zung pakda gaya. Sheher bach gaya.",
+      "speak": "ज़ंग पकड़ा गया। शहर बच गया।",
+      "cast": [
+        { "id": "gehra", "x": 0.80, "pose": "raise", "face": "grin", "facing": -1 },
+        { "id": "taari", "x": 0.20, "pose": "cheer", "face": "laugh", "facing": 1 },
+        { "id": "neel", "x": 0.49, "pose": "stand", "face": "happy", "facing": 1, "beats": [{ "at": "sheher", "pose": "cheer", "face": "laugh" }] }] },
+
+    { "id": "s13", "set": "rooftop", "time": "sunset", "transition": "slide-left", "camera": "pull", "hold": 0.8,
+      "say": "Gudiya ne poochha, Patang kahan hai? Neel bas muskuraya.",
+      "speak": "गुड़िया ने पूछा, पतंग कहाँ है? नील बस मुस्कुराया।",
+      "cast": [
+        { "id": "gudiya", "x": 0.72, "pose": "stand", "face": "happy", "facing": -1, "beats": [{ "at": "patang", "pose": "shrug", "face": "worried", "talk": true }, { "at": "muskuraya", "pose": "stand", "face": "grin", "talk": false }] },
+        { "id": "neel", "x": 0.30, "pose": "hips", "face": "happy", "facing": 1, "beats": [{ "at": "bas", "pose": "pointUp", "face": "calm" }] }],
+      "props": [{ "id": "kite", "x": 0.58, "y": 0.30, "s": 1.7, "anim": "float" }] }
+  ]
+}
