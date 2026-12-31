@@ -1,0 +1,646 @@
+{
+  "title": "Itachi Ka Sach",
+  "world": "shadow-village",
+  "music": "dark",
+  "voice": {
+    "dir": "voice"
+  },
+  "customCast": {
+    "bhai": {
+      "name": "Bada Bhai",
+      "role": "elder brother (stand-in)",
+      "build": "teen",
+      "size": 1.0,
+      "skin": "#c98f62",
+      "hair": {
+        "style": "curly",
+        "color": "#6b4226"
+      },
+      "eyes": {
+        "style": "soft",
+        "color": "#4a3524"
+      },
+      "brows": "thick",
+      "browColor": "#4f301b",
+      "top": {
+        "style": "gi",
+        "color": "#2f8078",
+        "trim": "#f0dfb4",
+        "belt": "#d99a3a",
+        "sleeve": "long"
+      },
+      "bottom": {
+        "style": "baggy",
+        "color": "#40505a"
+      },
+      "shoes": "#3a2a24",
+      "scarf": "#d99a3a"
+    },
+    "chhotu": {
+      "name": "Chhota Bhai",
+      "role": "little brother (stand-in)",
+      "build": "kid",
+      "size": 0.95,
+      "skin": "#d29a6c",
+      "hair": {
+        "style": "curly",
+        "color": "#7a4c2c"
+      },
+      "eyes": {
+        "style": "big",
+        "color": "#4a3524"
+      },
+      "top": {
+        "style": "gi",
+        "color": "#d9793a",
+        "trim": "#f0dfb4",
+        "belt": "#2f8078",
+        "sleeve": "short"
+      },
+      "bottom": {
+        "style": "shorts",
+        "color": "#40505a"
+      },
+      "shoes": "#3a2a24"
+    },
+    "chhotuBada": {
+      "name": "Chhota Bhai, bada hoke",
+      "role": "little brother, grown (stand-in)",
+      "build": "teen",
+      "size": 0.95,
+      "skin": "#d29a6c",
+      "hair": {
+        "style": "curly",
+        "color": "#7a4c2c"
+      },
+      "eyes": {
+        "style": "tall",
+        "color": "#4a3524"
+      },
+      "brows": "thick",
+      "browColor": "#5a3620",
+      "top": {
+        "style": "gi",
+        "color": "#c9602c",
+        "trim": "#f0dfb4",
+        "belt": "#2f8078",
+        "sleeve": "long"
+      },
+      "bottom": {
+        "style": "baggy",
+        "color": "#40505a"
+      },
+      "cuff": "#5a3620",
+      "shoes": "#3a2a24"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "set": "moonroof",
+      "time": "night",
+      "camera": "open",
+      "say": "Itachi ne apna poora clan khatam kar diya. Par ek bhai ko chhod diya.",
+      "speak": "इताची ने अपना पूरा क्लैन ख़त्म कर दिया। पर एक भाई को छोड़ दिया।",
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.5,
+          "pose": "stand",
+          "face": "calm",
+          "facing": 1,
+          "beats": [
+            {
+              "at": "khatam",
+              "pose": "slump",
+              "face": "sad"
+            },
+            {
+              "at": "bhai",
+              "face": "cry"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "set": "village",
+      "time": "day",
+      "transition": "rip",
+      "say": "Itachi sirf terah saal ka tha. Clan ka sabse hoshiyar ninja.",
+      "speak": "इताची सिर्फ़ तेरह साल का था। क्लैन का सबसे होशियार निंजा।",
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.5,
+          "enter": "drop",
+          "pose": "land",
+          "face": "determined",
+          "beats": [
+            {
+              "at": "terah",
+              "pose": "hips",
+              "face": "happy"
+            },
+            {
+              "at": "hoshiyar",
+              "pose": "guard",
+              "face": "smug"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "world": "lantern-hunters",
+      "set": "shrine",
+      "time": "sunset",
+      "transition": "slide-left",
+      "say": "Chhota bhai Sasuke roz kehta, mere saath khelo.",
+      "speak": "छोटा भाई सासुके रोज़ कहता, मेरे साथ खेलो।",
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.3,
+          "pose": "stand",
+          "face": "happy",
+          "facing": 1
+        },
+        {
+          "id": "chhotu",
+          "x": 0.72,
+          "enter": "right",
+          "pose": "wave",
+          "face": "happy",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "mere",
+              "pose": "cheer",
+              "face": "laugh",
+              "talk": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "world": "lantern-hunters",
+      "set": "shrine",
+      "time": "sunset",
+      "transition": "slide-left",
+      "camera": "push",
+      "say": "Itachi uske maathe pe ungli maarta. Kehta, agli baar.",
+      "speak": "इताची उसके माथे पे उँगली मारता। कहता, अगली बार।",
+      "cast": [
+        {
+          "id": "chhotu",
+          "x": 0.74,
+          "pose": "stand",
+          "face": "happy",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "ungli",
+              "face": "shock"
+            },
+            {
+              "at": "agli",
+              "face": "grin"
+            }
+          ],
+          "scale": 0.88
+        },
+        {
+          "id": "bhai",
+          "x": 0.34,
+          "pose": "stand",
+          "face": "happy",
+          "facing": 1,
+          "beats": [
+            {
+              "at": "ungli",
+              "pose": "point",
+              "face": "grin"
+            },
+            {
+              "at": "agli",
+              "face": "love",
+              "talk": true
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "name": "tick",
+          "at": "ungli"
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "set": "insert-table",
+      "time": "night",
+      "transition": "rip",
+      "say": "Phir Uchiha clan ne, gaon ke khilaaf bagawat ki thaani.",
+      "speak": "फिर उचिहा क्लैन ने, गाँव के ख़िलाफ़ बग़ावत की ठानी।",
+      "insert": {
+        "prop": "scroll",
+        "args": {
+          "text": "BAGAWAT"
+        }
+      },
+      "fx": [
+        "embers"
+      ],
+      "sfx": [
+        {
+          "name": "thunder",
+          "at": "bagawat",
+          "gain": 0.7
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "set": "bamboo",
+      "time": "night",
+      "transition": "slide-left",
+      "say": "Danzo bola, sab marenge, ya sirf Sasuke bachega.",
+      "speak": "दांज़ो बोला, सब मरेंगे, या सिर्फ़ सासुके बचेगा।",
+      "cast": [
+        {
+          "id": "monk",
+          "x": 0.74,
+          "pose": "point",
+          "face": "evil",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "sirf",
+              "pose": "cross",
+              "face": "evil"
+            }
+          ]
+        },
+        {
+          "id": "bhai",
+          "x": 0.27,
+          "pose": "stand",
+          "face": "worried",
+          "facing": 1,
+          "beats": [
+            {
+              "at": "marenge",
+              "pose": "gasp",
+              "face": "shock"
+            },
+            {
+              "at": "Sasuke",
+              "pose": "slump",
+              "face": "sad"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "set": "village",
+      "time": "night",
+      "transition": "slide-down",
+      "camera": "push",
+      "hold": 0.3,
+      "say": "Us raat, Itachi ro raha tha.",
+      "speak": "उस रात, इताची रो रहा था।",
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.5,
+          "pose": "slump",
+          "face": "sad",
+          "beats": [
+            {
+              "at": "ro",
+              "face": "cry"
+            }
+          ]
+        }
+      ],
+      "fx": [
+        "rain"
+      ]
+    },
+    {
+      "id": "s08",
+      "set": "village",
+      "time": "storm",
+      "transition": "slide-left",
+      "say": "Usne Sasuke se jhooth bola. Mujhse nafrat karo.",
+      "speak": "उसने सासुके से झूठ बोला। मुझसे नफ़रत करो।",
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.3,
+          "pose": "stand",
+          "face": "calm",
+          "facing": 1,
+          "beats": [
+            {
+              "at": "Mujhse",
+              "pose": "cross",
+              "face": "angry",
+              "talk": true
+            }
+          ]
+        },
+        {
+          "id": "chhotu",
+          "x": 0.74,
+          "pose": "scared",
+          "face": "scared",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "nafrat",
+              "pose": "kneel",
+              "face": "wail"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "world": "lantern-hunters",
+      "set": "snowforest",
+      "time": "night",
+      "transition": "slide-left",
+      "camera": "pull",
+      "say": "Duniya ne use gaddaar kaha. Wo chup raha.",
+      "speak": "दुनिया ने उसे ग़द्दार कहा। वो चुप रहा।",
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.42,
+          "pose": "walk",
+          "face": "sad",
+          "facing": 1,
+          "scale": 0.9,
+          "beats": [
+            {
+              "at": "Wo",
+              "x": 0.56,
+              "pose": "slump",
+              "face": "tearsmile",
+              "dur": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "set": "moonroof",
+      "time": "storm",
+      "transition": "rip",
+      "say": "Saalon baad, dono bhai aamne saamne the.",
+      "speak": "सालों बाद, दोनों भाई आमने सामने थे।",
+      "shout": {
+        "text": "Itachi!",
+        "at": "aamne",
+        "x": 0.5,
+        "y": 0.22
+      },
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.26,
+          "enter": "left",
+          "pose": "stand",
+          "face": "calm",
+          "facing": 1
+        },
+        {
+          "id": "chhotuBada",
+          "x": 0.75,
+          "enter": "right",
+          "pose": "guard",
+          "face": "angry",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "aamne",
+              "pose": "power",
+              "face": "rage",
+              "aura": "#8fd0ff"
+            }
+          ]
+        }
+      ],
+      "fx": [
+        "rain",
+        {
+          "fx": "lightning",
+          "at": "aamne"
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "set": "moonroof",
+      "time": "storm",
+      "transition": "slide-left",
+      "camera": {
+        "move": "punch",
+        "at": "haarne",
+        "on": "bhai"
+      },
+      "say": "Par ye ladaai, Itachi haarne hi aaya tha.",
+      "speak": "पर ये लड़ाई, इताची हारने ही आया था।",
+      "cast": [
+        {
+          "id": "bhai",
+          "x": 0.28,
+          "pose": "guard",
+          "face": "calm",
+          "facing": 1,
+          "beats": [
+            {
+              "at": "haarne",
+              "pose": "hurt",
+              "face": "tearsmile"
+            }
+          ]
+        },
+        {
+          "id": "chhotuBada",
+          "x": 0.74,
+          "pose": "guard",
+          "face": "rage",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "Itachi",
+              "pose": "punch",
+              "face": "rage"
+            }
+          ]
+        }
+      ],
+      "fx": [
+        "rain",
+        {
+          "fx": "impact",
+          "at": "haarne",
+          "x": 0.44,
+          "y": 0.46
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "set": "moonroof",
+      "time": "storm",
+      "transition": "slide-left",
+      "camera": "push",
+      "say": "Marte waqt, usne phir maathe pe ungli rakhi.",
+      "speak": "मरते वक़्त, उसने फिर माथे पे उँगली रखी।",
+      "cast": [
+        {
+          "id": "chhotuBada",
+          "x": 0.74,
+          "pose": "kneel",
+          "face": "scared",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "ungli",
+              "face": "shock"
+            }
+          ],
+          "scale": 0.84
+        },
+        {
+          "id": "bhai",
+          "x": 0.34,
+          "pose": "slump",
+          "face": "hurt",
+          "facing": 1,
+          "beats": [
+            {
+              "at": "maathe",
+              "pose": "point",
+              "face": "tearsmile"
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "name": "tick",
+          "at": "ungli"
+        }
+      ],
+      "fx": [
+        "rain"
+      ]
+    },
+    {
+      "id": "s13",
+      "set": "moonroof",
+      "time": "storm",
+      "transition": "cut",
+      "camera": "push",
+      "silence": true,
+      "hold": 0.6,
+      "say": "Bola, maaf karna Sasuke. Ab agli baar nahi hogi.",
+      "speak": "बोला, माफ़ करना सासुके। अब अगली बार नहीं होगी।",
+      "cast": [
+        {
+          "id": "chhotuBada",
+          "x": 0.74,
+          "pose": "kneel",
+          "face": "shock",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "nahi",
+              "face": "cry"
+            }
+          ],
+          "scale": 0.84
+        },
+        {
+          "id": "bhai",
+          "x": 0.34,
+          "pose": "point",
+          "face": "tearsmile",
+          "facing": 1,
+          "talk": true
+        }
+      ],
+      "fx": [
+        "rain"
+      ]
+    },
+    {
+      "id": "s14",
+      "set": "insert-table",
+      "time": "night",
+      "transition": "rip",
+      "say": "Baad mein, Sasuke ko poora sach pata chala.",
+      "speak": "बाद में, सासुके को पूरा सच पता चला।",
+      "insert": {
+        "prop": "photo",
+        "args": {
+          "who": [
+            "bhai",
+            "chhotu"
+          ],
+          "caption": "Agli baar..."
+        }
+      }
+    },
+    {
+      "id": "s15",
+      "set": "moonroof",
+      "time": "dawn",
+      "transition": "slide-up",
+      "camera": "pull",
+      "hold": 0.7,
+      "say": "To batao, Itachi hero tha, ya gunehgaar?",
+      "speak": "तो बताओ, इताची हीरो था, या गुनहगार?",
+      "cast": [
+        {
+          "id": "chhotuBada",
+          "x": 0.7,
+          "pose": "sitSad",
+          "face": "sad",
+          "facing": -1,
+          "beats": [
+            {
+              "at": "gunehgaar",
+              "face": "tearsmile"
+            }
+          ]
+        },
+        {
+          "id": "bhai",
+          "x": 0.3,
+          "enter": "fade",
+          "pose": "stand",
+          "face": "calm",
+          "facing": 1
+        }
+      ],
+      "fx": [
+        "petals"
+      ]
+    }
+  ]
+}
