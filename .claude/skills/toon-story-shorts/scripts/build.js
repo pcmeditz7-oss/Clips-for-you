@@ -17,7 +17,7 @@ const WORLDS = fs.readdirSync(path.join(ROOT, 'worlds')).filter(f => f.endsWith(
 
 async function openPage(br, port, story) {
   const pg = await br.newPage(); pg.on('pageerror', e => { console.error('page error:', e.message); }); await pg.goto(`http://127.0.0.1:${port}/engine/index.html`);
-  const need = story ? [...new Set([story.world, ...story.scenes.map(s => s.world).filter(Boolean)])] : WORLDS; for (const w of need) if (WORLDS.includes(w)) await pg.addScriptTag({ url: `/worlds/${w}.js` });
+  for (const w of WORLDS) await pg.addScriptTag({ url: `/worlds/${w}.js` });
   if (story?.customSetsFile) await pg.addScriptTag({ content: fs.readFileSync(path.resolve(story._dir, story.customSetsFile), 'utf8') }); // defines window.CUSTOM_SETS
   await pg.evaluate(async () => { await Promise.all(['40px Anton', '40px Hand'].map(f => document.fonts.load(f, 'A')).concat(['40px KhandDeva', '40px HandDeva'].map(f => document.fonts.load(f, 'अ')))); }); return pg;
 }
@@ -25,7 +25,7 @@ const near = (x, list) => { const d = (a, b) => { const D = Array.from({ length:
 function validate(story, N) { // N = names collected from the page
   const bad = [], chk = (v, list, where) => { if (v != null && v !== false && !list.includes(v)) bad.push(`${where}: "${v}" is not known${near(String(v), list)}`); };
   if (!WORLDS.includes(story.world)) die(`world "${story.world}" is not known${near(String(story.world), WORLDS)}`);
-  story.scenes.forEach((s, i) => { const W = s.world || story.world, id = s.id || 's' + (i + 1); chk(W, WORLDS, id + ' world'); if (!N.worlds[W]) return; const cast = [...N.worlds[W].cast, ...Object.keys(story.customCast || {})]; chk(s.set, [...N.worlds[W].sets, ...N.stages, ...N.customSets], id + ' set'); if (!s.set) bad.push(`${id}: missing "set"`); chk(s.time, N.times, id + ' time');
+  story.scenes.forEach((s, i) => { const W = s.world || story.world, id = s.id || 's' + (i + 1); chk(W, WORLDS, id + ' world'); if (!N.worlds[W]) return; const cast = [...Object.values(N.worlds).flatMap(w => w.cast), ...Object.keys(story.customCast || {})]; chk(s.set, [...N.worlds[W].sets, ...N.stages, ...N.customSets], id + ' set'); if (!s.set) bad.push(`${id}: missing "set"`); chk(s.time, N.times, id + ' time');
     const mv = typeof s.camera === 'string' ? s.camera : s.camera?.move; chk(mv, ['hold', 'push', 'pull', 'open', 'punch', 'close', 'pan-left', 'pan-right', 'tilt-up', 'tilt-down'], id + ' camera');
     (s.cast || []).forEach(c => { chk(c.id, cast, id + ' cast'); [c, ...(c.beats || [])].forEach(b => { chk(b.pose, N.poses, id + ' pose'); chk(b.then, N.poses, id + ' then'); chk(b.face, N.faces, id + ' face'); chk(b.hold, N.props, id + ' hold'); }); chk(c.enter, ['left', 'right', 'drop', 'pop', 'fade'], id + ' enter'); chk(c.exit, ['left', 'right', 'up', 'pop', 'fade'], id + ' exit'); });
     (s.props || []).forEach(q => chk(q.id, N.props, id + ' prop')); if (s.insert) chk(s.insert.prop, N.props, id + ' insert'); if (N.stages.includes(s.set) && !s.insert) bad.push(`${id}: set "${s.set}" needs an "insert"`); (s.fx || []).forEach(f => chk(f.fx || f, N.fx, id + ' fx')); (s.sfx || []).forEach(q => chk(q.name, Object.keys(AU.SFX), id + ' sfx')); });

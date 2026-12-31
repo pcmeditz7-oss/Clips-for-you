@@ -15,6 +15,10 @@ Every world has **its own original characters, names and places**. When someone 
 
 Say it once, plainly, then get on with it. For example: "I'll make this in the hidden-ninja world with Miro and Sayo, its own original characters, so the video is yours to post." If the user brings their **own** character, build it with `customCast` (see `references/characters.md`).
 
+## Characters
+
+**Choose any characters you like.** All 68 characters of the 16 worlds can appear in any scene, on any background: put a ninja in the superhero city, or a detective on the pirate ship. Mix them freely, use as many as the story needs, and add new ones the user has invented (`references/characters.md`). `node scripts/build.js --list` shows everyone.
+
 ## Pick the world
 
 | User says something like | World | Cast and feel |
@@ -36,7 +40,7 @@ Say it once, plainly, then get on with it. For example: "I'll make this in the h
 | Detective Conan, Sherlock, Scooby-Doo | `mystery-lane` | Detective Mitti, Pandey, Surma, Mr. Dhuan; clues and twists |
 | Disney princess, Frozen, Shrek, Ghibli forest | `royal-kingdom` | Princess Ilvira, Sir Jau, Dhuni, Queen Kaanta; thorn-magic |
 
-Anything not listed: pick the nearest genre, not the nearest name. Scenes can switch worlds with `"world"` on a scene, so crossovers work. `node scripts/build.js --list` prints every cast id, role and set. Render `--sheet cast --world <id>` and look at it before writing, so you cast the right person in the right role (Nani Vajra is a tiny grandmother-master, not the bruiser).
+Anything not listed: pick the nearest genre, not the nearest name. A scene can use another world's backgrounds with `"world"` on that scene. `node scripts/build.js --list` prints every cast id, role and set. Render `--sheet cast --world <id>` and look at it before writing, so you cast the right person in the right role (Nani Vajra is a tiny grandmother-master, not the bruiser).
 
 ## Workflow
 

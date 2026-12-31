@@ -20,7 +20,7 @@ function paperTexture(w, h, s) { // embossed watercolour-paper grain, lit from t
 function vignette() { const c = T.canvas(P.cw, P.ch), x = c.getContext('2d'); x.scale(P.S, P.S); x.save(); x.translate(360, 600); x.scale(1, 1.62); const g = x.createRadialGradient(0, 0, 215, 0, 0, 520); g.addColorStop(0, 'rgba(40,18,14,0)'); g.addColorStop(.55, 'rgba(40,18,14,.15)'); g.addColorStop(1, 'rgba(26,10,12,.64)'); x.fillStyle = g; x.fillRect(-900, -900, 1800, 1800); x.restore(); return c; }
 
 const worldOf = s => T.worlds[s.world || P.story.world];
-P.castOf = s => ({ ...worldOf(s).cast, ...(P.story.customCast || {}) });
+P.castOf = s => ({ ...(P.allCast ||= Object.assign({}, ...Object.values(T.worlds).map(w => w.cast))), ...worldOf(s).cast, ...(P.story.customCast || {}) }); // any character can appear in any world
 function setLayers(s) {
   const w = worldOf(s), time = s.time || P.story.time || w.defaultTime || 'day', key = [w.id, s.set, time].join('|'); if (P.cache.has(key)) { const v = P.cache.get(key); P.cache.delete(key); P.cache.set(key, v); return v; }
   const def = T.STAGES[s.set] || w.sets[s.set] || (P.story.customSets || {})[s.set], e = { time, night: time === 'night', glows: [], world: w }, q = P.S * 1.1, out = { def, e };

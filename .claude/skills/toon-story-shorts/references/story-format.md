@@ -55,7 +55,7 @@
 
 ## Cast item
 
-`id`, `x` 0–1 across the frame, `y` vertical offset (negative is up, `-0.15` floats), `scale`, `facing` (1 right, -1 left), `pose`, `face`, `talk` (mouth moves with the voice), `look`/`lookY` (eyes), `hold` + `holdArgs` + `holdScale` (a prop in the hand), `aura` (`true` or a colour), `enter` (`left right drop pop fade`), `exit` (`left right up pop fade`) with `exitAt` seconds, `beats`.
+`id` (any character from any world, or your own from `customCast`), `x` 0–1 across the frame, `y` vertical offset (negative is up, `-0.15` floats), `scale`, `facing` (1 right, -1 left), `pose`, `face`, `talk` (mouth moves with the voice), `look`/`lookY` (eyes), `hold` + `holdArgs` + `holdScale` (a prop in the hand), `aura` (`true` or a colour), `enter` (`left right drop pop fade`), `exit` (`left right up pop fade`) with `exitAt` seconds, `beats`.
 
 Placement that works: one person at `.5`; two at `.28` and `.74` facing each other; three at `.18 .48 .80`. Wide characters (wings, `big`, `giant`) need more room. Later items are drawn in front.
 
