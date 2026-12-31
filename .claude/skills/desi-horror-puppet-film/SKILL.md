@@ -50,15 +50,17 @@ Write long films in chunks of about 30 beats, then join them.
 ```bash
 cd my-film && python3 <skill>/scripts/film.py sheet film.json
 ```
-Makes the voices, times the film from them and writes `out/sheet.jpg`, one frame per shot. **Open the sheet and look at every frame**: cut-off heads,
-a hidden face, an empty frame, two near-identical neighbours, a subtitle over the mouth. Fix `film.json` and repeat; this costs seconds, a full render costs minutes.
+Makes the voices, times the film from them and writes `out/sheet.jpg`, one frame per shot (long films continue on `sheet-2.jpg` …). **Open the sheet and look at every frame**: cut-off heads,
+a hidden face, an empty frame, two near-identical neighbours, a subtitle over the mouth. Fix `film.json` and repeat; a sheet costs a minute or two, a full render much more.
 
 ### 5. Build
 ```bash
 python3 <skill>/scripts/film.py all film.json
 ```
-@@SPEED@@
-Run it in the background and tell the user. An interrupted render continues where it stopped. Draft: `--scale 0.5`. Steps can run alone: `voices timeline sheet sound render mux qa`.
+On 4 CPU cores one minute of film (24 fps, one or two people in the picture) takes about 10 minutes at 720p and 20 at 1080p; a dance with seven people about
+twice as long. So a 4-minute film at 1080p is well over an hour: say this before you start.
+Run it in the background and tell the user. An interrupted render continues where it stopped, and after an edit only the parts that changed are made again,
+so fixing one shot in a long film takes a minute or two. Draft: `--scale 0.5`. Steps can run alone: `voices timeline sheet sound render mux qa`.
 Changing only audio? `sound` then `mux`. Changing a line or its length? Everything from `timeline`.
 
 ### 6. Check before delivering

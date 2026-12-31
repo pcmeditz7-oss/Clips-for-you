@@ -23,7 +23,7 @@ Play the first beat against the picture mentally: if the measured beat is a half
 ```
 - Dances run on the song's clock, so the choreography continues across cuts. Cut on beats, every 2–4 beats.
 - `dance` can be `{"name":"bhangra","start":8,"amount":0.8}` (begins on beat 8). The first dancer in `cast` is the lead and looks at the lens; `"lead":false` stops that.
-- `crew` places up to nine people so nobody hides anybody. Own places: `"places":[[x,z],…]`. They come in a few hundredths late, like real people.
+- `crew` places up to nine people so nobody hides anybody, wider apart in a 16:9 film. Own places: `"places":[[x,z],…]`. They come in a few hundredths late, like real people.
 - `punch`: `"beat"`, `"bar"` (every second beat) or a list of seconds: the camera jumps a little closer.
 - `bhootmahal` has steps, `moonvillage` a square. Other wide places: mela, sadak, kabristan.
 

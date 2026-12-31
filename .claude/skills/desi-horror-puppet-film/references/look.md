@@ -1,7 +1,7 @@
 # Look: characters, costumes, places, props, light
 
 Pictures of everything named here: `look_cast.jpg` (characters), `look_places.jpg` (the 14 newer places), `look_sets.jpg` (the first 7 sets and the
-props), `look_poses.jpg` and `look_dance.jpg` (poses). Open them before casting; names are easier to pick by eye.
+props), `look_poses.jpg` (poses). Open them before casting; names are easier to pick by eye.
 
 Contents: characters · final forms · changing a character · emotions and poses · places · props · light · painted faces
 
@@ -69,7 +69,7 @@ preset (`ammi` and `nakli`), so nobody can tell them apart until one turns.
 Men and women both look best with small changes. After changing `face`, check a close-up **and** a side view.
 
 ## Emotions
-neutral calm fear shock sad cry angry smile grin suspicious closed · smirk hot (for dances). Add `"tears":true`. Change within a shot with `emotion2`.
+neutral calm fear shock sad cry angry smile grin suspicious closed smirk hot. Add `"tears":true`. Change within a shot with `emotion2`.
 Custom: `[brow raise, inner-brow tilt, eye opening, smile, mouth gap]`; `[0.9,0.2,0.95,-0.55,0.42]` is a real gasp of fear.
 
 ## Poses
@@ -109,7 +109,7 @@ The story sets are warm and red. If faces look orange, use `"grade":"saturate(.7
 
 ## Props
 `{"type":…,"pos":[x,y,z],"rot":[x,y,z] degrees,"scale":1}`
-lantern pot torch shoe basin trunk bundle charpai well puddle · `chain` (`from`,`to`) · `trail` footprints (`from`,`to`,`n`,`rev` for backward prints).
+lantern pot torch shoe basin trunk bundle charpai puddle · `well` (dark water: a face can look up from under it, see beat b01 of the example) · `chain` (`from`,`to`) · `trail` footprints (`from`,`to`,`n`,`rev` for backward prints).
 Timed: `bats` and `smoke` (`t0` seconds into the shot, `at` [x,y,z]) · `burst` (`kind` ember petal water scale shard ash violet ink, `t0`, `dur`, `at`; added for you by `turn`).
 Held: `{"type":"torch","held":"baba"}` (right hand; `"hand":"L"` for left, `off` nudges it). `pos2` moves a prop during the shot.
 
@@ -125,4 +125,4 @@ Any front-facing portrait you have the right to use can be projected on the simp
 1. Portrait: straight to camera, neutral closed mouth, flat light, no hair over the face. Use an invented face, never a real person's without their consent.
 2. `python3 scripts/face_fit.py portrait.png textures/zoya.png --eyes 412,520,611,518 --mouth 512,742` (pixel positions of both pupils and the mouth centre).
 3. `"faceTex":"textures/zoya.png"` in a cast entry with one of the simple presets (put `textures/` beside `film.json`).
-Too realistic looks wrong next to cloth and doll hands: half-real, half-doll is the target.
+This is the older, rounder head; a named character with changed `face` and `look` values usually looks better. Half-real, half-doll is the target.

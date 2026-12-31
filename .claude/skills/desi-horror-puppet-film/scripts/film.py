@@ -2,7 +2,7 @@
 """film.json -> finished MP4.   python3 film.py <step> film.json [--out out]
 steps: voices | timeline | sheet | render | sound | mux | qa | all        (all = every step in order)
 Audio comes first: each line's recorded length decides how long its shots last, so voices must exist before the timeline."""
-import argparse, copy, json, os, re, shutil, subprocess, sys, urllib.request
+import argparse, copy, importlib.util, json, os, re, shutil, subprocess, sys, urllib.request
 import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import synth as S
@@ -22,6 +22,7 @@ LOOKS, DANCES = (json.load(open(f'{SKILL}/engine/{n}.json')) for n in ('cast', '
 BASIC = 'girl mother lady sister witch man villager elder'.split()  # the plainer first-generation dolls, still handy as extras
 TURN = {'ember': 'burn', 'petal': 'burn', 'water': 'splash', 'scale': 'hiss', 'shard': 'glass', 'ash': 'ghostwind', 'violet': 'thunder', 'ink': 'growl'}  # what each kind of change sounds like
 CREW = [(-.72, -.80), (.72, -.80), (-1.05, -1.70), (1.05, -1.70), (-.52, -2.30), (.52, -2.30), (0, -3.10), (-1.35, -2.75), (1.35, -2.75)]  # places behind the lead: nobody hides anybody
+CREW_WIDE = [(-1.0, -.70), (1.0, -.70), (-2.05, -1.30), (2.05, -1.30), (-.56, -2.0), (.56, -2.0), (-1.62, -2.6), (1.62, -2.6), (0, -3.1)]  # the same in a wide picture
 
 def run(*c, **k): return subprocess.run([str(x) for x in c], check=True, **k)
 def die(m): sys.exit('ERROR: ' + m)
@@ -111,7 +112,7 @@ def voice(b, F, P, W):
         if mine: x = level(trim(decode(mine)))
         else:
             if re.fullmatch(r'[\x00-\x7f‘’“”…—–]+', say): die(f'beat {b["id"]}: the free voices need "say" in Devanagari (hi_IN voices) or Urdu script (ur_PK voices), not Roman letters')
-            raw = out + '.raw.wav'; run(sys.executable, '-m', 'piper', '-m', model(m), '-f', raw, '--length-scale', round(1 / tempo, 3), '--noise-scale', round(.45 + .35 * ex, 2), '--noise-w-scale', round(.6 + .4 * ex, 2), input=say.encode(), stderr=subprocess.DEVNULL)
+            raw = out + '.raw.wav'; run(sys.executable, '-W', 'ignore', '-m', 'piper_tts' if importlib.util.find_spec('piper_tts') else 'piper', '-m', model(m), '-f', raw, '--length-scale', round(1 / tempo, 3), '--noise-scale', round(.45 + .35 * ex, 2), '--noise-w-scale', round(.6 + .4 * ex, 2), input=say.encode(), stderr=subprocess.DEVNULL)
             tmp = out + '.p.wav'; run('ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'aresample={SR},rubberband=pitch={2 ** (st / 12):.4f}:formant=shifted:pitchq=quality', tmp); x = level(trim(decode(tmp)))
             if rasp:
                 t = np.arange(len(x)) / SR; run('ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'aresample={SR},rubberband=pitch={2 ** ((st - 7) / 12):.4f}', tmp); lo = trim(decode(tmp)); lo = np.pad(lo, (0, max(0, len(x) - len(lo))))[:len(x)]; lo *= .06 / (lo.std() + 1e-9)
@@ -162,7 +163,9 @@ def stage(F, shots, cues):  # times inside a shot count from its own start; here
     for s in shots:
         t0 = s['t0']; ab = lambda L: [[round(t0 + a[0], 4), *a[1:]] for a in L]; s['cast'] = s.get('cast', []); s['props'] = list(s.get('props', [])); cam = s.setdefault('cam', {}); cr = s.pop('crew', None)
         if cr:
-            for w, p in zip(cr['who'], cr.get('places') or CREW): s['cast'].append({'who': w, 'dance': cr.get('dance', next((c['dance'] for c in s['cast'] if c.get('dance')), 'bhangra')), 'pos': [p[0], 0, p[1]], 'crew': True, **({'emotion': cr['emotion']} if cr.get('emotion') else {})})
+            crew = [(x * 1.28, z) for x, z in CREW] if s['set'] == 'bhootmahal' else CREW_WIDE
+            if F['size'][0] <= F['size'][1]: crew = CREW
+            for w, p in zip(cr['who'], cr.get('places') or crew): s['cast'].append({'who': w, 'dance': cr.get('dance', next((c['dance'] for c in s['cast'] if c.get('dance')), 'bhangra')), 'pos': [p[0], 0, p[1]], 'crew': True, **({'emotion': cr['emotion']} if cr.get('emotion') else {})})
         for i, c in enumerate(s['cast']):
             if c.get('dance'): dance(F, s, c, c.pop('lead', not c.pop('crew', False)))
             elif c.get('keys'):
@@ -301,7 +304,7 @@ def main():
     P = os.path.dirname(os.path.abspath(a.film)); O = os.path.abspath(a.out or f'{P}/out'); W = f'{O}/work'; F = load(a.film); os.makedirs(W, exist_ok=True); do = lambda s: a.step in (s, 'all')
     if do('voices'): voices(F, P, W)
     if a.step in ('timeline', 'sheet', 'all'): voices(F, P, W) if a.step == 'sheet' else None; timeline(F, P, W)
-    if do('sheet'): node(W, '--sheet', f'{O}/sheet.jpg', '--cols', 4, '--tw', 480); print('contact sheet:', f'{O}/sheet.jpg')
+    if do('sheet'): node(W, '--sheet', f'{O}/sheet.jpg', '--cols', 4, '--tw', 480)
     if do('sound'): sound(F, P, W)
     if do('render'): node(W, '--out', f'{W}/video.mp4', '--workers', a.workers, '--scale', a.scale, *(['--range', a.range] if a.range else []))
     if do('mux'): run('ffmpeg', '-v', 'error', '-y', '-i', f'{W}/video.mp4', '-i', f'{W}/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', 21, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', f'{O}/film.mp4'); print('film:', f'{O}/film.mp4')
