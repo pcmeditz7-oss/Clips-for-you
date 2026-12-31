@@ -1,0 +1,103 @@
+{
+  "title": "Parchhai Kahan Gayi?",
+  "part": 1,
+  "world": "shadow-village",
+  "music": "epic",
+  "voice": { "dir": "voice" },
+  "customCast": {
+    "chhaya": { "name": "Miro ki Parchhai", "role": "Miro's shadow, never does as told", "build": "teen", "size": 0.9, "skin": "#3d3560", "hair": { "style": "messy", "color": "#2a2446" }, "hat": { "style": "headcloth", "color": "#2f2850", "trim": "#2a2446" }, "eyes": { "style": "round", "color": "#8f7fe0" }, "top": { "style": "gi", "color": "#463d6c", "trim": "#2a2446", "belt": "#2a2446", "sleeve": "short" }, "bottom": { "style": "baggy", "color": "#3a325c" }, "cuff": "#2a2446", "shoes": "#2a2446", "aura": "#8f7fe0" },
+    "sayochhaya": { "name": "Sayo ki Parchhai", "role": "Sayo's stolen shadow", "build": "teen", "size": 0.88, "skin": "#3d3560", "hair": { "style": "braids", "color": "#2a2446" }, "eyes": { "style": "round", "color": "#e0a0c8" }, "top": { "style": "robe", "color": "#463d6c", "trim": "#2a2446", "belt": "#2a2446", "sleeve": "wide" }, "bottom": { "style": "pants", "color": "#3a325c" }, "shoes": "#2a2446" }
+  },
+  "scenes": [
+    { "id": "s01", "set": "moonroof", "time": "night", "camera": "open",
+      "say": "Is gaon mein jiski parchhai kho jaaye, use sab bhool jaate hain.",
+      "speak": "इस गाँव में जिसकी परछाई खो जाए, उसे सब भूल जाते हैं।",
+      "cast": [{ "id": "monk", "x": 0.5, "pose": "stand", "face": "neutral", "facing": 1, "beats": [{ "at": "parchhai", "pose": "cast" }, { "at": "bhool", "pose": "present", "aura": "#8f7fe0" }] }] },
+
+    { "id": "s02", "set": "village", "time": "day", "transition": "rip",
+      "say": "Miro ki parchhai shaitaan thi. Kabhi baat nahi maanti.",
+      "speak": "मीरो की परछाई शैतान थी। कभी बात नहीं मानती।",
+      "cast": [
+        { "id": "miro", "x": 0.30, "pose": "guard", "face": "determined", "facing": 1, "beats": [{ "at": "shaitaan", "pose": "stand", "face": "shock" }, { "at": "nahi", "pose": "facepalm", "face": "worried" }] },
+        { "id": "chhaya", "x": 0.72, "pose": "wave", "face": "grin", "facing": -1, "beats": [{ "at": "kabhi", "pose": "dance", "face": "laugh" }] }] },
+
+    { "id": "s03", "set": "bamboo", "time": "day", "transition": "slide-left",
+      "say": "Sab hanste the. Bas Sayo nahi.",
+      "speak": "सब हँसते थे। बस सायो नहीं।",
+      "cast": [
+        { "id": "miro", "x": 0.30, "pose": "slump", "face": "sad", "facing": 1, "beats": [{ "at": "nahi", "pose": "stand", "face": "happy" }] },
+        { "id": "sayo", "x": 0.72, "enter": "right", "pose": "hips", "face": "happy", "facing": -1, "beats": [{ "at": "sayo", "pose": "reach", "face": "happy" }] }] },
+
+    { "id": "s04", "set": "insert-table", "transition": "slide-left",
+      "say": "Usne likha, Miro aur Sayo, hamesha dost.",
+      "speak": "उसने लिखा, मीरो और सायो, हमेशा दोस्त।",
+      "insert": { "prop": "letter", "from": "likha", "to": "90%", "tool": "pen", "args": { "lines": ["Miro + Sayo", "hamesha dost"], "ink": "#5a3a8f" } } },
+
+    { "id": "s05", "set": "village", "time": "night", "transition": "rip", "camera": "hold",
+      "say": "Phir ek raat, Khokhla aaya. Aur Sayo ki parchhai le gaya.",
+      "speak": "फिर एक रात, खोखला आया। और सायो की परछाई ले गया।",
+      "cast": [
+        { "id": "sayochhaya", "x": 0.27, "scale": 0.02, "pose": "scared", "face": "shock", "facing": 1, "beats": [{ "at": "parchhai", "scale": 1, "x": 0.53, "pose": "reach", "face": "wail", "facing": -1, "dur": 0.7 }] },
+        { "id": "sayo", "x": 0.24, "pose": "guard", "face": "determined", "facing": 1, "beats": [{ "at": "parchhai", "pose": "hurt", "face": "shock" }, { "at": "gaya", "pose": "kneel", "face": "hurt" }] },
+        { "id": "monk", "x": 0.80, "pose": "stand", "face": "neutral", "facing": -1, "enter": "fade", "beats": [{ "at": "sayo", "pose": "cast", "aura": "#8f7fe0" }] }],
+      "fx": [{ "fx": "smoke", "at": "parchhai", "x": 0.40, "y": 0.66, "color": "#5a4f8a" }] },
+
+    { "id": "s06", "set": "village", "time": "dawn", "transition": "slide-left",
+      "say": "Subah, kisi ko Sayo yaad hi nahi thi.",
+      "speak": "सुबह, किसी को सायो याद ही नहीं थी।",
+      "cast": [
+        { "id": "miro", "x": 0.24, "pose": "explain", "face": "worried", "facing": 1, "beats": [{ "at": "nahi", "pose": "gasp", "face": "shock" }] },
+        { "id": "goro", "x": 0.72, "pose": "think", "face": "neutral", "facing": -1, "beats": [{ "at": "yaad", "pose": "shrug", "face": "worried" }] }] },
+
+    { "id": "s07", "set": "insert-table", "transition": "slide-left",
+      "say": "Kaagaz se bhi uska naam mit gaya.",
+      "speak": "काग़ज़ से भी उसका नाम मिट गया।",
+      "insert": { "prop": "letter", "from": 0, "to": 0.05, "args": { "lines": ["Miro +", "hamesha dost"], "ink": "#5a3a8f" } } },
+
+    { "id": "s08", "set": "bamboo", "time": "night", "transition": "slide-left", "camera": "push",
+      "say": "Par Miro ki parchhai ko, sab yaad tha.",
+      "speak": "पर मीरो की परछाई को, सब याद था।",
+      "cast": [
+        { "id": "miro", "x": 0.28, "pose": "sitSad", "face": "cry", "facing": 1, "beats": [{ "at": "yaad", "pose": "stand", "face": "shock" }] },
+        { "id": "chhaya", "x": 0.70, "enter": "fade", "pose": "stand", "face": "sad", "facing": -1, "beats": [{ "at": "sab", "pose": "pointUp", "face": "determined" }] }] },
+
+    { "id": "s09", "set": "moonroof", "time": "night", "transition": "rip", "camera": { "move": "punch", "at": "dost", "on": "miro" },
+      "say": "Miro chhat par pahuncha. Meri dost lautao!",
+      "speak": "मीरो छत पर पहुँचा। मेरी दोस्त लौटाओ!",
+      "shout": { "text": "Lautao!", "at": "lautao", "x": 0.70, "y": 0.22 },
+      "cast": [
+        { "id": "miro", "x": 0.25, "enter": "left", "pose": "guard", "face": "determined", "facing": 1, "beats": [{ "at": "meri", "pose": "point", "face": "rage", "talk": true }] },
+        { "id": "monk", "x": 0.77, "pose": "stand", "face": "neutral", "facing": -1 }] },
+
+    { "id": "s10", "set": "moonroof", "time": "night", "transition": "slide-left",
+      "say": "Khokhla bola, ek parchhai ke badle, ek parchhai.",
+      "speak": "खोखला बोला, एक परछाई के बदले, एक परछाई।",
+      "cast": [
+        { "id": "sayochhaya", "x": 0.24, "pose": "scared", "face": "worried", "facing": 1 },
+        { "id": "monk", "x": 0.66, "pose": "stand", "face": "neutral", "facing": -1, "aura": "#8f7fe0", "beats": [{ "at": "parchhai", "pose": "present" }, { "at": "badle", "pose": "reach" }] }] },
+
+    { "id": "s11", "set": "moonroof", "time": "night", "transition": "slide-left", "silence": true, "camera": "push", "hold": 0.4,
+      "say": "Miro ne apni parchhai ko gale lagaya. Aur chhod diya.",
+      "speak": "मीरो ने अपनी परछाई को गले लगाया। और छोड़ दिया।",
+      "cast": [
+        { "id": "chhaya", "x": 0.66, "pose": "stand", "face": "sad", "facing": -1, "beats": [{ "at": "gale", "pose": "hug", "face": "tearsmile", "x": 0.60, "facing": -1 }, { "at": "chhod", "pose": "wave", "face": "tearsmile", "x": 0.72, "y": -0.10, "facing": -1, "dur": 1.0 }] },
+        { "id": "miro", "x": 0.30, "pose": "stand", "face": "sad", "facing": 1, "beats": [{ "at": "gale", "pose": "hug", "face": "cry", "x": 0.38, "facing": 1 }, { "at": "chhod", "pose": "reach", "face": "tearsmile", "x": 0.30, "facing": 1 }] }] },
+
+    { "id": "s12", "set": "village", "time": "dawn", "transition": "rip", "fx": ["petals"],
+      "say": "Sayo laut aayi!",
+      "speak": "सायो लौट आई!",
+      "cast": [
+        { "id": "miro", "x": 0.30, "enter": "left", "pose": "cheer", "face": "laugh", "facing": 1 },
+        { "id": "sayo", "x": 0.72, "pose": "stand", "face": "calm", "facing": -1 }] },
+
+    { "id": "s13", "set": "village", "time": "dawn", "transition": "slide-left", "camera": "push", "hold": 0.5, "fx": ["petals"],
+      "say": "Par usne Miro ko dekha, aur poochha. Tum kaun ho?",
+      "speak": "पर उसने मीरो को देखा, और पूछा। तुम कौन हो?",
+      "cast": [
+        { "id": "miro", "x": 0.28, "pose": "reach", "face": "happy", "facing": 1, "beats": [{ "at": "tum", "pose": "stand", "face": "shock" }, { "at": "ho", "face": "cry" }] },
+        { "id": "sayo", "x": 0.72, "pose": "stand", "face": "neutral", "facing": -1, "beats": [{ "at": "poochha", "pose": "think", "face": "worried" }, { "at": "tum", "talk": true }] }] },
+
+    { "id": "s14", "set": "insert-table", "transition": "slide-left", "dur": 1.9,
+      "insert": { "prop": "letter", "from": 0, "to": 0.05, "args": { "lines": ["     + Sayo", "hamesha dost"], "ink": "#5a3a8f" } } }
+  ]
+}
