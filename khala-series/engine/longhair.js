@@ -1,0 +1,51 @@
+// Hair that tells the story: down to the floor with other people's strands in it, or tied away in a plait. Also the padded cap and the wooden comb.
+import * as T from 'three';
+import {ribbons,hairMat,swaying} from './looks.js';
+import {TONE,DARK} from './menshead.js';
+import {BODY,radius} from './femme.js';
+import {timber} from './textures.js';
+import {relief} from './real.js';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),lerp=T.MathUtils.lerp,cl=T.MathUtils.clamp,ss=T.MathUtils.smoothstep,HY=1.553,HZ=.022; // the face group stands here in the body
+// how far the dress reaches at height y; the hair lies on it
+const skirt=(y,flare)=>radius(BODY,cl(y,0,1.40))*(1+(flare-1)*Math.pow(1-Math.min(1,y/.92),1.1))+.034*ss(.93-y,0,.5);
+// o:{len, strands:[{col,a}], flare, wild 0-1, pal, col}; hang: she is upside down and everything falls the other way
+export function longHair(R,o={},hang=false){const U={uG:{value:new T.Matrix3()},uL:{value:V()}},Rx=.106,Ry=.152,Rz=.122,C=V(0,.018,-.030),len=o.len||1.42,fl=o.flare||1,wild=o.wild??.4,M=40,g=new T.Group();
+  const strand=(L,a0,da,off,l,w,br,wv,cut)=>{const pts=[],nr=[],A0=Math.abs(a0),s=a0<0?-1:1,front=A0<1.62,A1=front?Math.min(A0,.98):Math.max(A0,2.20);
+    for(let q=0;q<M;q++){const v=q/(M-1),arc=Math.min(1,v/.20),d=Math.max(0,(v-.20)/.80)*l,e=ss(d,.02,.30),a=lerp(A0,A1,ss(d,.10,.42))+da*(1-(.80+.16*wild)*ss(d,.03,lerp(.75,.34,wild))),th=lerp(cut,1.60,arc),sa=Math.sin(a),ca=Math.cos(a),st=Math.sin(th);let p=V(sa*st*(Rx+off),Math.cos(th)*(Ry+off),ca*st*(Rz+off)),n=V(sa*st,Math.cos(th)*.7,ca*st).normalize();
+      if(v>.20){if(hang){p.x*=1+.25*e;p.z*=1+.15*e;p.y=p.y*(1-e)+d*.94;p.x+=.018*Math.sin(d*7+wv)*e;p.z+=.014*Math.cos(d*6+wv*1.7)*e}
+        else{let y=p.y+C.y+HY-d,x=p.x*lerp(1,1.42,e)+(.010+.012*wild)*Math.sin(d*(8+3*wild)+wv)*e,z=p.z+C.z+HZ+.010*Math.cos(d*7+wv*1.6)*e+(front?.012:-.030)*e;const rest=Math.max(0,.014+off*.35-y);y=Math.max(y,.014+off*.35);
+          let r=skirt(y,fl)+.013+off*.9+(front?0:.004);if(y>1.29)r=lerp(r,.10,ss(y,1.29,1.46));const h=Math.hypot(x/r,z/(r*.83));if(h<1&&y<1.47){const X=cl(x,-r*.93,r*.93);z=(front?1:-1)*Math.sqrt(Math.max(0,1-(X/r)**2))*r*.83;x=X}
+          if(rest>0){const k=Math.hypot(x,z)||1;x+=x/k*rest*(.72+.2*Math.sin(wv));z+=z/k*rest*.8;n=V(0,1,0)}else if(e>.3)n=V(x,.12,z).normalize();
+          p=V(x,y-C.y-HY,z-C.z-HZ)}}
+      p.x*=s;n.x*=s;pts.push(p.add(C));nr.push(n)}
+    L.push({pts,nrm:nr,w,br,taper:.62,sway:1,sl:R()*12|0,nt:(R()-.5)*.8,tw:(R()-.5)*.45})};
+  // wet hair hangs in clumps that run to a point
+  const main=[],N=o.clumps||104,lo=o.short??.66,ST=o.stray??Math.round(4+12*wild);for(let c=0;c<N;c++){const s=c%2?1:-1,k=(c+R()*.8)/N,stray=c<ST,a=stray?(o.strayA||.46)+R()*.26:.70+Math.pow(k,1.05)*2.38,l=len*(stray?.30+.35*R():lo+(1-lo)*Math.pow(R(),.7)),off=.003+R()*.012,wv=R()*6.28,cut=.05+R()*.3,b=(.45+Math.pow(R(),2)*2.2)*(o.dark||.62),n=stray?3:(o.thick||9)+R()*4|0;for(let i=0;i<n;i++)strand(main,s*a,(R()-.5)*(stray?.05:.17),off+R()*.004,l*(1-.16*R()),stray?.0018:(o.w||.0052)*(1+R()),b*(.7+.6*R()),wv+R()*.5,cut)}
+  const add=(L,m)=>{const q=ribbons(L,swaying(m,U));q.userData.U=U;g.add(q);return q};const top=ribbonsTop(R,main,C,Rx,Ry);const m=hairMat(o.pal||'kala',{roughness:.42,specularIntensity:.6,color:o.col||'#8b95ab'});add(main,m);
+  for(const x of o.strands||[]){const L=[],wv=R()*6.28,off=.012+R()*.004,l=len*(x.len||.86);for(let i=0;i<(x.n||9);i++)strand(L,x.a,(R()-.5)*.085,off+R()*.004,l*(1-.12*R()),.0030+R()*.0030,.55+R()*1.1,wv+R()*.3,.10+R()*.1);add(L,hairMat('white',{color:x.col,roughness:.5}))}
+  g.userData.U=U;return g}
+// the parted hair on the crown
+function ribbonsTop(R,L,C,Rx,Ry){for(let i=0;i<230;i++){const s=i%2?1:-1,a0=R()*.75,pts=[],nr=[],off=.001+R()*.005,to=.80+R()*.35,e=R();for(let q=0;q<12;q++){const v=q/11,th=.05+v*1.42,a=lerp(a0,to,ss(v,.64,1)),x=Math.sin(a)*Math.sin(th),y=Math.cos(th),z=Math.cos(a)*Math.sin(th);pts.push(V(s*x*(Rx+off),y*(Ry*.985+off),z*(.146+off)).add(C));nr.push(V(s*x,y*.8,z).normalize())}L.push({pts,nrm:nr,w:.0060+R()*.004,br:.45+Math.pow(e,2)*2.2,taper:.3,sl:R()*12|0,nt:(R()-.5)*.8})}}
+
+// a tight plait of three from the nape over one shoulder, tied with thread and a tassel. o:{side:1|-1, len, tie:[colours], pal, r}
+export function braid(R,o={}){const U={uG:{value:new T.Matrix3()},uL:{value:V()}},g=new T.Group(),s=o.side||1,len=o.len||.62,r0=o.r||1,TN=TONE[o.pal||'black']||TONE.black,lie=(x,y,k)=>Math.sqrt(Math.max(0,1-(x/(skirt(y,1)+.004))**2))*(skirt(y,1)+.004)*.82+k;
+  const W=[[.004,1.505,-.150],[.030,1.462,-.140],[.078,1.405,-.105],[.112,1.362,-.045],[.124,1.335,.018],[.118,1.290,.080],[.106,1.225,lie(.106,1.225,.030)],[.098,1.14,lie(.098,1.14,.032)]];for(let y=1.05;y>1.20-len;y-=.09)W.push([.092,y,Math.max(lie(.092,y,.030),.118)]);
+  const cv=new T.CatmullRomCurve3(W.map(([x,y,z])=>V(s*x,y-HY,z-HZ))),L=cv.getLength(),turns=L/.082,rad=v=>r0*lerp(1.12,.62,Math.pow(v,1.2)),F=[],K=150;for(let i=0;i<=K;i++){const v=i/K,p=cv.getPointAt(v),t=cv.getTangentAt(v),out=V(p.x*1.2,0,p.z+HZ+.03).normalize();out.addScaledVector(t,-out.dot(t)).normalize();F.push([p,t,out,V().crossVectors(t,out).normalize()])}
+  const at=v=>{const f=cl(v,0,1)*K,i=Math.min(K-1,f|0),e=f-i,A=F[i],B=F[i+1];return[0,1,2,3].map(j=>A[j].clone().lerp(B[j],e))},wg=v=>.60*ss(v,.03,.30),end=.90;
+  const hair=(LL,cols,mat)=>{const P=[],Q=[],Cc=[],S=[],I=[],col=new T.Color(),t=V(),d=V();for(const x of LL){col.set(cols[x.c]);const n=x.pts.length;for(let i=0;i<n;i++){const v=i/(n-1);t.copy(x.pts[Math.min(n-1,i+1)]).sub(x.pts[Math.max(0,i-1)]).normalize();d.crossVectors(t,x.nrm[i]).normalize();const w=x.w*(1-.6*v**4),k=x.g[i];for(const z of[-1,1]){P.push(x.pts[i].x+d.x*w*z,x.pts[i].y+d.y*w*z,x.pts[i].z+d.z*w*z);Q.push(x.nrm[i].x+d.x*.5*z,x.nrm[i].y+d.y*.5*z,x.nrm[i].z+d.z*.5*z);Cc.push(col.r*k,col.g*k,col.b*k);S.push(x.s[i],0)}if(i<n-1){const b=P.length/3-2;I.push(b,b+2,b+1,b+1,b+2,b+3)}}}
+    const q=new T.BufferGeometry();for(const[k,a,c]of[['position',P,3],['normal',Q,3],['color',Cc,3],['sway',S,2]])q.setAttribute(k,new T.Float32BufferAttribute(a,c));q.setIndex(I);const e=new T.Mesh(q,swaying(new T.MeshStandardMaterial({vertexColors:true,roughness:.5,side:T.DoubleSide,...mat}),U));e.userData.U=U;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;g.add(e)};
+  // every strand of the plait is a bundle of hairs that swings from side to side and passes over and under the others
+  const LL=[];for(let k=0;k<3;k++)for(let h=0;h<540;h++){const th=R()*6.283,rr=Math.pow(R(),.35),fly=R()<.03,v0=fly?R()*.8:0,v1=fly?v0+.06+R()*.10:end+.03*R(),n=fly?10:120,pts=[],nr=[],sg=[],sw=[],gain=.75+.5*R();for(let i=0;i<n;i++){const u=i/(n-1),v=lerp(v0,v1,u),[p,t,O,B]=at(v),q=rad(v),ph=v*turns*6.283+k*2.0944,open=ss(v,0,.06),ox=Math.sin(ph)*.0165*q*open,oz=Math.sin(ph*2)*.0082*q*open,c=Math.cos(th),z=Math.sin(th),ax=(.0128*rr*c)*q,az=(.0098*rr*z)*q,nrm=O.clone().multiplyScalar(z+.15).addScaledVector(B,c).normalize();p.addScaledVector(B,ox+ax).addScaledVector(O,oz+az+(fly?.012*Math.sin(u*3.14):0));pts.push(p);nr.push(nrm);sg.push(gain*(.40+.60*ss(oz/q+az/q,-.012,.014))*(rr>.75?1:.6));sw.push(wg(v))}LL.push({pts,nrm:nr,w:.00055+R()*.00035,c:Math.min(3,Math.pow(R(),1.2)*4|0),g:sg,s:sw})}
+  // hair of the nape drawn into the plait
+  hair(LL,TN,{});const core=new T.TubeGeometry(cv,120,.0105*r0,10),cs=[];for(let i=0;i<core.attributes.position.count;i++)cs.push(wg(Math.floor(i/11)/120),0);core.setAttribute('sway',new T.Float32BufferAttribute(cs,2));core.setDrawRange(0,Math.floor(core.index.count*end));const cm=new T.Mesh(core,swaying(new T.MeshStandardMaterial({color:DARK[o.pal||'black'],roughness:1}),U));cm.userData.U=U;g.add(cm);
+  // thread wound round the end, then the tassel
+  const tie=o.tie||['#8a0c18','#c8952c'],TL=[];for(let h=0;h<420;h++){const v=lerp(end-.045,end+.012,R()),a0=R()*6.283,n=14,pts=[],nr=[],sg=[],sw=[],[p,t,O,B]=at(v),q=.0150*rad(v)+.0010*R(),gold=v>end-.022&&v<end-.010;for(let i=0;i<n;i++){const a=a0+i/(n-1)*2.4,m=O.clone().multiplyScalar(Math.sin(a)).addScaledVector(B,Math.cos(a));pts.push(p.clone().addScaledVector(m,q).addScaledVector(t,i*.0002));nr.push(m);sg.push(.8+.4*R());sw.push(wg(v))}TL.push({pts,nrm:nr,w:.0007,c:gold?1:0,g:sg,s:sw})}
+  const[pe,te,Oe,Be]=at(end);for(let h=0;h<900;h++){const a=R()*6.283,rr=Math.sqrt(R()),l=.085+.030*R(),n=10,pts=[],nr=[],sg=[],sw=[],j=(R()-.5)*.010;for(let i=0;i<n;i++){const u=i/(n-1),f=.0075+.0100*Math.sin(Math.min(1,u*1.15)*1.5),m=Oe.clone().multiplyScalar(Math.sin(a)).addScaledVector(Be,Math.cos(a));pts.push(pe.clone().addScaledVector(m,rr*f+j*u*u).add(V(0,-l*u,0)));nr.push(m);sg.push(.55+.8*rr*R());sw.push(.60)}TL.push({pts,nrm:nr,w:.00065,c:h%9===0?1:0,g:sg,s:sw})}
+  hair(TL,tie,{roughness:.6});g.userData.U=U;return g}
+
+// half-moon comb of dark wood, its grip along +y, teeth down
+export function comb(o={}){const g=new T.Group(),W=.118,H=.030,n=30,m=relief(new T.MeshPhysicalMaterial({map:timber(o.color||'#42200f'),roughness:.46,clearcoat:.25,clearcoatRoughness:.4}));
+  const sh=new T.Shape();sh.moveTo(-W/2,0);sh.lineTo(-W/2,.010);sh.quadraticCurveTo(-W/2+.004,.022,-.030,H-.002);sh.quadraticCurveTo(0,H+.007,.030,H-.002);sh.quadraticCurveTo(W/2-.004,.022,W/2,.010);sh.lineTo(W/2,0);sh.closePath();const b=new T.ExtrudeGeometry(sh,{depth:.0050,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0014,bevelSegments:3,curveSegments:24});b.translate(0,0,-.0025);const uv=b.attributes.uv,p=b.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getY(i)*9+.3,p.getX(i)*7);const add=q=>{const e=new T.Mesh(q,m);e.castShadow=e.receiveShadow=true;g.add(e);return e};add(b);
+  for(let i=0;i<n;i++){const x=(i/(n-1)-.5)*(W-.006),L=.034*(1-.10*Math.abs(i/(n-1)*2-1)**3),k=o.broken&&[7,8,21].includes(i)?.3:1,t=new T.BoxGeometry(.0021,L*k,.0042,1,6,1),q=t.attributes.position;for(let j=0;j<q.count;j++){const v=.5-q.getY(j)/(L*k),w=1-.55*v*v;q.setX(j,q.getX(j)*w);q.setZ(j,q.getZ(j)*w)}t.translate(x,-L*k/2+.001,0);add(t)}
+  const dot=new T.MeshStandardMaterial({color:'#c8942e',roughness:.4,metalness:.75});for(const s of[-1,1]){for(let i=-3;i<=3;i++){const c=new T.Mesh(new T.SphereGeometry(i?.0017:.0030,12,8),dot);c.position.set(i*.0125,.015+.004*(1-Math.abs(i)/3),s*.0036);c.scale.z=.5;g.add(c)}}
+  return g}
