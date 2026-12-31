@@ -31,13 +31,15 @@ function setLayers(s) {
 }
 
 function camera(s, t) {
-  const c = s.camera, len = Math.max(.4, s.t1 - s.t0), u = T.clamp((t - s.t0 + .4) / (len + .8)), focus = c.on != null ? s.cast.find(q => q.id === c.on) : s.cast[0]; const fx0 = c.x != null ? c.x * W : focus ? T.lerp(360, castState(s, focus, t).x, .8) : 360, fy0 = c.y != null ? c.y * H : 660, z1 = c.zoom || 1.32;
+  const c = s.camera, len = Math.max(.4, s.t1 - s.t0), u = T.clamp((t - s.t0 + .4) / (len + .8)), focus = c.on != null ? s.cast.find(q => q.id === c.on) : s.cast[0]; // with several people and no `on`, frame the whole group and never zoom past its edges
+  const group = c.on == null && c.x == null && c.move !== 'open' && s.cast.length > 1 ? s.cast.map(q => castState(s, q, t).x) : null, lo = group && Math.min(...group), hi = group && Math.max(...group), fit = group ? Math.max(1.05, W / (hi - lo + 250)) : 9;
+  const fx0 = c.x != null ? c.x * W : group ? (lo + hi) / 2 : focus ? T.lerp(360, castState(s, focus, t).x, .8) : 360, fy0 = c.y != null ? c.y * H : 660, z1 = Math.min(c.zoom || 1.32, fit);
   let z = 1.02 + .035 * u, fx = 360, fy = 640, k; const go = (q, z0, z2) => { z = T.lerp(z0, z2, q); fx = T.lerp(360, fx0, T.clamp((z - 1) / .3)); fy = T.lerp(640, fy0, T.clamp((z - 1) / .3)); };
   switch (c.move) {
     case 'push': go(T.ease.sine(u), 1.0, z1); break;
     case 'pull': go(1 - T.ease.sine(u), 1.0, z1); break;
     case 'open': go(1 - T.ease.expo(T.clamp((t - s.t0) / 1.1)), 1.02, c.zoom || 1.6); break;
-    case 'punch': k = T.ease.expo(T.clamp((t - (c.at ?? s.t0)) / .4)); go(k, 1.03, c.zoom || 1.45); break;
+    case 'punch': k = T.ease.expo(T.clamp((t - (c.at ?? s.t0)) / .4)); go(k, 1.03, Math.min(c.zoom || 1.45, fit)); break;
     case 'close': go(1, 1, z1 + .02 * u); break;
     case 'pan-right': z = 1.12; fx = T.lerp(290, 430, T.ease.sine(u)); break;
     case 'pan-left': z = 1.12; fx = T.lerp(430, 290, T.ease.sine(u)); break;

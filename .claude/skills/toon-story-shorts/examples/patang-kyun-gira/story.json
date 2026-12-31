@@ -27,7 +27,7 @@
         "beats": [{ "at": "chhoota", "pose": "cast", "face": "evil" }] }],
       "props": [{ "id": "gear", "x": 0.8, "y": 0.60, "s": 1.8, "at": "zang", "args": { "color": "#a8542a" } }],
       "fx": [{ "fx": "smoke", "at": "zang", "x": 0.8, "y": 0.56, "color": "#d08a4a" }] },
-    { "id": "s05", "set": "rooftop", "time": "night", "transition": "slide-up", "camera": { "move": "punch", "at": "pankh" },
+    { "id": "s05", "set": "rooftop", "time": "night", "transition": "slide-up", "camera": { "move": "punch", "at": "pankh", "on": "patang" },
       "say": "Usne Patang ke pankh chhoo liye.",
       "speak": "उसने पतंग के पंख छू लिए।",
       "cast": [{ "id": "patang", "x": 0.27, "pose": "guard", "face": "determined", "facing": 1,
@@ -54,7 +54,7 @@
       "say": "Patang hawa se nahi, dor se udti hai.",
       "speak": "पतंग हवा से नहीं, डोर से उड़ती है।",
       "cast": [{ "id": "neel", "x": 0.46, "pose": "read", "face": "sad", "hold": "letter",
-        "holdArgs": { "lines": ["Beta..."] }, "beats": [{ "at": "dor", "pose": "gasp", "face": "tearsmile" }] }] },
+        "holdArgs": { "lines": ["Beta..."] }, "beats": [{ "at": "dor", "pose": "gasp", "hold": null, "face": "tearsmile" }] }] },
     { "id": "s10", "set": "street", "time": "sunset", "transition": "rip",
       "say": "Agli subah, poore mohalle ne dor pakdi.",
       "speak": "अगली सुबह, पूरे मोहल्ले ने डोर पकड़ी।",
@@ -80,7 +80,7 @@
       "say": "Aaj bhi har shaam, dor Nani ke haath mein hoti hai.",
       "speak": "आज भी हर शाम, डोर नानी के हाथ में होती है।",
       "cast": [{ "id": "neel", "x": 0.5, "pose": "hold", "face": "tearsmile", "hold": "photo",
-        "holdArgs": { "who": ["patang", "neel"], "caption": "Nani + Neel" }, "holdScale": 1.1,
+        "holdArgs": { "who": ["neel"], "caption": "Mera Patang" }, "holdScale": 1.1,
         "beats": [{ "at": "Nani", "face": "calm" }] }],
       "fx": ["dust"] }
   ]

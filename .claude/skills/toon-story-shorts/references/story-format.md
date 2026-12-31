@@ -51,7 +51,7 @@
 | `dur` | length for a scene with no `say` |
 | `noAmbient` | `true` hides the set's own snow, leaves, dust |
 
-`open` suits scene 1 (starts close, pulls out). `push` is for feeling, `pull` for endings and loneliness, `punch` for one hit on one word.
+`open` suits scene 1 (starts close, pulls out). `push` is for feeling, `pull` for endings and loneliness, `punch` for one hit on one word. With several people in the scene the camera frames all of them; add `"on": "castId"` to go in on one.
 
 ## Cast item
 

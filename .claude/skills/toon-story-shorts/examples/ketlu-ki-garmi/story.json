@@ -15,7 +15,7 @@
     { "id": "s04", "set": "kitchen", "time": "night", "transition": "rip", "camera": { "move": "punch", "at": "jhooth", "on": "bittu" },
       "say": "Par Ketlu ki bhaap lagte hi, paper chillaya. Jhooth!", "speak": "पर केतलू की भाप लगते ही, पेपर चिल्लाया। झूठ!",
       "shout": { "text": "Jhooth!", "at": "jhooth", "color": "#ffd0c0" },
-      "cast": [{ "id": "ketlu", "x": 0.22, "pose": "scared", "face": "worried" }, { "id": "bittu", "x": 0.52, "pose": "show", "face": "grin", "hold": "paper", "holdArgs": { "mark": "20" }, "beats": [{ "at": "jhooth", "face": "shock", "pose": "gasp", "hold": null }] }, { "id": "asha", "x": 0.82, "pose": "cross", "face": "angry" }] },
+      "cast": [{ "id": "ketlu", "x": 0.22, "pose": "scared", "face": "worried" }, { "id": "bittu", "x": 0.45, "pose": "show", "face": "grin", "hold": "paper", "holdArgs": { "mark": "20" }, "beats": [{ "at": "jhooth", "face": "shock", "pose": "gasp", "hold": null }] }, { "id": "asha", "x": 0.86, "pose": "cross", "face": "angry" }] },
     { "id": "s05", "set": "bedroom", "time": "night", "transition": "slide-left", "silence": true,
       "say": "Gusse mein Bittu bola, tu mera dost nahi.", "speak": "ग़ुस्से में बिट्टू बोला, तू मेरा दोस्त नहीं।",
       "cast": [{ "id": "bittu", "x": 0.30, "pose": "point", "face": "rage", "facing": 1, "talk": true }, { "id": "ketlu", "x": 0.74, "pose": "stand", "face": "sad", "facing": -1, "beats": [{ "at": "dost", "pose": "slump", "face": "cry" }] }] },
