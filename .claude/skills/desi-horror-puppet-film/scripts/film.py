@@ -202,9 +202,9 @@ def timeline(F, P, W):
             x, _ = sf.read(f'{W}/voice/{b["id"]}.wav'); d = len(x) / SR; end = max(end, a + d + b.get('gap', .23)); lines.append(dict(id=b['id'], who=l['who'], vo=bool(l.get('vo') or l.get('behind')), t0=a, t1=a + d, set=None)); subs += split_sub(l['sub'], a, max(a + d + .06, a + .8)); segs.append((a, x))
         end = max(q(end), t + 3 / fps); mood = b.get('mood', mood); moods.append((t, end, mood))
         if b.get('label'): labels.append(dict(t0=t + .1, t1=t + b.get('labelDur', 2.6), text=b['label'].upper()))
-        ss = copy.deepcopy(b['shots']); tot = sum(s.get('w', 1) for s in ss); c = t; first = len(shots)
+        ss = copy.deepcopy(b['shots']); wt = [s.get('w', 1) for s in ss]; tot = sum(wt); c = t; first = len(shots)
         for k, s in enumerate(ss):
-            n = t + (end - t) * sum(z.get('w', 1) for z in ss[:k + 1]) / tot; n = end if k == len(ss) - 1 else q(n)
+            n = t + (end - t) * sum(wt[:k + 1]) / tot; n = end if k == len(ss) - 1 else q(n)
             if s.get('hold'):
                 if not shots: die('the first shot of the film cannot be "hold"')
                 shots[-1]['t1'] = n

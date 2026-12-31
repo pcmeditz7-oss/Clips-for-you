@@ -10,6 +10,10 @@ Cn = np.array(C)
 F = json.load(open(f'{A.data}/film.json')); S = json.load(open(f'{A.data}/s{A.shot:02d}.json'))
 for _m in F['mats']:
     for _k in ('color','rough','metal','emis','emisK','opacity','transparent','alphaTest','side','vc','spec','sheen','sheenColor','coat','coatRough','add','map','normal','nscale','bump','bscale','emap','tag'): _m.setdefault(_k, None)
+    if _m['metal'] == 1 and _m['rough'] == 1:  # scanned things keep metal and gloss in a picture that is not exported: brass stays metal, wood is wood
+        _b = any(w in (_m.get('name') or '').lower() for w in ('brass', 'chandelier', 'lantern', 'iron', 'chain')); _m['metal'], _m['rough'] = (.85, .42) if _b else (0., .55)
+    if (_m.get('name') or '').endswith('_flame'): _m['add'], _m['transparent'], _m['alphaTest'], _m['opacity'] = True, True, 0, 6.  # the flame picture has a black ground: only its light is added
+    if (_m.get('name') or '').endswith('_glass'): _m['transparent'], _m['alphaTest'], _m['metal'], _m['rough'], _m['opacity'], _m['map'] = True, 0, 0., .06, .10 if 'frame' in _m['name'] else .22, None
 for _o in F['objs']:
     if _o['icol']:
         for _q in _o['mats']: F['mats'][_q]['vc'] = True; F['mats'][_q]['color'] = [.55 * _c for _c in F['mats'][_q]['color']]
@@ -76,6 +80,9 @@ def material(i, dis=-1):
     alpha = None
     if d['alphaTest'] and t: alpha = n('ShaderNodeMath', operation='GREATER_THAN', _0=t.outputs['Alpha'], _1=d['alphaTest']).outputs[0]
     elif d['transparent']: alpha = n('ShaderNodeMath', operation='MULTIPLY', _0=t.outputs['Alpha'] if t else 1., _1=d['opacity']).outputs[0]
+    if d['transparent'] and not d['add'] and t and d['map'].get('wrap') and d['type'] == 'MeshBasicMaterial':  # drifting mist: its two ends melt away instead of stopping at a line
+        gx = n('ShaderNodeSeparateXYZ', _0=n('ShaderNodeTexCoord').outputs['Generated']).outputs['X']; ed = n('ShaderNodeMath', operation='ABSOLUTE', _0=n('ShaderNodeMath', operation='SUBTRACT', _0=gx, _1=.5).outputs[0]).outputs[0]
+        alpha = n('ShaderNodeMath', operation='MULTIPLY', _0=alpha, _1=n('ShaderNodeMapRange', interpolation_type='SMOOTHSTEP', _0=ed, _1=.5, _2=.22, _3=0., _4=1.).outputs[0]).outputs[0]
     def clear(sh, a): return n('ShaderNodeMixShader', _0=a, _1=n('ShaderNodeBsdfTransparent'), _2=sh).outputs[0]
     if d['add']:  # a glow painted on air
         e = n('ShaderNodeEmission', _Color=c, _Strength=n('ShaderNodeMath', operation='MULTIPLY', _0=t.outputs['Alpha'] if t else 1., _1=d['opacity'] * .55)); sh = n('ShaderNodeAddShader', _0=n('ShaderNodeBsdfTransparent'), _1=e).outputs[0]

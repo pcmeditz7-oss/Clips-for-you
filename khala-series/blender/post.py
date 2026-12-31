@@ -10,7 +10,7 @@ def srgb(x): return np.where(x <= .0031308, x * 12.92, 1.055 * np.maximum(x, 1e-
 def title(i, H):
     if (i, H) not in _t: im = cv2.imread(f'{TD}/title{i}.png', -1); _t[i, H] = cv2.resize(im, (H * 16 // 9, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if im.shape[0] != H else im.astype(np.float32) / 255
     return _t[i, H]
-def finish(p, f, shot, H=None, titles=True, fps=24, flash=0.):
+def finish(p, f, shot, H=None, titles=True, fps=24, flash=0., after=None):
     x, z = read(p); g = {**G['all'], **G.get(shot, {})}; h, w = x.shape[:2]
     if z is not None and g.get('fog'): c, a, b, m = g['fog']; k = np.clip((z - a) / (b - a), 0, 1)[..., None] * m; x = x * (1 - k) + np.array(c, np.float32) * k
     x = np.nan_to_num(x * g['exposure'] * np.array(g.get('wb', [1, 1, 1]), np.float32))
@@ -21,6 +21,9 @@ def finish(p, f, shot, H=None, titles=True, fps=24, flash=0.):
     l = (y @ np.array([.2126, .7152, .0722], np.float32))[..., None]; y = l + (y - l) * g['sat']; y = (y - .5) * g['contrast'] + .5 + g['lift']; y = y + flash * .30 * np.array([.73, .80, .96], np.float32) * (1 - y)
     r = np.random.default_rng(f); n = cv2.GaussianBlur(r.normal(0, 1, (h, w)).astype(np.float32), (0, 0), .7 * max(1, h / 1080)); y = y + (n * g['grain'] * (.35 + np.clip(1 - np.abs(l[..., 0] * 2 - .7), 0, 1)))[..., None]
     y = np.clip(y, 0, 1)[..., ::-1]
+    if after: y = after(np.ascontiguousarray(y, np.float32))
+    return ends(y, f, h, titles, fps)
+def ends(y, f, h, titles=True, fps=24):  # subtitles and labels, then whole numbers
     if titles:
         t = f / fps
         for i, (tx, k) in enumerate(TT['all']):

@@ -11,7 +11,8 @@ class Shot:
         F = s.S['F'][f - s.a]; M = s.raw(s.S['i'], F['mt'], len(F['obs']) * 16).reshape(-1, 4, 4); df = {d[0]: d for d in F['df']}; V = np.linalg.inv(np.array(F['cam']).reshape(4, 4).T); fl = 450 / np.tan(np.radians(F['fov']) / 2); R = {}
         for (oid, gid, _, _), m in zip(F['obs'], M):
             o = s.o[oid]; g = s.g[gid]
-            if o['kind'] != 'mesh' or g['n'] < 3: continue
+            if o['kind'] not in ('mesh', 'inst') or g['n'] < 3 or (o['kind'] == 'inst' and oid not in df): continue
+            if o['kind'] == 'inst' and gid not in s.ix: s.ix[gid] = np.unique(np.linspace(0, df[oid][3] - 1, min(df[oid][3], 1200)).astype(int)); s.base[gid] = None
             if gid not in s.ix: n = g['n']; k = 3000 if o['who'] else 150; s.ix[gid] = np.unique(np.linspace(0, n - 1, min(n, k)).astype(int)); s.base[gid] = s.raw(g['shot'], g['pos'], n * 3).reshape(-1, 3)[s.ix[gid]]
             d = df.get(oid); p = s.raw(s.S['i'], d[1], d[3] * 3).reshape(-1, 3)[s.ix[gid]] if d else s.base[gid]
             q = np.c_[p, np.ones(len(p))] @ (V @ m.T).T; z = -q[:, 2]; R[oid, gid] = np.c_[q[:, :2] * fl / np.maximum(z, .05)[:, None], z]
@@ -39,11 +40,21 @@ class Shot:
             d = (b - a)[m, :2]; (wh if s.o[k[0]]['who'] else st).append(d)
         if not st or not wh: return 0.
         c = np.median(np.concatenate(st), 0); return max(float(np.percentile(np.linalg.norm(d - c, axis=1), 80)) for d in wh)
-    def steps(s, big=2.5, small=6., lim=.08):
+    def small(s, p, q):
+        """True when something small (a chain, a hand) flies so far that the frame between cannot be guessed: it would vanish for a moment"""
+        P, Q = s.pts(p), s.pts(q); K = P.keys() & Q.keys(); st = [(Q[k] - P[k])[:, :2] for k in K if not s.o[k[0]]['who'] and s.o[k[0]]['kind'] == 'mesh']
+        c = np.median(np.concatenate(st), 0) if st else 0.
+        for k in K:
+            o = s.o[k[0]]; a, b = P[k], Q[k]; ch = o['kind'] == 'inst' and o['cast'] and not o['who']; m = (b[:, 2] > .1) & (a[:, 2] > .1) & (np.abs(b[:, 0]) < 800) & (np.abs(b[:, 1]) < 450)
+            if m.sum() < 3 or not (ch or o['who']): continue
+            w = 14. if ch else 1.1 * max(12., float(np.ptp(b[m, :2], 0).max()))
+            if (ch or w < 140) and np.percentile(np.linalg.norm((b - a)[m, :2] - c, axis=1), 80) > w: return True
+        return False
+    def steps(s, big=4., small=10., lim=.08):
         """which frames have to be rendered: a list of gaps (p, q); everything between p and q can be made from the two"""
         G = []; p = s.a
-        def ok(p, q, m): return s.slide(p, q) < 24 and all(d[0] < m and d[1] < lim for d in (s.dev(p, f, q) for f in range(p + 1, q)))
+        def ok(p, q, m, l): return s.slide(p, q) < l and all(d[0] < m and d[1] < (lim if m < 12 else .2) for d in (s.dev(p, f, q) for f in range(p + 1, q))) and not s.small(p, q)
         while p < s.b - 1:
-            for n in (4, 2, 1):
-                if p + n <= s.b - 1 and (n == 1 or ok(p, p + n, big if n == 4 else small)): G.append((p, p + n)); p += n; break
+            for n, m, l in ((8, big * .75, 20), (4, big, 36), (2, small, 44), (1, 0, 0)):
+                if p + n <= s.b - 1 and (n == 1 or ok(p, p + n, m, l)): G.append((p, p + n)); p += n; break
         return G

@@ -18,8 +18,8 @@ def run(D, O, N, render):
         H = []
         for p, q in G:
             if all(os.path.exists(P(f)) for f in range(p, q + 1)): continue
-            (A, za), (B, zb) = post.read(P(p)), post.read(P(q)); r = Pair(A, B); m = None if r.fast else [r.at((f - p) / (q - p)) for f in range(p + 1, q)]
-            if m is None or max(e for _, e in m) > .15: h = (p + q) // 2; H += [(p, h), (h, q)]
+            (A, za), (B, zb) = post.read(P(p)), post.read(P(q)); r = Pair(A, B); m = None if r.fast and q - p > 2 else [r.at((f - p) / (q - p)) for f in range(p + 1, q)]
+            if m is None or max(e for _, e in m) > (.15 if q - p > 2 else .26): h = (p + q) // 2; H += [(p, h), (h, q)]
             else:
                 for f, (x, _) in zip(range(p + 1, q), m): save(P(f), x, None if za is None else (za + zb) / 2); made.add(f)
             json.dump(sorted(made), open(lp, 'w'))
