@@ -4,7 +4,7 @@
 
 ```json
 {
-  "title": "Patang Kyun Gira?", "part": 1, "handle": "@yourchannel",
+  "title": "Patang Kyun Gira?", "part": 1,
   "world": "hero-metro", "music": "heroic", "voice": { "dir": "voice" },
   "scenes": [
     { "id": "s01", "set": "rooftop", "time": "sunset", "camera": "open",
@@ -24,7 +24,6 @@
 |---|---|---|
 | `world` | world id; a scene can override it | required |
 | `title`, `part` | yellow banner and red badge on scene 1. Keep the title under about 22 letters | none |
-| `handle` | faint drifting watermark | none |
 | `time` | default time of day | world's own |
 | `voice` | `{dir}` or `{file, words}`, see `voice.md` | none |
 | `music` | `tender heroic dark epic comic mystery`, `none`, or a path to a music file the user may use | world's mood |

@@ -1,5 +1,5 @@
 {
-  "title": "Ketlu Thanda Kyun Pada?", "part": 1, "handle": "@yourchannel", "world": "cozy-home", "music": "tender",
+  "title": "Ketlu Thanda Kyun Pada?", "part": 1, "world": "cozy-home", "music": "tender",
   "scenes": [
     { "id": "s01", "set": "kitchen", "time": "day", "camera": "open",
       "say": "Ye hai Ketlu. Iski bhaap se jo cheez chhuo, wo sach bolne lagti hai.",

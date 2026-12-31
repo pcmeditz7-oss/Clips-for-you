@@ -46,7 +46,7 @@ Anything not listed: pick the nearest genre, not the nearest name. A scene can u
 
 Run commands from this skill's folder. Work in the user's project folder for `story.json`, voice files and output.
 
-1. **Settle the brief.** World, idea, language, length (30–55 s is the sweet spot), channel handle. Take what the user gave and choose sensible defaults for the rest: Hinglish captions if they write Hindi or Hinglish, their language otherwise. Do not interrogate them.
+1. **Settle the brief.** World, idea, language, length (30–55 s is the sweet spot). Take what the user gave and choose sensible defaults for the rest: Hinglish captions if they write Hindi or Hinglish, their language otherwise. Do not interrogate them.
 2. **Write the script first**, one short sentence per scene. Read `references/story.md`; the hook, turn and last line matter more than any effect.
 3. **Write `story.json`.** Read `references/story-format.md` for every field. The closest file in `examples/` is a good starting shape: `patang-kyun-gira` (hero, full length), `ketlu-ki-garmi` (emotional, home), `aakhri-ghoonsa` (fight).
 4. **Make the voice** (`references/voice.md`). Timing follows the voice, so do this before fine-tuning. With no voice available the video still works with captions, music and estimated timing; tell the user it has no narration.

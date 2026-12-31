@@ -1,5 +1,5 @@
 {
-  "title": "Aakhri Ghoonsa", "part": 3, "handle": "@yourchannel", "world": "power-arena", "music": "epic",
+  "title": "Aakhri Ghoonsa", "part": 3, "world": "power-arena", "music": "epic",
   "scenes": [
     { "id": "s01", "set": "ring", "time": "day", "camera": "open",
       "say": "Drav ne aaj tak ek bhi ladaai nahi haari.", "speak": "द्राव ने आज तक एक भी लड़ाई नहीं हारी।",

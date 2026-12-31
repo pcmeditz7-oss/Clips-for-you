@@ -41,4 +41,4 @@ Plots must be new. If a story beat is recognisably from a film, episode or manga
 
 ## Series
 
-Set `"part"` for the badge. End a part on an unanswered question, and open the next with that question as the title ("Ketlu Thanda Kyun Pada?"). Keep the same world, cast and handle so the channel becomes recognisable.
+Set `"part"` for the badge. End a part on an unanswered question, and open the next with that question as the title ("Ketlu Thanda Kyun Pada?"). Keep the same world and cast so the series becomes recognisable.
