@@ -30,11 +30,12 @@ cd work/ep1 && python3 gen.py && cd ..
 venv/bin/python run.py ep1/film.json ep1/out --size 1280x720 --spp 2 --jobs 2 --threads 2
 ```
 
-`ep1/one.sh NAME ID…` shows quick previews of single shots, `ep1/blpv.py SHOT…` one real Blender picture per shot, `ep1/clip.py OUT SHOT` the finished pictures of a rendered shot.
+`ep1/one.sh NAME ID…` shows quick previews of single shots, `ep1/blpv.py SHOT…` one real Blender picture per shot, `ep1/clip.py OUT SHOT` the finished pictures of a rendered shot, `ep1/scene.py OUT.mp4 FIRST LAST` a run of shots with sound.
 
 ## How it saves time
 
-`plan.py` reads in the 3D data which frames lie evenly between two others. Blender renders only the rest, `mid.py` makes the frames between from the motion of the picture, and
-frames where something is too fast (the chain, a quick hand) are rendered after all. Checked against 399 frames of a finished film: 64 % had to be rendered in a film with a lot of action, 30 % in calm shots.
+`plan.py` reads in the 3D data which frames lie evenly between two others and Blender renders the rest. `mid.py` makes the frames between from the motion of the picture. `exact.py` then looks up in the 3D data
+where the chain, the hands and the faces have to be: a frame where one of them is missing is made again from the true 3D movement, and if that is not good enough either, Blender renders it after all.
+Flying hair is always rendered. `bl.py` uses white-noise sampling (`TABULATED_SOBOL`): with Blender's default pattern the denoiser draws worm-like marks on walls at 2 samples.
 
 A beat whose id contains `wet` gets dripping hems and a puddle that mirrors light.

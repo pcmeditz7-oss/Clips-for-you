@@ -40,21 +40,23 @@ class Shot:
             d = (b - a)[m, :2]; (wh if s.o[k[0]]['who'] else st).append(d)
         if not st or not wh: return 0.
         c = np.median(np.concatenate(st), 0); return max(float(np.percentile(np.linalg.norm(d - c, axis=1), 80)) for d in wh)
-    def small(s, p, q):
+    def small(s, p, q, wide=2.2, chain=14.):
         """True when something small (a chain, a hand) flies so far that the frame between cannot be guessed: it would vanish for a moment"""
         P, Q = s.pts(p), s.pts(q); K = P.keys() & Q.keys(); st = [(Q[k] - P[k])[:, :2] for k in K if not s.o[k[0]]['who'] and s.o[k[0]]['kind'] == 'mesh']
         c = np.median(np.concatenate(st), 0) if st else 0.
         for k in K:
             o = s.o[k[0]]; a, b = P[k], Q[k]; ch = o['kind'] == 'inst' and o['cast'] and not o['who']; m = (b[:, 2] > .1) & (a[:, 2] > .1) & (np.abs(b[:, 0]) < 800) & (np.abs(b[:, 1]) < 450)
             if m.sum() < 3 or not (ch or o['who']): continue
-            w = 14. if ch else 1.1 * max(12., float(np.ptp(b[m, :2], 0).max()))
+            w = chain if ch else wide * max(12., float(np.ptp(b[m, :2], 0).max()))
             if (ch or w < 140) and np.percentile(np.linalg.norm((b - a)[m, :2] - c, axis=1), 80) > w: return True
         return False
-    def steps(s, big=4., small=10., lim=.08):
-        """which frames have to be rendered: a list of gaps (p, q); everything between p and q can be made from the two"""
+    def steps(s, lim=.08):
+        """which frames have to be rendered first: a list of gaps (p, q). Hopeful on purpose: smart.py checks every frame it makes between and has the bad ones rendered."""
         G = []; p = s.a
-        def ok(p, q, m, l): return s.slide(p, q) < l and all(d[0] < m and d[1] < (lim if m < 12 else .2) for d in (s.dev(p, f, q) for f in range(p + 1, q))) and not s.small(p, q)
+        def ok(p, q, m, l, w): return s.slide(p, q) < l and all(d[0] < m and d[1] < (lim if m < 12 else .2) for d in (s.dev(p, f, q) for f in range(p + 1, q))) and not s.small(p, q, w, 6 * w * 6.)
         while p < s.b - 1:
-            for n, m, l in ((8, big * .75, 20), (4, big, 36), (2, small, 44), (1, 0, 0)):
-                if p + n <= s.b - 1 and (n == 1 or ok(p, p + n, m, l)): G.append((p, p + n)); p += n; break
+            for n, m, l, w in ((8, 3., 40, 1.5), (4, 6., 80, 2.2), (2, 14., 160, 3.)):
+                if p + n <= s.b - 1 and ok(p, p + n, m, l, w): break
+            else: n = 1
+            G.append((p, p + n)); p += n
         return G

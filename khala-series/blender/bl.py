@@ -263,13 +263,28 @@ def lights(L, tint):
 # ------------------------------------------------------------------ render settings
 r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; _w, _h = map(int, A.size.split('x')); r.resolution_x = round(_w * A.res / 2) * 2; r.resolution_y = round(_h * A.res / 2) * 2; r.resolution_percentage = 100; r.film_transparent = False; r.use_persistent_data = True
 cy.samples = A.spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.adaptive_min_samples = 8; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'FAST'; cy.denoising_quality = 'BALANCED'
-cy.max_bounces = 5; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 3; cy.transparent_max_bounces = 12; cy.volume_bounces = 0; cy.sample_clamp_indirect = 2.; cy.sample_clamp_direct = 0; cy.caustics_reflective = cy.caustics_refractive = False; cy.blur_glossy = 1.; cy.use_light_tree = True
+cy.max_bounces = 5; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 3; cy.transparent_max_bounces = 12; cy.volume_bounces = 0; cy.sample_clamp_indirect = 2.; cy.sample_clamp_direct = 0; cy.caustics_reflective = cy.caustics_refractive = False; cy.blur_glossy = 1.; cy.use_light_tree = False; cy.sampling_pattern = 'TABULATED_SOBOL'
 if A.quick: cy.use_fast_gi = True; cy.fast_gi_method = 'REPLACE'; cy.ao_bounces_render = 1  # after the first bounce a shortcut: 15 % faster, hardly visible
 sc.cycles_curves.shape = 'RIBBONS'; sc.cycles_curves.subdivisions = 2; r.hair_type = 'STRIP' if hasattr(r, 'hair_type') else None
 if A.threads: r.threads_mode = 'FIXED'; r.threads = A.threads
 vl = sc.view_layers[0]; vl.use_pass_z = True; im = r.image_settings; im.media_type = 'MULTI_LAYER_IMAGE' if 'media_type' in im.bl_rna.properties else None; im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '16'; im.exr_codec = 'DWAA'
 
 OB = {}
+def sharp(fr):
+    """how far away the picture has to be sharp: at the one the camera looks at, else at the one who speaks, else at the head nearest to the point it looks at"""
+    m = np.array(fr['cam']).reshape(4, 4); c0, fwd, on = m[3, :3], -m[2, :3], (S['cam'] or {}).get('on'); an = fr['an']; t = math.tan(math.radians(fr['fov']) / 2)
+    P = ['head', 'chest', 'body', 'feet', 'handL', 'handR']; far = lambda p: float(np.dot(np.array(p) - c0, fwd))
+    def seen(p): d = np.array(p) - c0; z = np.dot(d, fwd); return z > .1 and abs(np.dot(d, m[0, :3])) < z * t * 16 / 9 * 1.05 and abs(np.dot(d, m[1, :3])) < z * t * 1.15
+    def named(x): w, _, k = x.partition('.'); return an[w][P.index(k) if k in P else 0] if w in an else None
+    if isinstance(on, str): on = [on]
+    if on and all(isinstance(x, str) for x in on): H = [far(p) for p in map(named, on) if p is not None]
+    else:
+        H = {w: a[0] for w, a in an.items() if seen(a[0])}; sp = [w for w in S.get('say') or [] if w in H]; pt = np.array(on, float) if on and len(on) == 3 and all(isinstance(x, (int, float)) for x in on) else None
+        if sp: H = [far(H[w]) for w in sp]
+        elif H and pt is not None: H = [far(min(H.values(), key=lambda p: np.linalg.norm(np.array(p) - pt)))]
+        elif H: H = [far(p) for p in H.values()]
+        else: H = []  # nobody there: everything stays sharp
+    return [h for h in H if h > .1]
 def frame(fr):
     M = arr(A.shot, fr['mt'], len(fr['obs']) * 16).reshape(-1, 4, 4); seen = set(); df = {d[0]: d for d in fr['df']}
     for (oid, gid, dis, mats), m in zip(fr['obs'], M):
@@ -301,7 +316,7 @@ def frame(fr):
     lights(fr['L'], None); co.matrix_world = Matrix(Cn @ np.array(fr['cam']).reshape(4, 4).T); cam.angle_y = math.radians(fr['fov']); cam.clip_start = .02
     fm = (S['cam'] or {}).get('frame') or 'MCU'; fst = K['fstop'].get((S['cam'] or {}).get('frame2') or fm)
     if fr['an'] and fst:
-        c0 = np.array(fr['cam'])[12:15]; fwd = -np.array(fr['cam'])[8:11]; hs = [np.dot(np.array(a[0]) - c0, fwd) for a in fr['an'].values()]; hs = [h for h in hs if h > .1]
+        hs = sharp(fr)
         cam.dof.use_dof = bool(hs)
         if hs: cam.dof.focus_distance = min(hs) - .03; cam.dof.aperture_fstop = fst
     else: cam.dof.use_dof = False

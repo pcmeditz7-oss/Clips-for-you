@@ -30,7 +30,7 @@ async function shot(i){const s=X.TL.shots[i],a=Math.round(s.t0*X.TL.fps),b=Math.
     const L=[];w.s.traverseVisible(l=>{if(!l.isLight)return;const p=l.getWorldPosition(new T.Vector3()).toArray();L.push({t:l.type,c:l.color.toArray(),k:l.intensity,p,g:l.groundColor?.toArray(),d:l.decay,r:l.distance,to:l.target?.getWorldPosition(new T.Vector3()).toArray(),id:l===w.key?'key':l===w.rim?'rim':l===w.fl?'face':l===w.hemi?'hemi':'pt'})});
     const an={};for(const l of X.live)an[l.k]=['head','chest','body','feet','handL','handR'].map(n=>l.p.anchor(n).toArray());
     F.push({f,obs,mt:add(Float32Array.from(mt)),df,L,cam:[...X.cam.matrixWorld.elements],fov:X.cam.fov,an,dis})}
-  await put(`s${String(i).padStart(2,'0')}.bin`,new Blob(bins));return JSON.stringify({i,id:s.id,set:s.set,a,b,cam:s.cam,flash:s.flash,light:s.light,F})}
+  await put(`s${String(i).padStart(2,'0')}.bin`,new Blob(bins));const say=[...new Set((X.TL.lines||[]).filter(l=>!l.vo&&l.t0<s.t1-.15&&(l.t1??l.t0+1)>s.t0+.15).map(l=>l.who))];return JSON.stringify({i,say,id:s.id,set:s.set,a,b,cam:s.cam,flash:s.flash,light:s.light,F})}
 window.dumpShot=async i=>{const j=await shot(i);await put(`s${String(i).padStart(2,'0')}.json`,j);
   // geometry first seen in this shot lies in this shot's file
   GJ.forEach(g=>{if(g.shot===undefined)g.shot=i});return[GJ.length,OJ.length,MJ.length,TJ.length]};
