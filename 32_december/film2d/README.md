@@ -15,3 +15,5 @@ Not included: the drawing engine of the purchased "Laalten" skill (`draw.js face
 Teaser and thumbnails: `times.js` writes the start time of each shot, `teaser.sh` builds the 41 s teaser (`teaser_plan.py` = order of the pieces, `teaser_mix.py` = sound), `node thumb.js outdir` draws the three film thumbnails, `node teaser_thumb.js outdir` the two for the teaser.
 
 `teaser_vertical.sh` draws the same teaser again as 1080x1920 for Instagram (after `teaser.sh`; framing and big captions are in `teaser_vertical_in_page.js`).
+
+Instagram parts: `parts_plan.py`, `parts_cards.js`, `node run_follow.js v vf 401`, then `parts.sh 1 2 … 13` cut the finished film into 13 parts (16:9) with a label at the start and a question card at the end.
