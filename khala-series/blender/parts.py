@@ -21,4 +21,4 @@ if __name__ == '__main__':
         w.stdin.close(); assert w.wait() == 0; os.replace(p + '.tmp.mp4', p); print('part', k, b - a, 'frames', flush=True)
     if miss: sys.exit(f'{len(miss)} frames still missing')
     open(d + '/list.txt', 'w').write(''.join(f"file '{x}'\n" for x in L))
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', d + '/list.txt', '-i', run.O + '/work/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-t', str(n / run.FPS), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', run.O + '/film.mp4'], check=True); print('wrote', run.O + '/film.mp4', n)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', d + '/list.txt', '-i', run.O + '/work/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-t', str(n / run.FPS), '-af', 'aresample=192000,alimiter=limit=0.66:attack=3:release=60:level=false,aresample=48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', run.O + '/film.mp4'], check=True); print('wrote', run.O + '/film.mp4', n)
