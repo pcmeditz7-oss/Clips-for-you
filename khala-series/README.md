@@ -38,6 +38,8 @@ venv/bin/python run.py ep1/film.json ep1/out --size 1280x720 --spp 2 --jobs 2 --
 
 `ep1/heads.cjs` writes down where every head and hand is in each frame, `ep1/vpath.py` lets a 9:16 window follow the person who speaks, and `ep1/vfix.json` holds the corrections by hand (`"shot": x`, `"shot": [from, to]`, 0 to 1). Shots that need the whole width (door, table, house, photo, Khala with her chain) have their own camera in `ep1/vcam.py` and are rendered again in Blender as upright pictures; `ep1/vtest.sh SHOT:FRAME` shows one of them. `ep1/vert.py` makes the picture (`ep1/vpiece.sh K FRAME` only the start of a part again), `ep1/vsound.py K --join` the sound of a part and the finished file, `ep1/vcover.py K:FRAME` a cover. To check: `ep1/vsheet.py OUT.jpg SHOT...` (the windows, after `ep1/vthumb.py`), `ep1/vlook.py K` (pictures of a finished part), `ep1/vcheck.py K` (size, length, loudness, black pictures).
 
+The same film also comes as five longer parts (1:01, 2:09, 2:43, 2:07, 2:30) in `ep1/v/long`: `ep1/vlong.py` copies the finished short parts and makes only the joints, labels and end cards again. `PLAN=long` in front of `vsound.py`, `vcheck.py`, `vlook.py`, `vcover.py` and `vert.py` works on these parts.
+
 ## YouTube thumbnails
 
 Three 16:9 pictures (1920x1080) with their own scenes, not pictures out of the film. `ep1/yscene.py` holds the scenes, `ep1/ydraw.sh RES SPP SHOT...` draws quick drafts, `ep1/yfinal.sh SHOT SPP THREADS` the full size, `ep1/ythumb.py [--draft] [1|2|3]` adds colour and letters. The corner at the bottom right stays free for the length YouTube writes there.

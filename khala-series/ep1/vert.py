@@ -12,16 +12,19 @@ if not os.environ.get('SLOW'): post.cv2 = fx.cv2 = Quick()
 for g in post.G.values():
     for k in ('grain', 'vig'):
         if k in g: g[k] = 0
-W, H, B = 1080, 1920, np.float32; CUT = [0, 26, 60, 94, 121, 151, 182, 208, 243, 278, 311]; TAIL, LEAD = 58, 8; FLOOR = (16, 47, 94, 279); LABELY = {1: 1290, 8: 1290}; N = len(CUT) - 1; SUBY = 1465  # the lower fifth and the right edge belong to Instagram's buttons
-def part(k): return SH[CUT[k - 1]][0], SH[CUT[k] - 1][1]
-def ends(k): fin = (S[CUT[k - 1]].get('fx') or {}).get('fin'); return (LEAD if k > 1 and fin not in ('black', 'white', 'fade') else 0), (TAIL if k < N else 0)  # extra frames before and after the film's own
+W, H, B = 1080, 1920, np.float32; LONG = os.environ.get('PLAN') == 'long'; VD = H_ + ('/v/long' if LONG else '/v')  # PLAN=long: part 1 as it is, then four parts of two minutes and more
+CUT = [0, 26, 94, 174, 243, 311] if LONG else [0, 26, 60, 94, 121, 151, 182, 208, 243, 278, 311]; FIRST = {4: 173} if LONG else {}  # part 4 begins with the last words of part 3 once more
+TAIL, LEAD = 58, 8; FLOOR = (16, 47, 94, 279); LABELY = {1: 1290} if LONG else {1: 1290, 8: 1290}; LABELT = {4: 1.7} if LONG else {}; N = len(CUT) - 1; SUBY = 1465  # the lower fifth and the right edge belong to Instagram's buttons
+def first(k): return FIRST.get(k, CUT[k - 1])
+def part(k): return SH[first(k)][0], SH[CUT[k] - 1][1]
+def ends(k): fin = (S[first(k)].get('fx') or {}).get('fin'); return (LEAD if k > 1 and fin not in ('black', 'white', 'fade') else 0), (TAIL if k < N else 0)  # extra frames before and after the film's own
 _q = {}
 def own(k):  # a part never begins with the last picture of the part before, nor ends with the first of the next
     if _q.get('k') == k: return
-    _q.clear(); _q['k'] = k; q = S[CUT[k - 1]].get('fx') or {}
+    _q.clear(); _q['k'] = k; q = S[first(k)].get('fx') or {}
     if k == 1: S[0]['fx'] = {**q, 'sin': .4}  # the very first picture is there at once
-    if q.get('fin') == 'fade': S[CUT[k - 1]]['fx'] = {**q, 'fin': 'black', 'sin': .5}
-    elif q.get('fin') in ('whip', 'hair'): S[CUT[k - 1]]['fx'] = {a: b for a, b in q.items() if a != 'fin'}
+    if q.get('fin') == 'fade': S[first(k)]['fx'] = {**q, 'fin': 'black', 'sin': .5}
+    elif q.get('fin') in ('whip', 'hair'): S[first(k)]['fx'] = {a: b for a, b in q.items() if a != 'fin'}
     if k < N and (S[CUT[k]].get('fx') or {}).get('fin') in ('whip', 'hair'): S[CUT[k]]['fx'] = {}
 _p, _g, _v = {}, {}, None
 def img(p):
@@ -70,25 +73,25 @@ def one(a):
             if _q.get('e') != e: _q['e'], _q['l'] = e, np.ascontiguousarray(shot(e - 1), B).copy()
             z = 1 + .05 * u; y = cv2.warpAffine(_q['l'], cv2.getRotationMatrix2D((W / 2, H * .45), 0, z), (W, H), borderMode=cv2.BORDER_REFLECT) * (1 - ease(u / .5)) ** 1.5
         else: y = np.zeros((H, W, 3), B)
-        y = y.astype(B); c = img(f'{H_}/v/card/next{k + 1}.png'); q = float(ease((u - .45) / .3) * (1 - ease((u - (TAIL / FPS - .25)) / .22))); m = cv2.warpAffine(c, cv2.getRotationMatrix2D((W / 2, 860), 0, 1 + .03 * u), (W, H)); y = put(y, m, q * (.84 + .16 * (fx.wob(u * .5, 3) > -.55)))
+        y = y.astype(B); c = img(f'{VD}/card/next{k + 1}.png'); q = float(ease((u - .45) / .3) * (1 - ease((u - (TAIL / FPS - .25)) / .22))); m = cv2.warpAffine(c, cv2.getRotationMatrix2D((W / 2, 860), 0, 1 + .03 * u), (W, H)); y = put(y, m, q * (.84 + .16 * (fx.wob(u * .5, 3) > -.55)))
     t = f / FPS
     if f < e:
         for n, s in enumerate(T['subs']):
             if s['t0'] <= t < s['t1'] and s['t0'] >= p / FPS - .02: a = min(1, (t - s['t0']) / .08 + .2, (s['t1'] - t) / .10); y = put(y, img(f'{H_}/v/sub/{n}.png'), a, SUBY - 150 + (50 if S[i]['cam'].get('frame') == 'ECU' else 0))
-        u = t - (p - L) / FPS; y = put(y, img(f'{H_}/v/card/label{k}.png'), float(min(1, .35 + u / .25) * (1 - ease((u - 3.0) / .5))), LABELY.get(k, 232))
+        u = t - (p - L) / FPS; y = put(y, img(f'{VD}/card/label{k}.png'), float(min(1, .35 + u / .25) * (1 - ease((u - LABELT.get(k, 3.0)) / .5))), LABELY.get(k, 232))
     return (np.clip(y, 0, 1) * 255 + .5).astype(np.uint8).tobytes()
 if __name__ == '__main__':
     from multiprocessing import Pool
-    json.dump(dict(fps=FPS, parts=[[*part(k), *ends(k)] for k in range(1, N + 1)]), open(H_ + '/v/parts.json', 'w'))
+    json.dump(dict(fps=FPS, parts=[[*part(k), *ends(k)] for k in range(1, N + 1)]), open(VD + '/parts.json', 'w'))
     if sys.argv[1] == '--list': sys.exit()
     if sys.argv[1] == '--pic':
         R = [cv2.resize(np.frombuffer(one((next(k for k in range(1, N + 1) if part(k)[0] <= f < part(k)[1]), f) if f < 1e5 else (f // 100000, f % 100000)), np.uint8).reshape(H, W, 3), (432, 768), interpolation=cv2.INTER_AREA) for f in map(int, sys.argv[3:])]; C = 6
         while len(R) % C: R.append(np.zeros_like(R[0]))
         cv2.imwrite(sys.argv[2], np.vstack([np.hstack(R[j:j + C]) for j in range(0, len(R), C)]), [1, 90]); sys.exit()
-    os.makedirs(H_ + '/v/parts', exist_ok=True); J = int(os.environ.get('J', 4))
-    for k in sys.argv[1:]:  # K, or K:FIRST:LAST for a piece of a part (counted from its start) -> part_K_piece.mp4
-        k, *z = map(int, k.split(':')); a, b = part(k); a -= ends(k)[0]; b += ends(k)[1]; p = f'{H_}/v/parts/part_{k}.mp4'
-        if z: a, b, p = a + z[0], a + z[1], p[:-4] + '_piece.mp4'
+    os.makedirs(VD + '/parts', exist_ok=True); J = int(os.environ.get('J', 4))
+    for k in sys.argv[1:]:  # K, or K:FIRST:LAST for a piece of a part (counted from its start) -> part_K_FIRST.mp4
+        k, *z = map(int, k.split(':')); a, b = part(k); a -= ends(k)[0]; b += ends(k)[1]; p = f'{VD}/parts/part_{k}.mp4'
+        if z: a, b, p = a + z[0], a + z[1], f'{p[:-4]}_{z[0]}.mp4'
         w = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-video_track_timescale', '12288', p + '.tmp.mp4'], stdin=subprocess.PIPE)
         with Pool(J) as q:
             for x in q.imap(one, [(k, f) for f in range(a, b)], chunksize=3): w.stdin.write(x)

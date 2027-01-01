@@ -14,9 +14,13 @@ def worn(lines, W, H, hair=150, seed=4):  # lines: [(text, size, middle y, 'big'
     m = np.maximum(m, S.astype(np.float32) / 255 * .72); s = np.asarray(g).astype(np.float32) / 255; c = np.array([.80, .90, .96]) * m[..., None] + np.array([.60, .84, 1.0]) * s[..., None] * (1 - .5 * m[..., None]); al = np.maximum(m, s); sh = np.clip(cv2.GaussianBlur(al, (0, 0), 12) * 1.5 + cv2.GaussianBlur(s, (0, 0), 7) * 1.6, 0, .9); A = np.maximum(al, sh)
     return (np.clip(np.dstack([c / np.maximum(A, 1e-3)[..., None], A]), 0, 1) * 255).astype(np.uint8)
 N = 10; HOOK = {2: 'Darwaze par kaun hai?', 3: 'Darwaza kaun kholega?', 4: 'Tasveer mein saatvaan kaun?', 5: 'Kya Phuppi ne sab dekha tha?', 6: 'Raat ko Zara kahan gayi?', 7: 'Abbu ko kya ho gaya hai?', 8: 'Ab bhaagna kahan hai?', 9: 'Neeche andhere mein kaun hai?', 10: 'Subah kisi ko kuch yaad nahi'}
+LONG = {2: HOOK[2], 3: HOOK[4], 4: HOOK[7], 5: HOOK[9]}
 if __name__ == '__main__':
     os.makedirs(D, exist_ok=True); w = lambda n, x: cv2.imwrite(f'{D}/{n}.png', x)
     w('title', worn([('KHALA', 240, 1140, 'big'), ('AA GAYI', 200, 1346, 'big'), ('EPISODE 1', 46, 1540, 'small'), ('MERA NAAM KYA HAI', 46, 1604, 'small')], 1080, 1920, 190)); w('jaari', worn([('JAARI HAI', 172, 880, 'big'), ('EPISODE 2', 50, 1090, 'small'), ('RUKHSANA', 50, 1160, 'small')], 1080, 1920, 150))
     for k in range(1, N + 1):
         w(f'label{k}', worn([('KHALA AA GAYI', 104, 90, 'big'), (f'EPISODE 1   PART {k}/{N}', 52, 208, 'small', 1)], 1080, 330, 60, 4 + k))
         if k > 1: w(f'next{k}', worn([('PART ' + str(k), 224, 850, 'big'), ('AGLA HISSA', 44, 660, 'small'), (HOOK[k], 56, 1110, 'small')], 1080, 1920, 150, 9 + k))
+    D += '/../long/card'; os.makedirs(D, exist_ok=True)  # the long parts: no number of parts on them, and their own questions
+    for k in range(1, 6): w(f'label{k}', worn([('KHALA AA GAYI', 104, 90, 'big'), (f'EPISODE 1   PART {k}', 52, 208, 'small', 1)], 1080, 330, 60, 4 + k))
+    for k, h in LONG.items(): w(f'next{k}', worn([('PART ' + str(k), 224, 850, 'big'), ('AGLA HISSA', 44, 660, 'small'), (h, 56, 1110, 'small')], 1080, 1920, 150, 9 + k))

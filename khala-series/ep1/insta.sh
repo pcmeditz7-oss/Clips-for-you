@@ -11,3 +11,7 @@ node ep1/vtitles.cjs; $PY ep1/vcards.py
 $PY ep1/vert.py 1 2 3 4 5 6 7 8 9 10
 python3 ep1/vsound.py 1 2 3 4 5 6 7 8 9 10 --join
 $PY ep1/vcover.py 1:688:90 2:2735 3:4000 4:5575 5:5510 6:7990 7:9490 8:10972:260 9:12340:330 10:14672:170
+# 7 the same episode as five longer parts (part 1 as it is, then two minutes and more): only the joints, labels and end cards are made again
+export PLAN=long; $PY ep1/vlong.py 1 2 3 4 5; $PY ep1/vlong.py 2 3 4 5 --check
+python3 ep1/vsound.py 1 2 3 4 5 --join
+$PY ep1/vcover.py 2:2735 3:5575 4:9490 5:12340:330
