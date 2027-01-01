@@ -32,6 +32,12 @@ venv/bin/python run.py ep1/film.json ep1/out --size 1280x720 --spp 2 --jobs 2 --
 
 `ep1/one.sh NAME ID…` shows quick previews of single shots, `ep1/blpv.py SHOT…` one real Blender picture per shot, `ep1/clip.py OUT SHOT` the finished pictures of a rendered shot, `ep1/scene.py OUT.mp4 FIRST LAST` a run of shots with sound, `ep1/many.py OUT.jpg FIRST LAST` one picture of every shot, `ep1/wait.py FIRST LAST` waits until these shots are rendered. `ep1/speck.py` looks in every frame that was made between two others for torn places (lips, blinking eyes, sleeves in front of a wall), `ep1/speckpic.py` shows them large and `ep1/redo.py` lets Blender render just these frames. `ep1/flick.py FILM` looks for single frames that jump out of the joined film, and `ep1/deliver.sh` makes the files to send (1080p and a small 720p for the phone) and measures length, loudness and black pictures.
 
+## The episode as 9:16 parts
+
+`bash ep1/insta.sh` makes ten upright parts (1080x1920, 50 to 80 seconds) with large subtitles, a part label, a card for the next part and a cover picture each.
+
+`ep1/heads.cjs` writes down where every head and hand is in each frame, `ep1/vpath.py` lets a 9:16 window follow the person who speaks, and `ep1/vfix.json` holds the corrections by hand (`"shot": x`, `"shot": [from, to]`, 0 to 1). Shots that need the whole width (door, table, house, photo, Khala with her chain) have their own camera in `ep1/vcam.py` and are rendered again in Blender as upright pictures; `ep1/vtest.sh SHOT:FRAME` shows one of them. `ep1/vert.py` makes the picture, `ep1/vsound.py K --join` the sound of a part and the finished file, `ep1/vcover.py K:FRAME` a cover. To check: `ep1/vsheet.py OUT.jpg SHOT...` (the windows, after `ep1/vthumb.py`), `ep1/vlook.py K` (pictures of a finished part), `ep1/vcheck.py K` (size, length, loudness, black pictures).
+
 ## How it saves time
 
 `plan.py` reads in the 3D data which frames lie evenly between two others and Blender renders the rest. `mid.py` makes the frames between from the motion of the picture. `exact.py` then looks up in the 3D data
