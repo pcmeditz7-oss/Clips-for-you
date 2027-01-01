@@ -23,7 +23,7 @@ Ye aath log paanchon episode mein wahi rehte hain: wahi chehra, wahi rang, wahi 
 | Naam | Rishta | Rang aur shakal | Pehchan | Raaz |
 | --- | --- | --- | --- | --- |
 | Khala (Zulekha) | “Ammi ki behen” | Kaala aur sona. Ghar walon ko khoobsurat dikhti hai. Aaine mein phati skin, dhansi kaali aankhen | Lakri ki kanghi, tapakte baal | Apna naam bhool chuki hai |
-| Inaya, 19 | Badi beti, kahani sunane wali | Gehra laal, sunehri kinari | Kas ke bandhi chutiya | Khala ko kabhi “Khala” nahi kehti |
+| Inaya, 19 | Badi beti, kahani sunane wali | Gehra laal, sunehri kinari | Kas ke bandhi choti | Khala ko kabhi “Khala” nahi kehti |
 | Zara, 14 | Chhoti behen | Halka neela | Khule baal | Har baat maan leti hai |
 | Ammi (Safia), 38 | Maa | Hara dupatta sar par | Plates ginti hai | Bachpan ki ek baat chhupayi hai |
 | Phuppi (Rukhsana), 50 | Abbu ki behen | Jamuni, mehndi lage baal | Tez zubaan, kisi se nahi darti | Pehli raat hi pehchan gayi thi |
@@ -36,7 +36,7 @@ Ye aath log paanchon episode mein wahi rehte hain: wahi chehra, wahi rang, wahi 
 Ye paanch baatein har episode mein sach rehti hain. Darr isi se banta hai ke dekhne wala inhe jaanta hai, aur ghar wale nahi.
 
 1. Khala tabhi andar aa sakti hai jab koi use “Khala” keh de. Rishta dena hi darwaza kholna hai.
-2. Wo sirf khule baalon mein kanghi kar sakti hai. Bandhi hui chutiya ko wo chhoo nahi sakti.
+2. Wo sirf khule baalon mein kanghi kar sakti hai. Bandhi hui choti ko wo chhoo nahi sakti.
 3. Kanghi karte waqt wo ek naam dohrati hai. Subah tak wo insaan ghayab, aur uski yaad bhi.
 4. Jo jaata hai, wo uske baalon mein rehta hai. Isliye Khala ke baalon mein alag alag rang ki latein hain.
 5. Aaina aur tasveer jhoot nahi bolte. Unmein uski asli shakal dikhti hai.
@@ -93,15 +93,15 @@ Haveli bahar se: baarish, bijli, sirf ek khirki mein roshni. Phir andar, dastark
 
 **Abbu:** Rukhsana, bachchi ko darao mat.
 
-**Abbu:** Inaya, idhar aao. Chutiya khul rahi hai.
+**Abbu:** Inaya, idhar aao. Choti khul rahi hai.
 
 **Inaya:** Abbu, main unnees saal ki hoon.
 
 **Abbu:** Toh? Baap ke haath boodhe ho gaye kya?
 
-Abbu Inaya ke peeche baith kar uski chutiya baandhte hain. Mote, khurdure haath. Bohot naram.
+Abbu Inaya ke peeche baith kar uski choti baandhte hain. Mote, khurdure haath. Bohot naram.
 
-**Inaya (dil mein):** Abbu roz raat meri chutiya baandhte the.
+**Inaya (dil mein):** Abbu roz raat meri choti baandhte the.
 
 **Inaya (dil mein):** Teen gaanth. Hamesha teen.
 
@@ -263,7 +263,7 @@ Plate haath se girti hai aur toot jaati hai. Phuppi Inaya ka munh apne haath se 
 
 Darwaze ke neeche se ek geeli lat andar aa rahi hai. Ruk jaati hai, jaise sun rahi ho. Phir wapas khisak jaati hai.
 
-**Phuppi:** Apni chutiya kas ke rakhna.
+**Phuppi:** Apni choti kas ke rakhna.
 
 **Phuppi:** Aur subah tak kisi ka naam mat lena.
 
@@ -291,7 +291,7 @@ Darwaze par Abbu, haath mein lantern. Chehra thaka hua.
 
 **Abbu:** Lantern jalti rakhna, bachchon.
 
-**Inaya:** Abbu, chutiya theek hai na?
+**Inaya:** Abbu, choti theek hai na?
 
 **Abbu:** Haan. Teen gaanth...
 
@@ -455,7 +455,7 @@ Zanjeer Abbu ki kalaai ke gird lipat jaati hai aur unhe kheenchti hai. Inaya unk
 
 **Inaya:** Abbu! Haath mat chhorna!
 
-**Abbu:** Chutiya mat kholna! Kabhi nahi!
+**Abbu:** Choti mat kholna! Kabhi nahi!
 
 **Khala (asli):** Yusuf. Yusuf. Yusuf.
 
@@ -497,9 +497,9 @@ Tasveer: Abbu ki jagah par sirf khaali deewar. Khala ka haath Inaya ke kandhe pa
 
 **Inaya (dil mein):** Kisi ko yaad nahi tha.
 
-Inaya ka haath chutiya tak jaata hai. Ek. Do. Teen. Teesri gaanth abhi bandhi hai.
+Inaya ka haath choti tak jaata hai. Ek. Do. Teen. Teesri gaanth abhi bandhi hai.
 
-**Inaya (dil mein):** Magar meri chutiya mein teen gaanth thi.
+**Inaya (dil mein):** Magar meri choti mein teen gaanth thi.
 
 **Inaya (dil mein):** Aur teesri... maine nahi baandhi thi.
 
@@ -547,7 +547,7 @@ Inaya ki aankhen bhar aati hain. Andhere se ek haath nikal kar use kone mein khe
 
 **Phuppi:** Apna bhai koi bhoolta hai, pagli?
 
-Khamosh, garam scene. Phuppi uske aansoo ponchti hai aur uski chutiya kas ke bandhti hai.
+Khamosh, garam scene. Phuppi uske aansoo ponchti hai aur uski choti kas ke bandhti hai.
 
 **Phuppi:** Maine pehli raat hi pehchan liya tha.
 
@@ -577,7 +577,7 @@ Phuppi Inaya ko chhoti kothri mein dhakel kar bahar se kundi laga deti hai.
 
 **Inaya:** Phuppi! Kholein!
 
-**Phuppi:** Awaaz mat nikaalna. Aur chutiya mat kholna.
+**Phuppi:** Awaaz mat nikaalna. Aur choti mat kholna.
 
 Darwaze ke us paar qadmon ki awaaz nahi aati. Sirf kuch ghisatne ki.
 
@@ -735,11 +735,11 @@ Chhota kamra. Zameen baalon se dhaki hui: safed, mehndi rang, kaale. Baal sarsar
 
 **Abbu (baalon mein se):** Inaya...
 
-**Phuppi (baalon mein se):** Chutiya... band rakh...
+**Phuppi (baalon mein se):** Choti... band rakh...
 
 Deewar par khurach kar ek hi naam likha hai, sainkron baar: SAFIA. SAFIA. SAFIA.
 
-Inaya jhuk kar dekhti hai. Uski chutiya darwaze ki keel mein phans jaati hai. Dhaaga toot jaata hai. Use pata nahi chalta.
+Inaya jhuk kar dekhti hai. Uski choti darwaze ki keel mein phans jaati hai. Dhaaga toot jaata hai. Use pata nahi chalta.
 
 ### 3. Ammi ka raaz
 
@@ -849,7 +849,7 @@ Baalon mein se sab ki awaazein aa rahi hain.
 
 **Zulekha:** Use ek naam chahiye.
 
-Zulekha ki nazar Zara par jaati hai. Inaya apni chutiya pakarti hai. Dheere dheere gaanth kholti hai.
+Zulekha ki nazar Zara par jaati hai. Inaya apni choti pakarti hai. Dheere dheere gaanth kholti hai.
 
 **Inaya (dil mein):** Nani ka ek hi qanoon tha.
 
