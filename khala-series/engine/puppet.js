@@ -183,7 +183,8 @@ export class Puppet{
     if(o.wear!==undefined&&this.J&&o.wear!==this.on)this.wear(o.wear);if(this.J&&this.on)this.J.set({zip:Math.min(p.zip??1,s.zip??1),pop:p.pop??0,flap:cl((q0.hipX||0)-hX+RD(o.spinLag||0)*.5,-1,1)});
     // head
     const hy=T.MathUtils.degToRad((o.yaw||0)+(p.hy||0))+sw*.03,hp=T.MathUtils.degToRad((o.pitch||0)+(p.hp||0))+Math.sin(t*1.3)*.014+(o.talk||0)*-.03,hr=T.MathUtils.degToRad((o.roll||0)+(p.hr||0))+Math.sin(t*.7+1)*.02;
-    this.head.position.set(0,this.hy0+br,0);this.head.rotation.set(hp+(crawl?-1.30:0),hy,hr,'YXZ');if(crawl)this.head.position.set(...(this.stretch?[0,1.505,.215]:[0,1.35,.415]));this.neck.visible=!crawl;if(this.stretch)this.stretch.visible=crawl;
+    this.head.position.set(0,this.hy0+br,0);this.head.rotation.set(hp+(crawl?-1.30:0),hy,hr,'YXZ');if(crawl)this.head.position.set(...(this.stretch?[0,1.505,.215]:[0,1.35,.415]));this.neck.visible=!crawl;if(!this.nm&&mode==='stand'){const k=Math.max(0,-hp)*.85,o=this.neck.parent.position,y=-.13+o.y,z=-.02+o.z,c=Math.cos(k),q=Math.sin(k);this.neck.position.set(0,y*c-z*q-o.y,y*q+z*c-o.z);this.neck.rotation.x=k} // looking up: the neck stays inside the collar
+    if(this.stretch)this.stretch.visible=crawl;
     const e=E2(o.emotion),blinkT=(t+this.seed%13*.31)%(2.7+this.seed%3*.5),bG=o.grid,blink=(this.wK||o.noblink)?0:bG===undefined?Math.max(0,1-Math.abs(blinkT-.08)/.075):(()=>{const P=2.7+this.seed%3*.5,ph=this.seed%13*.31-.08,tc=Math.round((t+ph)/P)*P-ph,g=4/24,c=bG+Math.round((tc-bG)/g)*g;return Math.max(0,1-Math.abs(t-c)/g)})(),open=cl((s.eye==='blind'&&e[2]>.1?Math.max(e[2],.88):e[2])*(1-blink),0,s.fangs||s.eyeFx||witch?1.2:.94),talk=cl(o.talk||0,0,1);
     const gz=o.gaze||[0,0],jit=Math.sin(t*2.3)>.86?.06:0;
     for(const y of this.eyes){y.ball.rotation.set(-gz[1]*.5,gz[0]*.55+jit,0);const c=lerp(.34,-.92,open/1.1);y.up.rotation.x=c;y.lo.rotation.x=lerp(-.36,.52,cl(open,0,1));if(witch){y.up.visible=y.lo.visible=false}}
