@@ -44,6 +44,19 @@ The same film also comes as five longer parts (1:01, 2:09, 2:43, 2:07, 2:30) in 
 
 Three 16:9 pictures (1920x1080) with their own scenes, not pictures out of the film. `ep1/yscene.py` holds the scenes, `ep1/ydraw.sh RES SPP SHOT...` draws quick drafts, `ep1/yfinal.sh SHOT SPP THREADS` the full size, `ep1/ythumb.py [--draft] [1|2|3]` adds colour and letters. The corner at the bottom right stays free for the length YouTube writes there.
 
+## The characters of the reference video
+
+`"orig": true` on a cast entry gives the clothes of the reference video: stuffed cap, striped dupatta, gold cords, thick scarf, hair in strips, blue rolled turban for the man, straw hair and ring eyes for Khala (`engine/orig.js`). `reference/sheet.py` holds the six entries (red, green, purple, yellow, man, Khala) and a test film with near and whole pictures.
+
+The faces come out of the video itself and are not in this repository. To make them again, put the video as `ref.mp4` into an empty folder and run there, in this order:
+
+1. `find.py` and `pick.py`: find every face and sort them by the colour of the clothes
+2. `fuse.py NAME`: lay many frames of one person over each other on one face mesh
+3. `enh.py STRENGTH NAME` (needs image model weights in `AI_MODELS`): only the fine pores are used, because the model changes the face. For the man, who is 50 pixels high in the video, the shapes are used as well, after `man.py`
+4. `own.py NAME` from the work folder with `REF=folder`: even light, lids, skin to the edge, moving mesh in `web/engine/faces/`
+
+`cmp.py` puts a frame of the video beside the new picture.
+
 ## How it saves time
 
 `plan.py` reads in the 3D data which frames lie evenly between two others and Blender renders the rest. `mid.py` makes the frames between from the motion of the picture. `exact.py` then looks up in the 3D data

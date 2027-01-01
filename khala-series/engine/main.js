@@ -4,6 +4,7 @@ import {Puppet,POSES,PRESETS,setDoll} from './puppet.js';
 import {SETS,PROPS} from './sets.js';
 import {PLACES,NEED} from './places.js';
 import {preload} from './photo.js';
+import {shapeFace} from './looks.js';
 import {dissolvable} from './forms.js';
 import {rng} from './textures.js';
 import {choreo,DANCE} from './moves.js';
@@ -15,6 +16,8 @@ await document.fonts.load('40px Anton');if(TL.caption)await document.fonts.load(
 const V=(...a)=>new T.Vector3(...a),lerp=T.MathUtils.lerp,ease=x=>x*x*(3-2*x),cl=T.MathUtils.clamp;
 // a page only loads the places its own frames need (?a=first&b=last), so a long film never fills the memory
 const FA=+(q.get('a')||0)/TL.fps,FB=+(q.get('b')||1e9)/TL.fps;await preload(TL.shots.filter(s=>s.t1>FA&&s.t0<FB).map(s=>NEED[s.set]));setDoll(await (await fetch('/engine/faces/doll.json')).json());window.__photos={};for(const[k,u]of Object.entries(TL.photos||{})){const x=await new T.TextureLoader().loadAsync('/'+u.replace(/^\/+/,''));x.colorSpace=T.SRGBColorSpace;window.__photos[k]=x}
+// real-skin faces: cast "mask":"inaya" -> engine/faces/inaya.json + .jpg + _b.jpg (made by face_rig.py)
+{const L={};for(const[k,c]of Object.entries(TL.cast)){const m=c.mask;if(!m)continue;const u='/engine/faces/'+m;L[u]??=(async()=>{const r=await fetch(u+'.json');if(!r.ok)throw Error(`cast ${k}: no face called "${m}"`);const ld=async f=>{const t=await new T.TextureLoader().loadAsync(f);t.anisotropy=8;return t},map=await ld(u+'.jpg'),skinB=await ld(u+'_b.jpg');map.colorSpace=T.SRGBColorSpace;return{rig:await r.json(),map,skinB}})();const d=await L[u];c.maskData={...d,rig:{...shapeFace(d.rig,c.face||{}),skin:d.rig.skin}}}}
 for(const[k,c]of Object.entries(TL.cast))if(c.faceTex){try{c.faceMap=await new T.TextureLoader().loadAsync('/'+c.faceTex.replace(/^\/+/,''));c.faceMap.colorSpace=T.SRGBColorSpace}catch{throw Error(`cast ${k}: cannot load faceTex ${c.faceTex}`)}}
 // a small lamp-lit room for metal and eyes to reflect, so they stop looking like plastic
 const ENV=(()=>{const s=new T.Scene(),b=(c,i,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};s.background=new T.Color('#1a0f0a');b('#ffb060',9,2,1.6,2,1.1,1.1);b('#ff9040',5,-2.4,.8,1,.6,1);b('#5a86d0',3,-1.6,2.2,-1.8,1.6,1);b('#3a2012',1,0,-2,0,6,6);const p=new T.PMREMGenerator(R),t=p.fromScene(s,.02).texture;p.dispose();return t})();
