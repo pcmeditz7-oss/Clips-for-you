@@ -322,7 +322,7 @@ LK = lambda **k: dict(type='lat', path=[[.02, 1.75, .02], [.05, 1.5, .03], [-.02
 I('s6', 34, at(NC, [S(two('sad', 'closed', noblink=True), C('MS', [0, 1.02, -.05], 'push', .8, scale=.95), 1.2, [LK(grow=[[0, .03], [2.1, .75]])], light=dict(hemi=.8, key=.6, face=.9)), S([IN('fear', noblink=True, gaze=[.5, .5], x=-.14)], C('CU', 'inaya.head', 'push', .7, yaw=12), 1, [LK(grow=[[0, .75], [1.8, 1]])], light=dict(hemi=.8, key=.5, face=.9))]), sfx=[('hair_slide', .3, 3), ('drip', 1.6, -4), ('breath', (1, -.6), 2)], mood='silence', beds=[])
 UP = lambda y0, y1, **k: a('khala_asli', .02, .06, 0, 'jabra', y=y0, pos2=[.02, y1, .06], pose='hang', noblink=True, **{'from': 0, 'to': .28, **k})
 I('s6', 35, at(NC, [S([IN('shock', noblink=True, x=-.36), AB('shock', noblink=True, x=.44), UP(-.30, -.60)], C('MS', [.02, .95, 0], 'snap', 1.1, scale=1.05), 1, light=dict(hemi=1.1, key=.8, face=1.2), flash=[0], fx=X(hit=[0], aberr=3, shake=3, fin='flash'))]), sfx=[('jumpscare', 0, 6), ('scream', 0, 2)], mood='chase')
-I('s6', 36, at(NC, [S([UP(-.60, -.62)], C('CU', [.02, .98, .06], 'push', .8, scale=1.15), 1, light=dict(hemi=1, key=.7, face=1.2), fx=X(aberr=1.2, shake=1))]), pre=.1, gap=.45, mood='silence')
+I('s6', 36, at(NC, [S([UP(-.60, -.62)], C('CU', [.02, .76, .06], 'push', .7, scale=1.1), 1, light=dict(hemi=1, key=.8, face=1.6), fx=X(aberr=1.2, shake=1))]), pre=.1, gap=.45, mood='silence')
 PX = lambda who, x, f, e, **k: a(who, x, -.1, f, e, **k)
 HD = dict(rh=[-.06, 1.12, .54], rf=[0, .1, 1], rp=[.9, .3, 0], lh=[.08, 1.02, .52], lf=[-.1, .1, 1], lp=[-.9, .3, 0], curl=.55)
 GRIP = lambda x0=0: [a('inaya', -.52 + x0, 0, 76, 'cry', pose=HD, tears=True), a('abbu', .50 + x0, 0, -76, 'shock', pose=HD, tears=True)]
