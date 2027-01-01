@@ -239,7 +239,7 @@ def timeline(F, P, W):
             a, b = round(s['t0'] * fps), min(round(s['t1'] * fps), n); K = sorted({*range(a, b, 4), b - 1}); sm = [max(env[max(a, k - 1):min(b, k + 2)].mean(), env[k] * .8) for k in K]
             if b > a: env[a:b] = np.interp(np.arange(a, b), K, sm)
     T = dict(fps=fps, size=F['size'], cast=F['cast'], shots=shots, lines=lines, subs=subs, labels=labels, env=[round(float(v), 3) for v in env], moods=moods, cues=cues, dur=t, tune=tune)
-    for k in ('exposure', 'grade', 'subtitles', 'blur', 'caption', 'photos', 'grid', 'cards'):
+    for k in ('exposure', 'grade', 'subtitles', 'blur', 'caption', 'photos', 'grid', 'cards', 'gain'):
         if k in F: T[k] = F[k]
     if F.get('song'):
         b0, tb = F['song']['beat']; T['kicks'] = [round(b0 + k * tb, 3) for k in F['song'].get('kicks', range(int((t - b0) / tb) + 1))]

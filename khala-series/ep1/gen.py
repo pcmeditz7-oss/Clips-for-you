@@ -388,6 +388,6 @@ for s in SC:
         if 'who' in it: b['line'] = {'who': {'khala_mask': 'khala', 'khala': 'khala_asli'}.get(it['who'], it['who']), 'sub': it['sub'], 'say': it['say'], **({'vo': True} if it['mode'] == 'vo' else {'behind': True} if it['mode'] == 'b' else {})}
         else: b['dur'] = round(it['dur'] * 1.06, 2)
         B.append(b)
-F = {'title': 'Khala Aa Gayi, Episode 1', 'fps': 24, 'size': [1600, 900], 'grid': 1, 'photos': {k: f'photos/{k}.jpg' for k in ('six', 'seven', 'five')}, 'cast': CAST, 'beats': B, 'tail': .6}
+F = {'title': 'Khala Aa Gayi, Episode 1', 'fps': 24, 'size': [1600, 900], 'grid': 1, 'gain': {'s1': 1.1, 's3': 1.12, 's5': 1.35, 's6': 1.35}, 'photos': {k: f'photos/{k}.jpg' for k in ('six', 'seven', 'five')}, 'cast': CAST, 'beats': B, 'tail': .6}
 if __name__ == '__main__':
     json.dump(F, open('film.json', 'w'), ensure_ascii=False); n = sum(len(b['shots']) for b in B); mv = [x['cam'].get('move', 'push') for b in B for x in b['shots']]; print(len(B), 'beats', n, 'shots; push/snap %.0f %%' % (100 * sum(m in ('push', 'snap') for m in mv) / n), 'static', mv.count('static'))

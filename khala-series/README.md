@@ -19,7 +19,7 @@ cd work/trial && python3 make.py && cd ..
 venv/bin/python run.py trial/film.json trial/out --spp 6
 ```
 
-`run.py` makes voices, sound, every shot and `trial/out/film.mp4`. Run the same command again to continue after a stop. `--only 3 7` renders single shots, `--join` only joins.
+`run.py` makes voices, sound, every shot and `trial/out/film.mp4`. Run the same command again to continue after a stop. `--only 3 7` renders single shots, `--join` only joins. For a long film `parts.py OUT` joins in parts: after a change only the parts with new shots are made again. `gain` in the film file gives a scene more or less light in this last step.
 
 ## Episode 1
 

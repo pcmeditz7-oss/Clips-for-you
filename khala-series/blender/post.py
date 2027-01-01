@@ -10,10 +10,10 @@ def srgb(x): return np.where(x <= .0031308, x * 12.92, 1.055 * np.maximum(x, 1e-
 def title(i, H):
     if (i, H) not in _t: im = cv2.imread(f'{TD}/title{i}.png', -1); _t[i, H] = cv2.resize(im, (H * 16 // 9, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255 if im.shape[0] != H else im.astype(np.float32) / 255
     return _t[i, H]
-def finish(p, f, shot, H=None, titles=True, fps=24, flash=0., after=None):
+def finish(p, f, shot, H=None, titles=True, fps=24, flash=0., after=None, gain=1.):
     x, z = read(p); g = {**G['all'], **G.get(shot, {})}; h, w = x.shape[:2]
     if z is not None and g.get('fog'): c, a, b, m = g['fog']; k = np.clip((z - a) / (b - a), 0, 1)[..., None] * m; x = x * (1 - k) + np.array(c, np.float32) * k
-    x = np.nan_to_num(x * g['exposure'] * np.array(g.get('wb', [1, 1, 1]), np.float32))
+    x = np.nan_to_num(x * g['exposure'] * gain * np.array(g.get('wb', [1, 1, 1]), np.float32))
     s = h / 1080; l = np.minimum(np.maximum(x - g['glow_at'], 0), 6); gl = sum(cv2.GaussianBlur(l, (0, 0), r * s) * k for r, k in ((6, .30), (22, .30), (70, .28))); x = x + gl * g['glow']
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); d = np.hypot((xx - w / 2), (yy - h * .49)) / w; v = np.clip((d - .24) / .40, 0, 1); x = x * ((1 - g['vig'] * (v * v * (3 - 2 * v))) ** 2)[..., None]
     y = srgb(aces(x / .6)); 

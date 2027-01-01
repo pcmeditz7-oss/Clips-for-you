@@ -21,7 +21,7 @@ def raw(f, i, after=None):  # one picture, graded, without titles
     for x in s.get('flash') or []:
         u = lt - (x * (s['t1'] - s['t0']) if 0 <= x <= 1 else x)
         if 0 <= u < .5: fl = max(fl, math.exp(-u * 9) * (1 if u < .05 else .8 + .2 * math.sin(u * 90)))
-    return finish(f'{O}/frames/f{f:05d}.exr', f, s['set'], H=1080, titles=False, fps=FPS, flash=fl, after=after)
+    return finish(f'{O}/frames/f{f:05d}.exr', f, s['set'], H=1080, titles=False, fps=FPS, flash=fl, after=after, gain=(T.get('gain') or {}).get(str(s.get('id', '')).split('_')[0], 1))  # 'gain' in the film: {scene: more or less light}
 _x = {}
 def one(f):
     import numpy as np, cv2; from post import ends; from fx import Fx
