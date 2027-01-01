@@ -12,13 +12,14 @@ if not os.environ.get('SLOW'): post.cv2 = fx.cv2 = Quick()
 for g in post.G.values():
     for k in ('grain', 'vig'):
         if k in g: g[k] = 0
-W, H, B = 1080, 1920, np.float32; CUT = [0, 26, 60, 94, 121, 151, 182, 208, 243, 278, 311]; TAIL, LEAD = 58, 8; N = len(CUT) - 1; SUBY = 1465  # the lower fifth and the right edge belong to Instagram's buttons
+W, H, B = 1080, 1920, np.float32; CUT = [0, 26, 60, 94, 121, 151, 182, 208, 243, 278, 311]; TAIL, LEAD = 58, 8; FLOOR = (16, 47, 94, 279); LABELY = {1: 1290, 8: 1290}; N = len(CUT) - 1; SUBY = 1465  # the lower fifth and the right edge belong to Instagram's buttons
 def part(k): return SH[CUT[k - 1]][0], SH[CUT[k] - 1][1]
 def ends(k): fin = (S[CUT[k - 1]].get('fx') or {}).get('fin'); return (LEAD if k > 1 and fin not in ('black', 'white', 'fade') else 0), (TAIL if k < N else 0)  # extra frames before and after the film's own
 _q = {}
 def own(k):  # a part never begins with the last picture of the part before, nor ends with the first of the next
     if _q.get('k') == k: return
     _q.clear(); _q['k'] = k; q = S[CUT[k - 1]].get('fx') or {}
+    if k == 1: S[0]['fx'] = {**q, 'sin': .4}  # the very first picture is there at once
     if q.get('fin') == 'fade': S[CUT[k - 1]]['fx'] = {**q, 'fin': 'black', 'sin': .5}
     elif q.get('fin') in ('whip', 'hair'): S[CUT[k - 1]]['fx'] = {a: b for a, b in q.items() if a != 'fin'}
     if k < N and (S[CUT[k]].get('fx') or {}).get('fin') in ('whip', 'hair'): S[CUT[k]]['fx'] = {}
@@ -34,7 +35,9 @@ def up(y, f, i, own):  # cut the window, enlarge, sharpen, grain, darker edges
     if not own:
         if i not in _p: _p.clear(); _p[i] = path(i)
         x, z, _ = _p[i]; h, w = y.shape[:2]; m = w * WIN / z; c = x[min(f - SH[i][0], len(x) - 1)] * w; s = W / m; M = np.float32([[s, 0, W / 2 - c * s], [0, s, H / 2 - h / 2 * s]]); y = cv2.warpAffine(y, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT); r, k = 2.2, .85
-    else: y = cv2.resize(y, (W, H), interpolation=cv2.INTER_LANCZOS4); r, k = 1.5, .55
+    else:
+        y = cv2.resize(y, (W, H), interpolation=cv2.INTER_LANCZOS4); r, k = 1.5, .55
+        if i in FLOOR: t = np.clip((np.arange(H, dtype=B) / H - .62) / .22, 0, 1)[:, None, None]; y = y * (1 - t * t * (3 - 2 * t))  # in front of the table the floor ends: it sinks into the dark before that
     b = cv2.GaussianBlur(y, (0, 0), r); d = y - b; y = y + np.sign(d) * np.maximum(np.abs(d) - .006, 0) * k
     if _v is None: yy, xx = np.mgrid[0:H, 0:W].astype(B); q = np.hypot((xx - W / 2) / W * .9, (yy - H * .46) / H); q = np.clip((q - .28) / .42, 0, 1); _v = (1 - .42 * q * q * (3 - 2 * q))[..., None]
     n = cv2.GaussianBlur(np.random.default_rng(f).normal(0, 1, (H // 2, W // 2)).astype(B), (0, 0), .6); return np.clip(y * _v + cv2.resize(n, (W, H), interpolation=cv2.INTER_LINEAR)[..., None] * .012, 0, 1)
@@ -72,7 +75,7 @@ def one(a):
     if f < e:
         for n, s in enumerate(T['subs']):
             if s['t0'] <= t < s['t1'] and s['t0'] >= p / FPS - .02: a = min(1, (t - s['t0']) / .08 + .2, (s['t1'] - t) / .10); y = put(y, img(f'{H_}/v/sub/{n}.png'), a, SUBY - 150 + (50 if S[i]['cam'].get('frame') == 'ECU' else 0))
-        u = t - (p - L) / FPS; y = put(y, img(f'{H_}/v/card/label{k}.png'), float(min(1, .35 + u / .25) * (1 - ease((u - 3.0) / .5))), 232)
+        u = t - (p - L) / FPS; y = put(y, img(f'{H_}/v/card/label{k}.png'), float(min(1, .35 + u / .25) * (1 - ease((u - 3.0) / .5))), LABELY.get(k, 232))
     return (np.clip(y, 0, 1) * 255 + .5).astype(np.uint8).tobytes()
 if __name__ == '__main__':
     from multiprocessing import Pool
@@ -83,8 +86,9 @@ if __name__ == '__main__':
         while len(R) % C: R.append(np.zeros_like(R[0]))
         cv2.imwrite(sys.argv[2], np.vstack([np.hstack(R[j:j + C]) for j in range(0, len(R), C)]), [1, 90]); sys.exit()
     os.makedirs(H_ + '/v/parts', exist_ok=True); J = int(os.environ.get('J', 4))
-    for k in map(int, sys.argv[1:]):
-        a, b = part(k); a -= ends(k)[0]; b += ends(k)[1]; p = f'{H_}/v/parts/part_{k}.mp4'
+    for k in sys.argv[1:]:  # K, or K:FIRST:LAST for a piece of a part (counted from its start) -> part_K_piece.mp4
+        k, *z = map(int, k.split(':')); a, b = part(k); a -= ends(k)[0]; b += ends(k)[1]; p = f'{H_}/v/parts/part_{k}.mp4'
+        if z: a, b, p = a + z[0], a + z[1], p[:-4] + '_piece.mp4'
         w = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-video_track_timescale', '12288', p + '.tmp.mp4'], stdin=subprocess.PIPE)
         with Pool(J) as q:
             for x in q.imap(one, [(k, f) for f in range(a, b)], chunksize=3): w.stdin.write(x)

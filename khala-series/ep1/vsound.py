@@ -15,10 +15,10 @@ def make(k):
     def bed(i, j, ref):  # only the music, as loud as it is inside the mix there
         m = rd('stem_music', i, j); q = rms(rd('mix', *ref)) / rms(rd('premix', *ref)); return np.repeat(m * .5 * g10(-3) * min(q, 4), 2, 1)
     f = int(.012 * SR); y[:f] *= np.linspace(0, 1, f)[:, None]; out = [y]
-    if L: m = bed(a - l, a, (a, a + 3 * SR)); out.insert(0, m * np.linspace(0, 1, len(m))[:, None] ** 2)
+    if L: m = bed(a - l, a + f, (a, a + 3 * SR)); m[:l] *= np.linspace(0, 1, l)[:, None] ** 2; m[l:] *= np.linspace(1, 0, f)[:, None]; y[:f] += m[l:]; out.insert(0, m[:l])
     if E:
         x = int(.03 * SR); m = bed(b, b + t, (b - 4 * SR, b)); u = np.arange(len(m)) / SR; m *= np.clip((t / SR - u) / 1.1, 0, 1)[:, None] ** 1.5
-        s = rd('mix', b, b + int(.16 * SR)) * 0; m[:x] += y[-1:] * np.linspace(1, 0, x)[:, None]  # no click where the film stops
+        r = np.linspace(0, 1, x)[:, None]; r = r * r * (3 - 2 * r); m[:x] = m[:x] * r + rd('mix', b, b + x) * (1 - r)  # no click where the film stops
         h = sfx('dhak', 1.9); at = int(.46 * SR); h = h[:len(m) - at] * np.minimum(1, np.arange(min(len(h), len(m) - at))[::-1] / (.35 * SR)); m[at:at + len(h)] += h[:, None] * .5
         c = sfx('chain_drag', 1.5); at = int(.75 * SR); c = c[:len(m) - at] * np.minimum(1, np.arange(min(len(c), len(m) - at))[::-1] / (.5 * SR)) * np.minimum(1, np.arange(min(len(c), len(m) - at)) / (.2 * SR)); m[at:at + len(c)] += c[:, None] * .10; out.append(m)
     y = np.vstack(out); o = f'{H_}/v/parts/sound_{k}'; sf.write(o + '_raw.wav', y, SR, subtype='FLOAT'); I, _ = loud(o + '_raw.wav'); d = 0
