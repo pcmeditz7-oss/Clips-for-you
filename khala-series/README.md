@@ -30,7 +30,7 @@ cd work/ep1 && python3 gen.py && cd ..
 venv/bin/python run.py ep1/film.json ep1/out --size 1280x720 --spp 2 --jobs 2 --threads 2
 ```
 
-`ep1/one.sh NAME ID…` shows quick previews of single shots, `ep1/blpv.py SHOT…` one real Blender picture per shot, `ep1/clip.py OUT SHOT` the finished pictures of a rendered shot, `ep1/scene.py OUT.mp4 FIRST LAST` a run of shots with sound, `ep1/many.py OUT.jpg FIRST LAST` one picture of every shot, `ep1/wait.py FIRST LAST` waits until these shots are rendered. `ep1/speck.py` looks in every frame that was made between two others for torn places (lips, blinking eyes, sleeves in front of a wall), `ep1/speckpic.py` shows them large and `ep1/redo.py` lets Blender render just these frames.
+`ep1/one.sh NAME ID…` shows quick previews of single shots, `ep1/blpv.py SHOT…` one real Blender picture per shot, `ep1/clip.py OUT SHOT` the finished pictures of a rendered shot, `ep1/scene.py OUT.mp4 FIRST LAST` a run of shots with sound, `ep1/many.py OUT.jpg FIRST LAST` one picture of every shot, `ep1/wait.py FIRST LAST` waits until these shots are rendered. `ep1/speck.py` looks in every frame that was made between two others for torn places (lips, blinking eyes, sleeves in front of a wall), `ep1/speckpic.py` shows them large and `ep1/redo.py` lets Blender render just these frames. `ep1/flick.py FILM` looks for single frames that jump out of the joined film, and `ep1/deliver.sh` makes the files to send (1080p and a small 720p for the phone) and measures length, loudness and black pictures.
 
 ## How it saves time
 
