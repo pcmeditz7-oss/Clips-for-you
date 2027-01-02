@@ -22,6 +22,19 @@ def slim(V,H,arm):   # long dresses: the legs and hips below are made thinner, n
         if len(c):
             for j in (0,1):m=np.interp(z[a],q,c[:,j]);V[a,j]=m+(V[a,j]-m)*k[a]
     a=(z>=.47)&(z<.64)&~arm;m=(V[a,1].min()+V[a,1].max())/2;V[a,0]*=.5+.5*k[a];V[a,1]=m+(V[a,1]-m)*k[a];return V
+def cuff(s,up=.030,wide=1.7):
+    """the left sleeve sits a little higher, so the black band on the wrist can be seen"""
+    R=[p for p in s.parts if p['n']=='wband'];get=lambda o:np.array([v.co for v in o.data.vertices],float);Q=[get(p['o']) for p in R]
+    if len(R)!=3:return
+    C=[q.mean(0) for q in Q];d=C[2]-C[0];d/=np.linalg.norm(d);body=next(p for p in s.parts if p['n']=='body')['V'];hand=body[np.linalg.norm(body-(C[1]+d*.07),axis=1)<.05]
+    if len(hand)<50:d=-d
+    for p in s.parts:
+        if 'W' not in p or 'casualsuit' not in p['n']:continue
+        V=np.array(p['V'],float);q=V-C[1];t=q@d;r=np.linalg.norm(q-t[:,None]*d,axis=1);a=(t>-.13)&(t<.05)&(r<.085);f=np.clip((t[a]+.13)/.13,0,1.2);V[a]-=d*(up*f*f)[:,None];p['V']=V.astype(np.float32);p['H']=np.concatenate([p['V'],np.ones((len(V),1),np.float32)],1)
+    for p,q,c in zip(R,Q,C):   # a wider band
+        for k in range(1):
+            r=q-C[1];t=r@d;ax=t-(c-C[1])@d;rad=r-t[:,None]*d;n=np.linalg.norm(rad,axis=1);th=np.arctan2(rad@np.cross(d,[0,0,1.]),rad@np.cross(d,np.cross(d,[0,0,1.])));o=np.argsort(th);m=np.zeros(len(n));w=24;e=np.concatenate([n[o][-w:],n[o],n[o][:w]]);m[o]=np.convolve(e,np.ones(2*w+1)/(2*w+1),'valid');u=rad/n[:,None];V=C[1]+u*(m+.0008+(n-m)*wide)[:,None]+d*((c-C[1])@d*wide+ax*wide)[:,None]
+        p['o'].data.vertices.foreach_set('co',V.astype(np.float32).ravel());p['o'].data.update()
 class Actor:
     def __init__(s,rig,name=None,coll=None):
         s.rig=rig;s.name=name or rig
@@ -47,6 +60,7 @@ class Actor:
                     V[i_]=best+(q-best)*(1-.17*w[i_])[:,None]
                 p['V']=V.astype(np.float32);p['H']=np.concatenate([p['V'],np.ones((len(V),1),np.float32)],1)
             s.parts.append(p)
+        if rig=='veer':cuff(s)
         done=set()
         def go(n):
             if n in done:return

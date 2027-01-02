@@ -37,7 +37,7 @@ def F5(emo='worried',skip=(),look=None,**k):return [A(n,(x,Y+y),r,emo=emo,mute=1
 def parked(an,sh):import pl_street as ST;ST.car('#a0121a',150,(3.0,Y+2.6),1)
 S(L(38,-.05),((.35,Y-5.2,1.35),(.1,Y,1.35),28),F5('wonder',look=(0,-24))+[A('kartik',(.9,Y-.1),-8,emo='grin',mute=1,pose={'R':((-.28,-.50,1.62),(-.8,.2,-.8))},look=(-10,-22))],pre=[vl:=lambda an,sh:held(sh,make(vlog),'kartik','R','fwd',(.03,.05,.02),1.25),parked],zoom=(1.,1.12),spp=5,focus='myra',pg=34,mood=dict(dist=2.4))
 def onepage(name,t0,t1,w=.34):return lambda an,sh:fading(sh,name,at=(0,Y,1.50),front=(.12,-1,.05),w=w,t0=t0,t1=t1)
-S(w_(38,'वो'),((.05,Y-.85,1.56),(.0,Y,1.49),44),[],pre=onepage('सुनीता|राव',90,99),zoom=(1.,1.12),fs=4,focus=(0,Y,1.5),mood=dict(key='#fff0dc',ke=16,re=20,re2=24,fe=5,dist=1.),pg=14)
+S(w_(38,'वो'),((.05,Y-.95,1.50),(.0,Y,1.425),44),[],pre=onepage('सुनीता|राव',90,99),zoom=(1.,1.12),fs=4,focus=(0,Y,1.5),mood=dict(key='#fff0dc',ke=16,re=20,re2=24,fe=5,dist=1.),pg=14)
 S(w_(38,'और'),((.0,Y-.72,1.50),(.0,Y,1.46),50),[],pre=onepage('सुनीता|राव',.6,2.9),zoom=(1.,1.22),fs=4,focus=(0,Y,1.5),mood=dict(key='#fff0dc',ke=14,re=20,re2=24,fe=4,dist=1.),pg=12,fx=[dict(k='dust',n=90,c='#302820')])
 TK=(0,Y+4.5)
 S(E(38,.35),((.5,Y-3.6,1.2),(0,Y+4.5,1.5),34),[A('tareekh',TK,0,ms=.4,mute=1,noblink=1,look='cam',pose='low')],zoom=(1.,1.30),fx=[dict(k='flash',a=[(0,.7),(.3,0)]),dict(k='shake',a=[(0,10),(.8,0)]),dict(k='flick',a=.5,r=9)],mood=dict(key='#dff0ff',re=70,re2=70,dist=2.2),pg=34)
