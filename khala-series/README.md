@@ -57,6 +57,17 @@ The faces come out of the video itself and are not in this repository. To make t
 
 `cmp.py` puts a frame of the video beside the new picture.
 
+## Episode 1 with the characters of the reference video
+
+`bash naya.sh` (after `setup.sh`) makes the folder `work/rl`: the same episode, sound and story, with the people of the reference video and its way of moving.
+
+- `naya/ep1/new.py` turns the episode into the new film: who wears what (`naya/cast/cast.py`), light for every place, 30 pictures a second, hard cuts
+- `engine/life.js` is the movement: heads that never stand still, a push with every stressed syllable, eyes that jump, blinks, brows, a camera that floats. The amounts are measured in the reference video (`naya/movement/`: head turn and nod in degrees a second, jaw, gaze, blinks)
+- `naya/ep1/blpv.py SHOT...` makes one small picture per shot, `naya/ep1/sheet.py` puts them on one sheet, `naya/oldnew.py` shows old and new side by side
+- `naya/cast/ph.py` and `naya/photo.py` make the family photographs on the walls again
+
+Here `smart.py`, `mid.py` and `exact.py` are newer than in the main folder: coarse cloth gets more points, so an edge of a dupatta that goes behind the cap stays whole in the frames between, and those frames are as sharp as their neighbours.
+
 ## How it saves time
 
 `plan.py` reads in the 3D data which frames lie evenly between two others and Blender renders the rest. `mid.py` makes the frames between from the motion of the picture. `exact.py` then looks up in the 3D data
