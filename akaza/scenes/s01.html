@@ -1,8 +1,6 @@
 <!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Anton;src:url(../fonts/anton-latin-400-normal.woff2)}
-@font-face{font-family:KJ;font-weight:900;src:url(../fonts/kanji-a.woff2);unicode-range:U+4E0A}
-@font-face{font-family:KJ;font-weight:900;src:url(../fonts/kanji-b.woff2);unicode-range:U+5F26}
-@font-face{font-family:KJ;font-weight:900;src:url(../fonts/kanji-c.woff2);unicode-range:U+53C2}
+@font-face{font-family:Baloo;src:url(../fonts/baloo-2-devanagari-800-normal.woff2)}
 html,body{margin:0;background:#000;overflow:hidden}svg{display:block}</style><div id="s"></div>
-<script src="lib.js"></script><script src="akaza.js"></script><script src="hakuji.js"></script><script src="s01.js"></script>
-<script>window.ready=Promise.all([document.fonts.load('90px Anton'),document.fonts.load('900 30px KJ','上弦参')]).then(()=>1);window.show=f=>{document.getElementById('s').innerHTML=frame(f)}</script>
+<script src="kit.js"></script><script src="chars.js"></script><script src="s01.js"></script>
+<script>window.ready=Promise.all([document.fonts.load('90px Anton'),document.fonts.load('60px Baloo','दवाखाना')]).then(()=>1);window.show=(f,u)=>{document.body.style.background=document.documentElement.style.background=u?'transparent':'#000';document.getElementById('s').innerHTML=u?ui(f):frame(f)}</script>
