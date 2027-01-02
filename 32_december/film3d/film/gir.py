@@ -5,7 +5,7 @@ import kit
 def gold(c):
     b=[p for p in c.parts if p['n']=='button'];return max(b,key=lambda p:p['M'][0,3])
 def num1():
-    o=kit.text('1',.0175,kit.paint('#140404',.5,0,0),(0,0,0),(0,0,1),ext=.0004);o.matrix_world=Matrix.Identity(4);bpy.context.view_layer.update();me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o);me.materials.clear();me.materials.append(kit.paint('#140404',.5,0,0));return me
+    o=kit.text('1',.0168,kit.paint('#140404',.5,0,0),(0,0,0),(0,0,1),ext=.0004);o.matrix_world=Matrix.Identity(4);bpy.context.view_layer.update();me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o);me.materials.clear();me.materials.append(kit.paint('#140404',.5,0,0));return me
 def one(an=None,sh=None,n='girdhari'):
     c=actor(n)
     if getattr(c,'one',0):return

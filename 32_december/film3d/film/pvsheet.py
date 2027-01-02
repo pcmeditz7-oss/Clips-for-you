@@ -1,6 +1,6 @@
 import sys,json,glob,cv2,numpy as np,os
-M,a,b,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];T=[]
-for i in range(a,b+1):
+M,a,b,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4];T=[];IDS=[int(x) for x in sys.argv[6].split(',')] if len(sys.argv)>6 else range(a,b+1)
+for i in IDS:
     D=f'pv/{M}/{i:03d}/'
     if not os.path.exists(D+'plate.png') or not os.path.exists(D+'meta.json'):continue
     p=cv2.imread(D+'plate.png')

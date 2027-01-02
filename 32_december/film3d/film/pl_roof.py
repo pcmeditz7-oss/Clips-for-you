@@ -3,7 +3,7 @@ from kit import *
 import props,city
 from city import *
 WORLD=('#0a0c18',1.)
-def build(jam=0,people=0,gone=0,free=((0,-1.2,2.4),),look=0,seed=3,fw=2):
+def build(jam=0,people=0,gone=0,free=((0,-1.2,2.4),),look=0,seed=3,fw=2,tm=(.981,.77)):
     an={};r=np.random.default_rng(6);al=metal('#8a8e96',.05,.3);blk=paint('#0e0e12',.4,.3,.1);br=metal('#c09040',.1,.25)
     sky('#04060e' if jam else '#070616','#122436' if jam else '#2a1438',e=1.1 if jam else 1.)
     box((0,0,-.05),(22,18,.1),tiles('#2a2c32','#1e2026',.8,.012,.16,dirt=.5));skyline(40,36,110,4,1.5 if jam else 2.4,-62,30,68)
@@ -15,7 +15,7 @@ def build(jam=0,people=0,gone=0,free=((0,-1.2,2.4),),look=0,seed=3,fw=2):
             t=(i/n-.5)*(max(w,d)-.3);p=(x+t,y) if w>d else (x,y+t);rod([(p[0],p[1],.5),(p[0],p[1],1.15)],.022,al)
         a=((x-w/2,y,1.15),(x+w/2,y,1.15)) if w>d else ((x,y-d/2,1.15),(x,y+d/2,1.15));rod(a,.028,br);card((x,y,.82),max(w,d)-.4,.58,(0,1,0) if w>d else (1,0,0),gl)
     # the old clock tower at the back right
-    an['tower']=(5.2,7.4);e=belltower(5.2,7.6,0,-16,.92,1. if jam else .55,(0,0) if jam else (.981,.77),jam,bool(jam));an['clock']=(5.2+math.sin(math.radians(-16))*1.5*.92*1,7.6-math.cos(math.radians(-16))*1.5*.92,6*.92)
+    an['tower']=(5.2,7.4);e=belltower(5.2,7.6,0,-16,.92,1. if jam else .55,(0,0) if jam else tm,jam,bool(jam));an['clock']=(5.2+math.sin(math.radians(-16))*1.5*.92*1,7.6-math.cos(math.radians(-16))*1.5*.92,6*.92)
     # stage with lights and a banner (left at the back)
     sx,sy=-3.6,6.3;box((sx,sy,.3),(6.0,3.2,.6),blk,.02);box((sx,sy-1.62,.3),(6.0,.02,.5),glow('#ff2a90' if not jam else '#2a4a6a',1.6 if not jam else .3));box((sx,sy+1.5,2.3),(6.0,.08,3.3),cloth('bd','#1a0a24',rough=.8))
     def ban(im,d):

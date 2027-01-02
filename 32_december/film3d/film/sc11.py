@@ -3,8 +3,8 @@ from props import *
 from film import *
 import kit
 ST=(-3.6,5.65,.6)
-PT=dict(people=60,free=((0,-1.2,2.5),(-3.6,4.6,1.6)),seed=8)
-PS=dict(people=64,look=2,seed=6,free=((-3.6,4.2,1.2),(0,-2.4,1.5)))
+PT=dict(people=60,free=((0,-1.2,2.5),(-3.6,4.6,1.6)),seed=8,tm=(.0055,.066))
+PS=dict(people=64,look=2,seed=6,free=((-3.6,4.2,1.2),(0,-2.4,1.5)),tm=(.0055,.066))
 def R(t,cam,who=(),**k):k.setdefault('opt',PT);SH(t,'roof',cam,who,**k)
 dance=lambda s,a=.03:(lambda t,d:a*abs(math.sin((t+s)*5.4)))
 def dz(n,at,rot,s=0,**k):return A(n,at,rot,z=dance(s),mute=1,pose=k.pop('pose','cheer'),emo=k.pop('emo','grin'),add={'spine01':lambda t,d:(0,8*math.sin((t+s)*2.7),4*math.sin((t+s)*2.7))},**k)

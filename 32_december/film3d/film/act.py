@@ -22,6 +22,7 @@ class Actor:
             k=m['key'];o=obs[k];p=dict(m=m,o=o,n=m['n'])
             if k+'_V' in z:p.update(V=z[k+'_V'].astype(np.float32),J=z[k+'_J'],W=z[k+'_W'],E={q:(z[f'{k}_I{q}'],z[f'{k}_E{q}']) for q in ('open','wide','round','shut','blink','smile','sad','up','down','big','squint') if f'{k}_I{q}' in z});p['H']=np.concatenate([p['V'],np.ones((len(p['V']),1),np.float32)],1)
             if 'M' in m:p['M']=np.array(m['M'])
+            if 'txt_'+k in z:o.data.vertices.foreach_set('co',z['txt_'+k].ravel());o.data.update()   # letters bent around the hat
             if m['n'] in ('tutu','pants','veil') and 'W' in p:   # skirts must not follow the hands
                 arm=np.array([any(w in b_ for w in ('arm','wrist','finger','metacarpal')) for b_ in s.bn]);J_=p['J'].copy();W_=p['W'].copy();J_[arm[J_]]=s.bn.index('spine05' if m['n']!='veil' else 'spine02');p['J']=J_
             s.parts.append(p)

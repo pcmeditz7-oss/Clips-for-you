@@ -111,7 +111,7 @@ def state(a,sh,t,d,T0):
         if x is None:return (0,0)
         if isinstance(x,tuple) and len(x)==2:return x
         P=np.array(sh['cam'][0]) if x=='cam' else actor(x).eyes() if isinstance(x,str) else np.array(x)
-        ey=np.array(st['loc'])+np.array([0,0,c.eye[2]*c.sc]);v=P-ey;yw=math.degrees(math.atan2(v[0],-v[1]))-st['rot'];yw=(yw+180)%360-180;return yw,math.degrees(math.atan2(-v[2],math.hypot(v[0],v[1])))
+        ey=np.array(st['loc'])+np.array([0,0,c.eye[2]*c.sc+(a['sit']-.94*k if a.get('sit') else 0)]);v=P-ey;yw=math.degrees(math.atan2(v[0],-v[1]))-st['rot'];yw=(yw+180)%360-180;return yw,math.degrees(math.atan2(-v[2],math.hypot(v[0],v[1])))
     y,p=yp(lk)
     if l0 is not None and u<1:y0,p0=yp(l0);y,p=y0+(y-y0)*u,p0+(p-p0)*u
     Y=max(-62,min(62,y));P=max(-35,min(38,p));nk,hd=.30*Y,.52*Y;gy=max(-26,min(26,y-nk-hd));gp=max(-16,min(16,p*.35));P*=.75
@@ -136,14 +136,14 @@ def state(a,sh,t,d,T0):
         z=a['sit'];st['root']=(0,0,z-.94*k);st['legs']={s_:((x*.13*k,-.46*k,.10*k),(0,-1,.6)) for s_,x in (('L',1),('R',-1))}
     if a.get('kneel'):st['root']=(0,0,-.44*k);st['legs']={s_:((x*.12*k,.36*k,.08*k),(0,-1,.1),35) for s_,x in (('L',1),('R',-1))}
     if a.get('walk') or a.get('run'):
-        rn=bool(a.get('run'));sp=a.get('walk') or a.get('run');sp=num(sp,t,d);ph=(a.get('ph',n*.13)+t*(1.55 if rn else .95))*2*math.pi*(1 if np.isscalar(a.get('walk') or a.get('run')) else 1);stp=(.42 if rn else .27)*k;lg={};z0=.10*k
+        rn=bool(a.get('run'));sp=a.get('walk') or a.get('run');sp=num(sp,t,d);ph=(a.get('ph',n*.13)+t*(1.55 if rn else .95))*2*math.pi*(1 if np.isscalar(a.get('walk') or a.get('run')) else 1);lo=.38 if a['n'].split(':')[0] in('battisi','rosy','myra','tareekh') else 1.;stp=(.42 if rn else .27)*k*lo;lg={};z0=.10*k   # long skirts: small steps
         for s_,o in (('L',0),('R',math.pi)):
-            q=ph+o;lg[s_]=((.085*k*(1 if s_=='L' else -1),math.sin(q)*stp-.02,z0+max(0,math.cos(q))*(.26 if rn else .11)*k),(0,-1,.15),max(0,-math.cos(q+.6))*(38 if rn else 22))
+            q=ph+o;lg[s_]=((.085*k*(1 if s_=='L' else -1),math.sin(q)*stp-.02,z0+max(0,math.cos(q))*(.26 if rn else .11)*k*lo),(0,-1,.15),max(0,-math.cos(q+.6))*(38 if rn else 22))
         st['legs']=lg;st['root']=(math.sin(ph)*.012,0,-(.055 if rn else .022)*k+abs(math.cos(ph))*.028*k);ad['spine01']=(ad['spine01'][0]+(12 if rn else 3),math.sin(ph)*(9 if rn else 5),0)
         sw=.22 if rn else .15
         for s_,o,x in (('L',math.pi,1),('R',0,-1)):
             if s_ not in H:
-                q=math.sin(ph+o);H[s_]=((x*(.27 if not rn else .24)*k,(-.02+q*sw*1.2)*k if not rn else (-.16+q*.2)*k,(.92+max(0,-q)*.05)*k if not rn else (1.14-q*.10)*k),(x*.4,1,-.1),None)
+                q=math.sin(ph+o);H[s_]=((x*.27*k,(-.02+q*sw*1.2)*k,(.92+max(0,-q)*.05)*k),(x*.4,1,-.1),None) if not rn else ((x*(.185+q*.055)*k,(-.15+q*.20)*k,(1.0-q*.13)*k),(x*.12,.65+.35*q,-.55+.35*q),None)
     fn=a.get('fn')
     if fn:fn(st,t,d,c)
     return st
@@ -216,11 +216,11 @@ def skinpt(c,x,z):
 def tear(sh,n,x=.030,t0=.4,t1=2.2,drop=.075):
     """a tear runs down the cheek"""
     m=kit.glassy('#f4fbff',.01,.55);o=kit.ball('tear',(0,0,0),.0036,m,(1,1,1.5),14,kit.C());o['live']=1
-    def f(t,d):u=max(0,min(1,(t-t0)/(t1-t0)))**1.5;c=actor(n);P=skinpt(c,x,-.012-drop*u);o.location=P;o.scale=(1,1,1.5) if t>t0 else (.2,.2,.3)
+    def f(t,d):u=max(0,min(1,(t-t0)/(t1-t0)))**1.5;c=actor(n);P=skinpt(c,x,-.012-drop*u);o.location=P;g=.0036 if t>t0 else .0007;o.scale=(g,g,1.5*g)
     sh.setdefault('props',[]).append(dict(fn=f));o_=sh.get('pv');sh['pv']=(lambda t,d:(o_(t,d) if o_ else ())+(max(0,min(1,(t-t0)/(t1-t0)))*.1,))
 def placeprops(sh,t,d):
     for q in sh.get('props',[]):q['fn'](t,d)
-def run(ids,res=(1280,720),pres=(1600,900),spp=4,pspp=8,thr=1,force=False,only=None):
+def run(ids,res=(1280,720),pres=(1600,900),spp=4,pspp=6,thr=1,force=False,only=None):
     global F3
     if only=='mid':res=pres=(640,360);spp=4;pspp=6;F3=S+'b3/pv/'+sys.argv[1]+'/';force=True
     scn=setup(*pres,pspp,3);r=scn.render;r.threads_mode='FIXED';r.threads=thr;c=scn.cycles;c.transparent_max_bounces=8;c.use_adaptive_sampling=True;r.use_persistent_data=True;c.sample_clamp_indirect=3.;c.sample_clamp_direct=12.

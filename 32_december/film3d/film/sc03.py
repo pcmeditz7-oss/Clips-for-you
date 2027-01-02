@@ -2,12 +2,7 @@
 from film import *
 P_=dict(dcosta=(-.98,.42),zara=(-.50,.10),pihu=(-.18,-.22),myra=(-.08,.52),kartik=(.34,-.18),veer=(.62,-.62))
 GX=(.86,.70)
-def one(an=None,sh=None):
-    c=actor('girdhari')
-    if getattr(c,'one',0):return
-    c.one=1;b=[p for p in c.parts if p['n']=='button'];b=max(b,key=lambda p:p['M'][0,3]);r=.0196;M_=Matrix(b['M'].tolist())
-    o=kit.text('1',.0135,kit.paint('#140404',.5,0,0),(0,0,0),(0,0,1),ext=.0003);o.matrix_world=Matrix.Identity(4);bpy.context.view_layer.update();me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o);me.materials.clear();me.materials.append(kit.paint('#140404',.5,0,0));o=bpy.data.objects.new('one',me);c.coll.objects.link(o);m=M_@Matrix.Translation((0,r*.56,.0036))
-    c.parts.append(dict(m=dict(k='rigid',bone='head'),o=o,n='one',M=np.array(m)))
+from gir import one
 def six(emo='worried',look=None,skip=(),**k):
     o=[]
     for n,(x,y) in P_.items():
