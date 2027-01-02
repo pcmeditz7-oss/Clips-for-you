@@ -1,7 +1,8 @@
 # smart.py DATA OUT SHOT [bl.py options]  -> all frames of a shot, but Blender renders only what it must.
 # plan.py reads in the 3D data where everything moves evenly; there every 4th or 2nd frame is rendered and the ones between are made from
 # the motion of the picture (mid.py). If the picture then shows that something was too fast, those frames are rendered after all.
-import sys, os, json, subprocess, time, numpy as np, cv2, OpenEXR
+import sys, os, json, subprocess, time; os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+import numpy as np, cv2, OpenEXR
 import post; from mid import Pair, crisp; from plan import Shot; from exact import Exact, read
 here = os.path.dirname(os.path.abspath(__file__)); cv2.setNumThreads(2)
 def save(p, x, z):

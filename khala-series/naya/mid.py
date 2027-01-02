@@ -15,7 +15,7 @@ class Pair:  # two rendered frames and the way from one to the other
             u = o.G - s * F
             for _ in range(3): u = o.G - s * warp(F, u)
             f = warp(F, u); x, y = warp(X, u), warp(Y, u + f); e = cv2.GaussianBlur(np.abs(warp(lx, u) - warp(ly, u + f)).mean(2), (0, 0), 2.); out.append((x * (1 - s) + y * s, e))
-        (p, ep), (q, eq) = out; k = 1 / (1 + np.exp(np.clip((ep - eq) * 160, -40, 40))); o.e = np.minimum(ep, eq); return np.maximum(p * k[..., None] + q * (1 - k[..., None]), 0).astype(np.float32), block(o.e)
+        (p, ep), (q, eq) = out; k = 1 / (1 + np.exp(np.clip((ep - eq) * 160, -40, 40))); o.e = np.maximum(np.minimum(ep, eq), .7 * cv2.GaussianBlur(np.abs(ldr(np.maximum(p, 0)) - ldr(np.maximum(q, 0))).mean(2), (0, 0), 1.5)); return np.maximum(p * k[..., None] + q * (1 - k[..., None]), 0).astype(np.float32), block(np.minimum(ep, eq))
 def mid(A, B, t=.5): p = Pair(A, B); m, e = p.at(t); return m, e, p
 def block(e, n=32): h, w = e.shape; e = e[:h // n * n, :w // n * n].reshape(h // n, n, w // n, n).mean((1, 3)); return float(np.sort(e.ravel())[-3:].mean())
 def crisp(x, A, B, t):  # a picture made from two is a little softer than they are: give back just that much, or the sharpness would beat in time

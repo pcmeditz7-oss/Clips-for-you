@@ -1,5 +1,6 @@
 # The frame between two rendered frames, made from the true movement of every thing in the 3D data (not guessed from the picture).
 # X = Exact(DATA, SHOT); picture, how unsure = X.mid(A, za, p, B, zb, q, f)      A, B: linear RGB; za, zb: distance of every pixel
+import os; os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')  # many small products: more threads only wait for each other
 import json, numpy as np, cv2
 from mid import ldr
 def block(e, n=32): h, w = e.shape; e = e[:h // n * n, :w // n * n].reshape(h // n, n, w // n, n).mean((1, 3)); return float(np.sort(e.ravel())[-3:].mean())
@@ -8,7 +9,7 @@ def read(p):
     return np.dstack([c['Combined.' + k] for k in 'RGB']).astype(np.float32), c['Depth.Z'].astype(np.float32) if 'Depth.Z' in c else None
 class Exact:
     def __init__(s, D, N):
-        s.S = json.load(open(f'{D}/s{N:02d}.json')); F = json.load(open(f'{D}/film.json')); s.a, s.g, s.o, s.D, s.bin, s.c, s.st, s.ti, s.win = s.S['a'], F['geos'], F['objs'], D, {}, {}, {}, {}, None  # win = (x, y, height, width of the whole picture): only a part of the picture
+        s.S = json.load(open(f'{D}/s{N:02d}.json')); F = json.load(open(f'{D}/film.json')); s.a, s.g, s.o, s.D, s.bin, s.c, s.st, s.ti, s.win, s.sel = s.S['a'], F['geos'], F['objs'], D, {}, {}, {}, {}, None, None  # win = (x, y, height, width of the whole picture): only a part of the picture
     def raw(s, i, off, n):
         if i not in s.bin: s.bin[i] = np.memmap(f'{s.D}/s{i:02d}.bin', np.uint8, 'r')
         return np.frombuffer(s.bin[i][off:off + n * 4].tobytes(), np.float32)
@@ -42,7 +43,7 @@ class Exact:
             for o, v in zip(out, W): o.append((b @ v[T].astype(np.float32)).reshape(-1, 3))
         return [np.concatenate(o).astype(np.float32) for o in out]
     def proj(s, W, f, h, w, all=False):
-        x0, y0, h, w = (0, 0, h, w) if all or not s.win else s.win; _, V, fl = s.cam(f); q = W @ V[:3, :3].T + V[:3, 3]; z = -q[..., 2]; zz = np.maximum(z, .02); return (q[..., 0] * fl * h / zz + w / 2 - .5 - x0).astype(np.float32), (-q[..., 1] * fl * h / zz + h / 2 - .5 - y0).astype(np.float32), z.astype(np.float32)
+        x0, y0, h, w = (0, 0, h, w) if all or not s.win else s.win; _, V, fl = s.cam(f); q = W @ V[:3, :3].T.astype(np.float32) + V[:3, 3].astype(np.float32); z = -q[..., 2]; zz = np.maximum(z, .02); return (q[..., 0] * fl * h / zz + w / 2 - .5 - x0).astype(np.float32), (-q[..., 1] * fl * h / zz + h / 2 - .5 - y0).astype(np.float32), z.astype(np.float32)
     def field(s, z, a, W, hr, to, zo):
         """for every pixel of frame a: where it is in the frames `to` (x, y, distance)"""
         h, w = z.shape; C, _, fl = s.cam(a); x0, y0, hh, ww = s.win or (0, 0, h, w); gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); zc = np.minimum(z, 200.)
@@ -63,15 +64,17 @@ class Exact:
         return out, hm
     def splat(s, T, V):
         """carry the values V of every pixel to its new place T (x, y, distance); the nearest wins"""
-        h, w = T.shape[:2]; x, y, z = T[..., 0].ravel(), T[..., 1].ravel(), T[..., 2].ravel(); x0, y0 = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64); fx, fy = x - x0, y - y0; C = []
+        h, w = T.shape[:2]; x, y, z = T[..., 0].ravel(), T[..., 1].ravel(), T[..., 2].ravel(); V = V.reshape(-1, V.shape[2])
+        if s.sel is not None: k = s.sel[np.clip(np.rint(y), 0, h - 1).astype(np.int64), np.clip(np.rint(x), 0, w - 1).astype(np.int64)]; x, y, z, V = x[k], y[k], z[k], V[k]  # only what lands where it is needed
+        x0, y0 = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64); fx, fy = x - x0, y - y0; C = []
         for a, b, c in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
             xi, yi = x0 + a, y0 + b; k = np.flatnonzero((xi >= 0) & (yi >= 0) & (xi < w) & (yi < h) & (c > .02) & (z > .02)); C.append((yi[k] * w + xi[k], k, c[k]))
         r = np.argsort(-z); zb = np.full(h * w, 1e9, np.float32); rank = np.empty(len(z), np.int64); rank[r] = np.arange(len(z))
         for j, k, c in C: q = np.argsort(rank[k], kind='stable'); b = np.full(h * w, 1e9, np.float32); b[j[q]] = z[k[q]]; zb = np.minimum(zb, b)
-        W = np.zeros(h * w); O = np.zeros((h * w, V.shape[2]))
+        W = np.zeros(h * w); O = np.zeros((h * w, V.shape[1]))
         for j, k, c in C:
             m = z[k] < zb[j] * 1.012 + .02; j, k, c = j[m], k[m], c[m]; W += np.bincount(j, c, h * w)
-            for n in range(V.shape[2]): O[:, n] += np.bincount(j, c * V[..., n].ravel()[k], h * w)
+            for n in range(V.shape[1]): O[:, n] += np.bincount(j, c * V[k, n], h * w)
         return (O / np.maximum(W, 1e-6)[:, None]).reshape(h, w, -1).astype(np.float32), (W > .2).reshape(h, w)
     def mid(s, A, za, p, B, zb, q, f, old=None, W=None):
         h, w = za.shape; t = (f - p) / (q - p); W = W or s.moving(p, f, q); G = np.dstack(np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))); C = []
@@ -92,7 +95,7 @@ class Exact:
             o = o * (1 - hh[..., None]) + old * hh[..., None]; o = np.where(hole[..., None], old, o); hole[:] = hole & False
         if hole.any(): m = hole.astype(np.uint8); o = np.where(hole[..., None], cv2.GaussianBlur(o * ~hole[..., None], (0, 0), 3) / np.maximum(cv2.GaussianBlur((~hole).astype(np.float32), (0, 0), 3), 1e-3)[..., None], o); z = np.where(hole, za, z)
         return np.maximum(o, 0).astype(np.float32), z.astype(np.float32), block(ex * (1 - k) + ey * k), float(hole.mean())
-    def mend(s, A, za, p, B, zb, q, f, x, e, mag, W, lo=.05, hi=.11, least=12., most=250.):
+    def mend(s, A, za, p, B, zb, q, f, x, e, mag, W, lo=.05, hi=.11, least=7., most=250.):
         """only where the picture's own movement is unsure (e), for example where an edge of cloth goes behind the cap, take the true movement; in small windows, that is fast"""
         H, Wd = za.shape; m = np.clip((cv2.dilate(e, np.ones((7, 7))) - lo) / (hi - lo), 0, 1); g = cv2.resize(m, (Wd // 16, H // 16), interpolation=cv2.INTER_AREA); n, L, st, _ = cv2.connectedComponentsWithStats(cv2.dilate((g > .08).astype(np.uint8), np.ones((3, 3)))); pad = int(min(mag, 60)) + 20
         B_ = [[max(a * 16 - pad, 0), max(b * 16 - pad, 0), min((a + c) * 16 + pad, Wd), min((b + d) * 16 + pad, H)] for i, (a, b, c, d, _) in enumerate(st) if i and g[L == i].sum() > least]
@@ -107,13 +110,13 @@ class Exact:
         if g.sum() > most: return x  # flying hair everywhere: nothing better to take
         s.nw = [len(B_), sum((a[2] - a[0]) * (a[3] - a[1]) for a in B_) / H / Wd]
         if not B_: return x
-        m = cv2.GaussianBlur(m, (0, 0), 1.5); o = x.copy(); cover = np.zeros((H, Wd), np.float32); P = [s.proj(v, t, H, Wd) for v, t in zip(W[:3], (p, f, q))]
+        near = cv2.dilate((m > 0).astype(np.uint8), np.ones((25, 25))) > 0; m = cv2.GaussianBlur(m, (0, 0), 1.5); o = x.copy(); cover = np.zeros((H, Wd), np.float32); P = [s.proj(v, t, H, Wd) for v, t in zip(W[:3], (p, f, q))]
         for x0, y0, x1, y1 in B_:
             c = (slice(y0, y1), slice(x0, x1)); k = np.zeros(len(W[0]), bool)
             for X, Y, Z in P: k |= (X > x0 - 12) & (X < x1 + 12) & (Y > y0 - 12) & (Y < y1 + 12) & (Z > .05)
-            s.win = (x0, y0, H, Wd)
+            s.win, s.sel = (x0, y0, H, Wd), np.ascontiguousarray(near[c])
             try: y = s.mid(A[c], za[c], p, B[c], zb[c], q, f, np.ascontiguousarray(x[c]), [v[k] for v in W])[0]
-            finally: s.win = None
+            finally: s.win = s.sel = None
             r = 12; w = np.ones(y.shape[:2], np.float32)  # not up to the edge of the window
             if x0: w[:, :r] = 0
             if y0: w[:r] = 0
