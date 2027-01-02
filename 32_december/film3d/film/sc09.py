@@ -50,7 +50,7 @@ SH(w_(97,'एक',2),'ball',((1.5,-1.9,1.5),(.25,2.1,1.42),34),[A('rosy',(-.10,2
 T_(w_(97,'एक',3),on('pihu','mcu',az=-16,el=2,lens=42,ox=.10),[A('pihu',(-.14,-1.62),182,emo='cry',mute=1,look=[(0,(-22,-22)),(.8,(0,-14),.3)]),A('dcosta',DC,176,emo='sad',mute=1,look='pihu')],fx=[N_(3)],zoom=(1.,1.08),focus='pihu',fs=3.5)
 T_(w_(97,'और'),on(('zara','veer'),1.1,az=10,lens=36,ox=-.08),[A('zara',(-.35,-4.0),178,emo='fear',mute=1,look=(0,-8),pose=[(0,'low'),(.4,'reach',.5)]),A('veer',(.42,-4.15),184,emo='fear',mute=1,look=(0,-10),pose='stop')],fx=[N_(5,.5)],zoom=(1.,1.08),focus='zara',fs=4)
 T_(w_(97,'पूरे',0,-.12),on('ghadi','xcu',az=-4,el=-6,lens=46),[GS(look='cam',tilt=-4)],zoom=(1.,1.24),fx=[dict(k='red',a=(0,.45)),dict(k='shake',a=2.5)],fs=5)
-T_(L(98,-.05),on('zara','cu',az=-10,lens=40),[A('zara',(-.35,-3.8),180,emo='angry',look=(0,-10),lean=[(0,0),(.3,9)],pose='reach')],zoom=(1.,1.12),fx=[dict(k='shake',a=4)],fs=3.2)
+T_(L(98,-.05),on('zara','cu',az=-10,lens=40),[A('zara',(-.35,-3.8),180,emo='angry',look=(0,-10),lean=[(0,0),(.3,9)],pose='low')],zoom=(1.,1.12),fx=[dict(k='shake',a=4)],fs=3.2)
 T_(L(99,-.05),on('ghadi','ms',az=14,el=-8,lens=38),[GS(pose=[(0,'low'),(.7,{'L':((.34,-.48,1.40),(.8,.1,-.5),(0,0,60))},.8)],tilt=(0,9),look=(-4,8))],zoom=(1.,1.08),fs=4)
 GN=lambda at,rot,**k:A('ginni',at,rot,**{**dict(noblink=1,ms=.35),**k})
 T_(w_(99,'ले'),((-.7,-2.9,1.35),(1.5,2.3,1.2),30),[GN(lambda t,d:(2.7-.62*t,2.5-.75*t),-34,mute=1,walk=.6,look='dcosta'),A('dcosta',(-.45,-1.35),176,emo='dread',mute=1,look='ginni')],pre=[wheels((2,),.5)],hide=('gear2',),zoom=(1.,1.14),spp=5,focus='ginni',mood=dict(dist=1.9,rim='#8ab0ff'))
@@ -64,7 +64,7 @@ T_(L(101,-.15),on('ginni','cu',az=12,el=2,lens=48),[gn(emo='smile',tilt=(0,10))]
 T_(w_(101,'आप'),on(('ginni','dcosta'),1.0,az=52,el=4,lens=40,oz=.02),[gn(emo='soft',pose=[(0,'low'),(.15,{'R':((-.06,-.58,1.62),(-.6,.2,-1))},.6)],tilt=8),dk(mute=1)],zoom=(1.,1.10),focus='ginni',fs=5)
 T_(L(102,-.05),on('ginni','cu',az=-10,el=0,lens=50),[gn(emo='calm',tilt=(9,-5))],zoom=(1.,1.14),fs=3.5,mood=dict(rim='#8ab0ff',ke=22))
 T_(w_(102,'जो'),on('dcosta','cu',az=-12,el=2,lens=50),[dk(mute=1,emo=[(0,'worried'),(1.5,'dread')])],zoom=(1.,1.14),fs=3)
-T_(w_(102,'अब'),on('ginni','ms',az=-16,el=-5,lens=36),[gn(emo='plot',pose=[(0,'low'),(.1,'point',.5)],tilt=6)],zoom=(1.,1.10),fs=4,mood=dict(rim='#8ab0ff'))
+T_(w_(102,'अब'),on('ginni','ms',az=-16,el=-5,lens=36),[gn(emo='plot',pose=[(0,'low'),(.1,{'R':((-.20,-.46,1.10),(-.8,.2,-.7))},.5)],tilt=6)],zoom=(1.,1.10),fs=4,mood=dict(rim='#8ab0ff'))
 T_(w_(102,'मैं',0) if 0 else w_(102,'मैं',1),on('ginni','xcu',az=4,el=-3,lens=56),[gn(emo='plot',tilt=(-5,6),look='cam')],zoom=(1.,1.18),fx=[dict(k='red',a=(0,.3))],fs=5,mood=dict(rim='#8ab0ff',ke=18))
 def dial_(an,sh):hands(sh,2.45 if 0 else 1.0,(0,0,0),0,0) if 0 else None
 T_(w_(102,'छब्बीस'),((.6,.3,2.3),(0,5.3,3.45),26),[],pre=[wheels((0,1,2,3),1.2)],hide=('gear0','gear1','gear2','gear3'),zoom=(1.,1.22),mood=dict(off=1),kt=(1,3))

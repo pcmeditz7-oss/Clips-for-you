@@ -77,7 +77,7 @@ def col_(f):
     b=set(C().objects);f();return [o for o in C().objects if o not in b]
 def festoon(a,b,n,sag=.5,cs=('#ffc870',),e=14,r=.028):
     a,b=np.array(a,float),np.array(b,float);P=[a+(b-a)*t-np.array([0,0,sag*4*t*(1-t)]) for t in np.linspace(0,1,40)];rod(P,.006,paint('#08080a',.8,0,0),40)
-    for i in range(n):t=(i+.5)/n;p=a+(b-a)*t-np.array([0,0,sag*4*t*(1-t)+.05]);ball('fb',tuple(p),r,glow(cs[i%len(cs)],e),(1,1,1.25),12,C())
+    for i in range(n):t=(i+.5)/n;p=a+(b-a)*t-np.array([0,0,sag*4*t*(1-t)+.05]);ball('fb',tuple(p),r,glow(cs[i%len(cs)],e),(1,1,1.25),20,C())
 # ---- people in the background: posed once, then placed many times
 def thin(o,keep=.28,every=2,fat=1.9):
     """hair of far people: fewer and thicker strands, needs much less memory"""

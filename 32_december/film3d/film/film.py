@@ -69,7 +69,7 @@ ACT={};PROPS={}
 def actor(n):
     if n not in ACT:
         rig,nm=(n.split(':')+[n.split(':')[0]])[:2]
-        rig={'veer1':'veer','veer2':'veer'}.get(rig,rig);ACT[n]=Actor(rig,n.split(':')[-1])
+        rig={'veer1':'veer','veer2':'veer'}.get(rig,rig);ACT[n]=Actor(rig,n.split(':')[-1]);ACT[n].show(False,False)   # not seen until a shot asks for it
         if n=='veer2':
             for p in ACT[n].parts:  # the letters on the shirt are mirrored, as in a mirror
                 if p['n']=='txt':p['o'].data=p['o'].data.copy();p['o'].data.transform(Matrix.Scale(-1,4,(1,0,0)))
@@ -267,6 +267,8 @@ def run(ids,res=(1280,720),pres=(1600,900),spp=3,pspp=4,thr=1,force=False,only=N
             if isinstance(sh['cam0'],dict):resolve(sh,True);cam=setcam(sh)
         fc=sh.get('focus',live[0]['n'] if live else stat[0]['n'] if stat else None);fp=actor(fc).eyes() if isinstance(fc,str) else fc
         lit(sh,{**pm.MOOD,**sh.get('mood',{})},fp);scn.view_settings.exposure=sh.get('ex',0)+getattr(pm,'EX',0)
+        for o in sc_.objects:   # no lamp of the strings hangs right in front of the lens
+            if o.name.split('.')[0]=='fb' and np.linalg.norm(np.array(o.location)-np.array(sh['cam'][0]))<2.3:o.hide_render=True
         if any(o.get('guest') for o in sc_.objects):   # nobody from the crowd stands in front of the lens or inside an actor
             cp=np.array(sh['cam'][0]);tg=np.array(fp if fp is not None else sh['cam'][1]);ab=(tg-cp)[:2];L2=max(1e-6,float(ab@ab));apos=[np.array(actor(a['n']).eyes())[:2] for a in sh['who']]
             for o in sc_.objects:
