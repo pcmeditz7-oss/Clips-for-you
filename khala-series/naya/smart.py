@@ -20,6 +20,7 @@ def run(D, O, N, render):
         for p, q in G:
             if all(os.path.exists(P(f)) for f in range(p, q + 1)): continue
             (A, za), (B, zb) = read(P(p)), read(P(q)); r = Pair(A, B); top = .15 if q - p > 2 else .22; m = []
+            if X.chain(p, q) > 9: H += [(p, (p + q) // 2), ((p + q) // 2, q)]; continue
             for f in range(p + 1, q):
                 if za is None or zb is None: m = None; break
                 W = X.moving(p, f, q); x, e = r.at((f - p) / (q - p)); t = X.there(A, za, p, B, zb, q, x, f, W)[0]  # first from the picture's own movement
@@ -27,7 +28,10 @@ def run(D, O, N, render):
                     y, _, e2, _ = X.mid(A, za, p, B, zb, q, f, x); t2 = X.there(A, za, p, B, zb, q, y, f, W)[0]; why[0] += 1
                     if float(X.hh.mean()) > (.12 if q - p > 2 else .6) or e2 > top or t2 > .085 or t2 > t + .02: m = None; break
                     x = y; why[1] += 1
-                else: x = X.mend(A, za, p, B, zb, q, f, x, r.e, r.mag, W)  # edges that go behind something
+                else:
+                    y = None
+                    if r.fast and t > .045: y, _, e2, _ = X.mid(A, za, p, B, zb, q, f, x); y = y if e2 < top and X.there(A, za, p, B, zb, q, y, f, W)[0] < .7 * t else None; why[0] += 1; why[1] += y is not None
+                    x = X.mend(A, za, p, B, zb, q, f, x, r.e, r.mag, W) if y is None else y  # edges that go behind something
                 m.append(crisp(x, A, B, (f - p) / (q - p)))
             if m is None: h = (p + q) // 2; H += [(p, h), (h, q)]
             else:

@@ -31,6 +31,17 @@ class Exact:
             if D: W = D
             [r.append(w) for r, w in zip(R, W + [np.full((len(W[0]), 1), hr, bool)])]
         return [np.concatenate(r) if r else np.zeros((0, 3), np.float32) for r in R]
+    def chain(s, p, q, h=720, w=1280):
+        """how far (in points of the picture) the links of a chain go between two frames: thin, shiny and crossing each other, nothing can be guessed there"""
+        H = [s.head(x) for x in (p, q)]; I = [{(o[0], o[1]): k for k, o in enumerate(a[2]['obs'])} for a in H]; top = 0.
+        for key in I[0]:
+            o = s.o[key[0]]
+            if o['kind'] != 'inst' or o['who'] or key not in I[1] or s.g[key[1]]['n'] < 3: continue
+            d = [a[1].get(key[0]) for a in H]
+            if not all(d) or d[0][3] != d[1][3]: continue
+            (x, y, z), (X, Y, Z) = (s.proj(np.c_[v, np.ones(len(v), np.float32)] @ a[0][i[key]][:, :3], f, h, w, True) for v, a, i, f in ((s.raw(s.S['i'], e[1], e[3] * 3).reshape(-1, 3), a, i, f) for e, a, i, f in zip(d, H, I, (p, q)))); k = (z > .05) & (Z > .05) & (x > 0) & (x < w) & (y > 0) & (y < h)
+            if k.sum() > 50: top = max(top, float(np.percentile(np.hypot(X - x, Y - y)[k], 95)))
+        return top
     def dense(s, g, W, f, px=3.5, h=720, w=1280):
         """more points on the large triangles, so that on the screen no two neighbours are further apart than px: also coarse cloth then moves as a whole up to its edge"""
         k = (g['shot'], g['ix'])
@@ -81,6 +92,7 @@ class Exact:
         cub = lambda I, m: cv2.remap(I, m[..., 0], m[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); lin = lambda I, m: cv2.remap(I, m[..., 0], m[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-9)
         for I, zi, a, Wa, J, zj, b, Wb, u in ((A, za, p, W[0], B, zb, q, W[2], t), (B, zb, q, W[2], A, za, p, W[0], 1 - t)):
             (F, Q), hm = s.field(zi, a, Wa, W[3], ((f, W[1]), (b, Wb)), zj); V, ok = s.splat(F, np.dstack([F[..., :2] - G, Q[..., :2] - F[..., :2], F[..., 2], Q[..., 2], hm]))
+            if not ok.all(): _, L = cv2.distanceTransformWithLabels((~ok).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); r = np.zeros(L.max() + 1, np.int64); r[L[ok]] = np.flatnonzero(ok); V = V.reshape(-1, V.shape[2])[r[L]] if ok.any() else V  # empty places take the movement of their neighbour: with zeros there, the smoothing made black dots along the edges of a moving hand
             V = np.dstack([cv2.medianBlur(np.ascontiguousarray(V[..., n]), 5) for n in range(V.shape[2])])
             m1, m2 = G - V[..., :2], G + V[..., 2:4]; zt = lin(zj, m2); see = (np.abs(zt - V[..., 5]) < np.where(V[..., 6] > .3, .06, .012) + .01 * V[..., 5]).astype(np.float32); see = cv2.erode(see, np.ones((3, 3))); see = cv2.GaussianBlur(see, (0, 0), 1.) * (zt > 0)
             k = (u * see)[..., None]; c1, c2 = cub(I, m1), cub(J, m2); C.append((c1 * (1 - k) + c2 * k, V[..., 4], ok, np.abs(ldr(c1) - ldr(c2)).mean(2) * (see > .5), V[..., 6], see))
@@ -92,7 +104,12 @@ class Exact:
         o = o * (1 - low) + c * low
         if old is not None:  # flying hair: too thin for exact places, the picture's own flow makes it softer and calmer
             hh = np.clip(cv2.GaussianBlur(np.where(ox, hx, 0) * (1 - k) + np.where(oy, hy, 0) * k, (0, 0), 5) * 2.2, 0, 1); so = cv2.GaussianBlur(((hx * (1 - k) + hy * k < .2) & ((np.abs(zx - zy) > 0))).astype(np.float32), (0, 0), 1.2); s.hh = hh
-            o = o * (1 - hh[..., None]) + old * hh[..., None]; o = np.where(hole[..., None], old, o); hole[:] = hole & False
+            o = o * (1 - hh[..., None]) + old * hh[..., None]; hb = cv2.GaussianBlur(cv2.dilate(cv2.morphologyEx(hole.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))), np.ones((3, 3))).astype(np.float32), (0, 0), 1.)[..., None]; o = o * (1 - hb) + old * hb; hole[:] = hole & False  # only real holes, soft; a single empty point takes its neighbour
+        I = ldr(np.maximum(o, 0)).astype(np.float32); near = cv2.dilate(((ox != oy) | (low[..., 0] > .05) | ~(ox | oy)).astype(np.uint8), np.ones((5, 5))) > 0
+        for _ in range(2):  # stray single points next to a moving edge
+            M = np.dstack([cv2.medianBlur(np.ascontiguousarray(I[..., n]), 3) for n in range(3)]); bad = near & (np.abs(I - M).mean(2) > .035)
+            if not bad.any(): break
+            Mo = np.dstack([cv2.medianBlur(np.ascontiguousarray(o[..., n].astype(np.float32)), 3) for n in range(3)]); o = np.where(bad[..., None], Mo, o); I = np.where(bad[..., None], M, I)
         if hole.any(): m = hole.astype(np.uint8); o = np.where(hole[..., None], cv2.GaussianBlur(o * ~hole[..., None], (0, 0), 3) / np.maximum(cv2.GaussianBlur((~hole).astype(np.float32), (0, 0), 3), 1e-3)[..., None], o); z = np.where(hole, za, z)
         return np.maximum(o, 0).astype(np.float32), z.astype(np.float32), block(ex * (1 - k) + ey * k), float(hole.mean())
     def mend(s, A, za, p, B, zb, q, f, x, e, mag, W, lo=.05, hi=.11, least=7., most=250.):
