@@ -94,7 +94,7 @@ def material(i, dis=-1):
         nn = n('ShaderNodeBump', _Strength=1., _Distance=.0032, _Height=hh).outputs[0]
         sh = n('ShaderNodeMixShader', _0=n('ShaderNodeMath', operation='MULTIPLY_ADD', use_clamp=True, _0=n('ShaderNodeFresnel', _IOR=1.33, _Normal=nn).outputs[0], _1=1.5, _2=.05).outputs[0], _1=n('ShaderNodeBsdfRefraction', _Color=(.50, .72, .70, 1), _Roughness=0., _IOR=1.30, _Normal=nn), _2=n('ShaderNodeBsdfAnisotropic', _Color=(.9, .95, 1, 1), _Roughness=.03, _Normal=nn)).outputs[0]
     elif is_drop(d) and d['rough'] < .03:  # tears: a thin wet line that catches the lamps
-        sh = n('ShaderNodeMixShader', _0=.07, _1=n('ShaderNodeBsdfTransparent'), _2=n('ShaderNodeBsdfDiffuse', _Color=(.95, .86, .80, 1))).outputs[0]; sh = n('ShaderNodeMixShader', _0=n('ShaderNodeMath', operation='MULTIPLY_ADD', use_clamp=True, _0=n('ShaderNodeFresnel', _IOR=1.45).outputs[0], _1=1.6, _2=.05).outputs[0], _1=sh, _2=n('ShaderNodeBsdfAnisotropic', _Roughness=.12)).outputs[0]
+        sh = n('ShaderNodeMixShader', _0=.13, _1=n('ShaderNodeBsdfTransparent'), _2=n('ShaderNodeBsdfDiffuse', _Color=(.95, .90, .86, 1))).outputs[0]; sh = n('ShaderNodeAddShader', _0=sh, _1=n('ShaderNodeBsdfAnisotropic', _Color=(.22, .24, .27, 1), _Roughness=.15)).outputs[0]  # only adds light, so no dark rim
     elif is_drop(d): sh = n('ShaderNodeMixShader', _0=.45, _1=n('ShaderNodeBsdfTransparent'), _2=n('ShaderNodeBsdfGlass', _Color=(.95, .98, 1, 1), _Roughness=.02, _IOR=1.33)).outputs[0]  # falling drops and tears
     elif d['type'] == 'MeshBasicMaterial':
         if max(col) < .05: sh = n('ShaderNodeBsdfDiffuse', _Color=c).outputs[0]

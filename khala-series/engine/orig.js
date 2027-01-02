@@ -10,7 +10,7 @@ export function strips(R,o={}){const L=[],m=new T.MeshPhysicalMaterial({color:o.
   for(let i=0;i<N;i++){if(o.lock){const s=i%2?1:-1,x0=.100+R()*.030,y0=-.03-R()*.12,z0=.030+R()*.030,l=.10+R()*.13,pts=[],nr=[],ox=(R()-.35)*.05,oz=.01+R()*.04;for(let q=0;q<7;q++){const v=q/6;pts.push(V(s*(x0+ox*v+.010*v),y0-l*v,z0+oz*v));nr.push(V(s*.35,0,1).normalize())}L.push({pts,nrm:nr,w:.0028+R()*.0060,br:.5+R()*1.0,taper:.96,sway:.4,nt:(R()-.5)*.6,tw:(R()-.5)*.6});continue}
     const s=i%2?1:-1,k=R(),a=1.22+k*.75,r0=.101+R()*.016,l=len*(.45+.75*R()),out=(.10+.22*R())*(1-.4*k)*(o.spread??.6),fw=.06+.05*R(),pts=[],nr=[],M=9,bd=(R()-.5)*.03;
     for(let q=0;q<M;q++){const v=q/(M-1),d=v*l;pts.push(V(s*(Math.sin(a)*r0*1.08+d*out+bd*v*v),.088-d,-.004+Math.cos(a)*r0*.98+d*(fw+.13)+.010*Math.sin(v*3)));nr.push(V(s*Math.sin(a)*.6,.1,Math.cos(a)+.5).normalize())}
-    L.push({pts,nrm:nr,w:.0014+R()*R()*.0052,br:.5+R()*1.3,taper:.75,sway:.55,nt:(R()-.5)*.8,tw:(R()-.5)*.7})}
+    L.push({pts,nrm:nr,w:(.0014+R()*R()*.0052)*(o.w||1),br:.5+R()*1.3,taper:.75,sway:.55,nt:(R()-.5)*.8,tw:(R()-.5)*.7})}
   const g=turn(ribbons(L,m));g.userData.U=U;return g}
 // hers: hundreds of stiff straws that stand away from the head
 export function straws(R,o={}){const L=[],m=new T.MeshPhysicalMaterial({color:o.color||'#86a3c8',roughness:.50,specularIntensity:.5,side:T.DoubleSide,vertexColors:true}),U=sway(m),N=o.n||1300,hang=o.hang;
@@ -30,6 +30,17 @@ export function scarf(R,o={}){const nu=200,nv=84,g=new T.PlaneGeometry(1,1,nu,nv
     const env=Math.pow(Math.sin(Math.min(1,v*1.02+.03)*Math.PI),.45),cr=ring?0:ss(v,.14,.40)*.0014*Math.sin(ph*23+v*16+2.4*s2)+ss(v,.14,.40)*.0020*Math.sin(ph*11+v*7+k[1]);const z1=v*13+1.1*Math.sin(ph*1.5+k[0])+.7*Math.sin(ph*4+k[2]),cz=ring?0:-.0062*Math.pow(Math.abs(Math.sin(z1)),14)*Math.pow(Math.max(0,Math.sin(ph*2.5+v*9+k[3])),.7)*ss(v,.10,.3);const q=base+cz+env*((ring?.020:.032)*fold+(ring?0:.014)*f2*(.5+.5*s2)+cr)-.012;
     const y=lerp(top-drop*fr,bot,v)+(ring?0:.008*s1*(1-v)+.010*s2*env)-.008*(1-fold)*env;a.setXYZ(j*(nu+1)+i,Math.sin(ph)*q,y,c*q*.86+.006-.014*fr*(1-v))}}
   const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*1.5,u.getY(i)*.62+.1);g.computeVertexNormals();const n=g.attributes.normal;for(let j=0;j<=nv;j++){const p=j*(nu+1),q=p+nu,x=n.getX(p)+n.getX(q),y=n.getY(p)+n.getY(q),z=n.getZ(p)+n.getZ(q),l=Math.hypot(x,y,z)||1;n.setXYZ(p,x/l,y/l,z/l);n.setXYZ(q,x/l,y/l,z/l)}return g}
+// a wet track on the cheek that moves with the skin, with a drop that runs down it
+export class Tear{
+  constructor(fm,E,s,m){const M=40,C=10,A=fm.A,K=fm.K,n=fm.n,N=(M+1)*(C+1);this.M=M;this.C=C;this.ph=s>0?.45:0;this.w=new Float32Array(N*6);const g=new T.PlaneGeometry(1,1,C,M);this.mesh=new T.Mesh(g,m);this.mesh.frustumCulled=false;const L=.078;
+    for(let j=0;j<=M;j++){const v=j/M,cx=E.c[0]+s*(.0005+.0075*Math.sin(v*2.6)+.0009*Math.sin(v*11+s)),cy=E.c[1]-E.h*.5+.0012-L*v;for(let i=0;i<=C;i++){const u=i/C*2-1,x=cx+u*.0042,q=j*(C+1)+i,B=[];for(let k=0;k<n;k++){const d=(A[k*K]-x)**2+(A[k*K+1]-cy)**2;if(B.length<3||d<B[B.length-1][0]){B.push([d,k]);B.sort((a,b)=>a[0]-b[0]);if(B.length>3)B.pop()}}
+      const W=B.map(b=>1/(b[0]+1e-9)),S=W[0]+W[1]+W[2];for(let k=0;k<3;k++){this.w[q*6+k*2]=B[k][1];this.w[q*6+k*2+1]=W[k]/S}this.nx??=new Float32Array(N*2);this.nx[q*2]=x-B.reduce((a,b,k)=>a+A[b[1]*K]*W[k]/S,0);this.nx[q*2+1]=cy-B.reduce((a,b,k)=>a+A[b[1]*K+1]*W[k]/S,0)}}this.fm=fm}
+  run(t){const{M,C,w,nx}=this,P=this.fm.geo.attributes.position.array,Q=this.fm.geo.attributes.normal.array,p=this.mesh.geometry.attributes.position,q0=(t*.30+this.ph)%1,bead=Math.pow(Math.sin(Math.PI*q0),.5),R=[];
+    for(let j=0;j<=M;j++){const v=j/M,hw=(.0011+.0007*v)*Math.min(1,.35+v*6)+.0013*bead*Math.exp(-(((v-q0)/(v>q0?.022:.050))**2))+.0008*Math.exp(-(((v-.955)/.03)**2)),e=v>.955?Math.sqrt(Math.max(0,1-((v-.955)/.045)**2)):1,W=hw*e;
+      for(let i=0;i<=C;i++){const k=j*(C+1)+i;let x=0,y=0,z=0,a=0,b=0,c=0;for(let r=0;r<3;r++){const o=w[k*6+r*2]*3,f=w[k*6+r*2+1];x+=P[o]*f;y+=P[o+1]*f;z+=P[o+2]*f;a+=Q[o]*f;b+=Q[o+1]*f;c+=Q[o+2]*f}R.push([x+nx[k*2],y+nx[k*2+1],z,a,b,c])}
+      const m=R.slice(-C-1),mid=m[C/2];for(let i=0;i<=C;i++){const u=i/C*2-1,f=u*W/.0042*C/2+C/2,a=Math.min(C-1,Math.max(0,Math.floor(f))),g=f-a,A=m[a],B=m[a+1],l=Math.hypot(mid[3],mid[4],mid[5])||1,h=W*.62*Math.sqrt(Math.max(0,1-u*u))-.00018;p.setXYZ(j*(C+1)+i,...[0,1,2].map(k=>A[k]+(B[k]-A[k])*g+mid[k+3]/l*h))}}
+    p.needsUpdate=true;this.mesh.geometry.computeVertexNormals()}
+}
 // her teeth: a row of broad flat ones and one long fang on one side
 export function grinTeeth(mw,R){const row=(n,A,h0,up)=>{const g=new T.Group();for(let i=0;i<n;i++){if(!up&&i===n-2)continue;const u=i/(n-1)*2-1,a=u*A,fang=up&&i===n-2,h=fang?h0*2.15:h0*(.86+.24*R()),w=mw*(fang?.30:.245)*(1-.22*u*u),q=new T.SphereGeometry(1,18,16),p=q.attributes.position,c=[],k0=new T.Color('#5a4426'),k1=new T.Color(['#e2d6b4','#d8caa2','#eadfc2'][R()*3|0]);
       for(let j=0;j<p.count;j++){let x=p.getX(j),y=p.getY(j),z=p.getZ(j);const v=(1-y)/2;x=Math.sign(x)*Math.pow(Math.abs(x),.5);y=Math.sign(y)*Math.pow(Math.abs(y),.55);if(fang)x*=1-.90*Math.pow(v,1.15);p.setXYZ(j,x*w/2,y*h/2,z*w*.34);const m=k0.clone().lerp(k1,cl((v-.04)/.28,0,1));c.push(m.r,m.g,m.b)}
