@@ -11,6 +11,17 @@ def about(h,R):m=np.eye(4);m[:3,:3]=R;m[:3,3]=h-R@h;return m
 def nz(t,f=1.,s=0):  # smooth wandering -1..1
     return (math.sin(t*f*2.1+s*1.7)+math.sin(t*f*3.37+s*4.1+1)+math.sin(t*f*1.13+s*2.9+2))/2.4
 def sst(a,b,t):x=min(1,max(0,(t-a)/(b-a) if b!=a else float(t>=b)));return x*x*(3-2*x)
+def slim(V,H,arm):   # long dresses: the legs and hips below are made thinner, no skin comes through the cloth
+    V=np.array(V,float);z=V[:,2]/H;zs=np.linspace(0,.56,57);k=np.interp(z,[0,.07,.11,.50,.58,.64],[1,1,.58,.62,.72,1.])
+    for sd in (-1,1):
+        a=(z<.47)&(V[:,0]*sd>0)&~arm;c=[];q=[]
+        for u in zs:
+            w=a&(abs(z-u)<.012)
+            if w.sum()>6:q.append(u);c.append((V[w,0].min()+V[w,0].max(),V[w,1].min()+V[w,1].max()))
+        c=np.array(c)/2
+        if len(c):
+            for j in (0,1):m=np.interp(z[a],q,c[:,j]);V[a,j]=m+(V[a,j]-m)*k[a]
+    a=(z>=.47)&(z<.64)&~arm;m=(V[a,1].min()+V[a,1].max())/2;V[a,0]*=.5+.5*k[a];V[a,1]=m+(V[a,1]-m)*k[a];return V
 class Actor:
     def __init__(s,rig,name=None,coll=None):
         s.rig=rig;s.name=name or rig
@@ -20,11 +31,21 @@ class Actor:
         obs={o.name.split('.')[0]:o for o in s.coll.objects}
         for m in s.i['meta']:
             k=m['key'];o=obs[k];p=dict(m=m,o=o,n=m['n'])
-            if k+'_V' in z:p.update(V=z[k+'_V'].astype(np.float32),J=z[k+'_J'],W=z[k+'_W'],E={q:(z[f'{k}_I{q}'],z[f'{k}_E{q}']) for q in ('open','wide','round','shut','blink','smile','sad','up','down','big','squint') if f'{k}_I{q}' in z});p['H']=np.concatenate([p['V'],np.ones((len(p['V']),1),np.float32)],1)
+            if k+'_V' in z:p.update(V=slim(z[k+'_V'],s.i['H'],np.array([any(w in b_ for w in ('arm','wrist','finger','metacarpal','hand','clavicle','shoulder')) for b_ in s.bn])[z[k+'_J'][np.arange(len(z[k+'_J'])),z[k+'_W'].argmax(1)]]).astype(np.float32) if m['n']=='body' and rig in ('battisi','rosy','myra','tareekh') else z[k+'_V'].astype(np.float32),J=z[k+'_J'],W=z[k+'_W'],E={q:(z[f'{k}_I{q}'],z[f'{k}_E{q}']) for q in ('open','wide','round','shut','blink','smile','sad','up','down','big','squint') if f'{k}_I{q}' in z});p['H']=np.concatenate([p['V'],np.ones((len(p['V']),1),np.float32)],1)
             if 'M' in m:p['M']=np.array(m['M'])
             if 'txt_'+k in z:o.data.vertices.foreach_set('co',z['txt_'+k].ravel());o.data.update()   # letters bent around the hat
             if m['n'] in ('tutu','pants','veil') and 'W' in p:   # skirts must not follow the hands
                 arm=np.array([any(w in b_ for w in ('arm','wrist','finger','metacarpal')) for b_ in s.bn]);J_=p['J'].copy();W_=p['W'].copy();J_[arm[J_]]=s.bn.index('spine05' if m['n']!='veil' else 'spine02');p['J']=J_
+            if rig=='pihu' and m['n']=='body':   # the skin of the shoulder stays under the sleeve
+                V=np.array(p['V'],float);J_,W_=p['J'],p['W'];pt=lambda n:(L4@T4((0,-s.foot,0))@np.append(s.hd[n][0],1))[:3]
+                for sd in 'RL':
+                    ok=np.array([b_ in ('shoulder01.'+sd,'upperarm01.'+sd,'upperarm02.'+sd) for b_ in s.bn]);w=(W_*ok[J_]).sum(1);i_=np.nonzero(w>.02)[0];P=[pt('shoulder01.'+sd),pt('upperarm01.'+sd),pt('lowerarm01.'+sd)];q=V[i_];best=None;bd=None
+                    for a_,b_ in zip(P[:-1],P[1:]):
+                        d_=b_-a_;u=np.clip(((q-a_)@d_)/(d_@d_),0,1)[:,None];c_=a_+u*d_;e_=np.linalg.norm(q-c_,axis=1)
+                        if best is None:best,bd=c_,e_
+                        else:k_=e_<bd;best=np.where(k_[:,None],c_,best);bd=np.minimum(bd,e_)
+                    V[i_]=best+(q-best)*(1-.17*w[i_])[:,None]
+                p['V']=V.astype(np.float32);p['H']=np.concatenate([p['V'],np.ones((len(V),1),np.float32)],1)
             s.parts.append(p)
         done=set()
         def go(n):

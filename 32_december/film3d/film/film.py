@@ -220,7 +220,7 @@ def tear(sh,n,x=.030,t0=.4,t1=2.2,drop=.075):
     sh.setdefault('props',[]).append(dict(fn=f));o_=sh.get('pv');sh['pv']=(lambda t,d:(o_(t,d) if o_ else ())+(max(0,min(1,(t-t0)/(t1-t0)))*.1,))
 def placeprops(sh,t,d):
     for q in sh.get('props',[]):q['fn'](t,d)
-def run(ids,res=(1280,720),pres=(1600,900),spp=4,pspp=6,thr=1,force=False,only=None):
+def run(ids,res=(1280,720),pres=(1600,900),spp=3,pspp=4,thr=1,force=False,only=None):
     global F3
     if only=='mid':res=pres=(640,360);spp=4;pspp=6;F3=S+'b3/pv/'+sys.argv[1]+'/';force=True
     scn=setup(*pres,pspp,3);r=scn.render;r.threads_mode='FIXED';r.threads=thr;c=scn.cycles;c.transparent_max_bounces=8;c.use_adaptive_sampling=True;r.use_persistent_data=True;c.sample_clamp_indirect=3.;c.sample_clamp_direct=12.
@@ -230,7 +230,12 @@ def run(ids,res=(1280,720),pres=(1600,900),spp=4,pspp=6,thr=1,force=False,only=N
         if os.path.exists(D+'done') and not force:continue
         os.makedirs(D,exist_ok=True)
         if LOCK[0]:   # several helpers share one list: whoever makes the lock takes the shot
-            try:os.close(os.open(D+'lock',os.O_CREAT|os.O_EXCL))
+            rss=int(open('/proc/self/statm').read().split()[1])*4096/1e9
+            if setn is not None and rss>2.6:print('MEMORY',round(rss,1),'GB: fresh start',flush=True);return   # worker.sh starts a new process
+            for q_ in range(60):   # not enough memory for a new set: wait for the others
+                if setn is not None or int([l for l in open('/proc/meminfo') if 'MemAvailable' in l][0].split()[1])/1e6>3.4:break
+                time.sleep(10)
+            try:f_=os.open(D+'lock',os.O_CREAT|os.O_EXCL|os.O_WRONLY);os.write(f_,str(os.getpid()).encode());os.close(f_)
             except FileExistsError:continue
         tm=time.time();key_=(sh['pl'],json.dumps(sh.get('opt',{}),sort_keys=True))
         if key_!=setn:
@@ -310,7 +315,7 @@ def run(ids,res=(1280,720),pres=(1600,900),spp=4,pspp=6,thr=1,force=False,only=N
                 placeprops(sh,tt[k],d);bpy.context.view_layer.update()
                 for pc in [cloud(actor(a['n'])) for a in live]+[np.array([o.matrix_world@Vector(v) for v in o.bound_box]) for o in mvp]:q=proj(cam,pc,W_,H_);B=[min(B[0],q[:,0].min()),min(B[1],q[:,1].min()),max(B[2],q[:,0].max()),max(B[3],q[:,1].max())]
             m=W_*.03;x0,y0,x1,y1=max(0,B[0]-m),max(0,B[1]-m),min(W_,B[2]+m),min(H_,B[3]+m);x0,y0,x1,y1=[int(v) for v in (x0//2*2,y0//2*2,-(-x1//2)*2,-(-y1//2)*2)]
-            r.resolution_x,r.resolution_y=res;r.use_border=True;r.use_crop_to_border=True;r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=x0/W_,x1/W_,1-y1/H_,1-y0/H_;r.film_transparent=True;c.samples=sh.get('spp',spp) if only!='mid' else spp;c.max_bounces=1;c.diffuse_bounces=1;c.glossy_bounces=1;c.denoising_quality='BALANCED';c.denoising_prefilter='FAST';r.image_settings.color_mode='RGBA';r.image_settings.color_depth='8';meta['crop']=[x0,y0,x1,y1]
+            r.resolution_x,r.resolution_y=res;r.use_border=True;r.use_crop_to_border=True;r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=x0/W_,x1/W_,1-y1/H_,1-y0/H_;r.film_transparent=True;c.samples=min(4,sh.get('spp',spp)) if only!='mid' else spp;c.max_bounces=1;c.diffuse_bounces=1;c.glossy_bounces=1;c.denoising_quality='BALANCED';c.denoising_prefilter='ACCURATE';r.image_settings.color_mode='RGBA';r.image_settings.color_depth='8';meta['crop']=[x0,y0,x1,y1]
             for k in K:
                 if os.path.exists(D+f'k{k:04d}.png') and not force:
                     b_=open(D+f'k{k:04d}.png','rb').read(24)   # kept only when it has the same size

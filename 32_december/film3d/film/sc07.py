@@ -37,7 +37,7 @@ def shards(n=150,T=.02):
 X(M('mirrors_break',-.02),((.3,-5.2,1.35),(0,3,1.9),22),[A(n,(x,y-1.2),r,emo='closed',mute=1,lean=22,pose={'R':((-.10,-.14,1.50),(-1,-.1,-.2)),'L':((.10,-.14,1.50),(1,-.1,-.2))},plate=1,still=1) for n,(x,y,r) in GP.items()],pre=shards(),zoom=(1.06,1.),fx=[dict(k='flash',a=lambda t,d:.9*math.exp(-t*6)),dict(k='shake',a=lambda t,d:24*math.exp(-t*2.2))],spp=4,kt=(2,3),focus=(0,0,1.5))
 # the dark behind the mirrors
 X(L(71,-.05),((-.5,-6.6,1.7),(.1,6,1.8),24),[A(n,(x,y),r,emo='worried',mute=1) for n,(x,y,r) in GP.items()],zoom=(1.,1.14),spp=5,mood=dict(dist=2.4),focus=(0,0,1.5))
-X(w_(71,'पर'),((-1.2,2.6,1.6),(-3.2,6.1,2.1),26),[],zoom=(1.,1.28),mood=dict(off=1))
+X(w_(71,'पर'),((-1.2,2.6,1.6),(-3.2,6.1,2.1),26),[],zoom=(1.,1.28),mood=dict(off=1),ex2=lambda t,d:2.1)
 def eyes_(n=9,seed=3,c='#ff3a1a',at=(3.2,7.2,1.7)):
     def pre(an,sh):
         r=np.random.default_rng(seed);m=kit.glow(c,9)
@@ -45,7 +45,7 @@ def eyes_(n=9,seed=3,c='#ff3a1a',at=(3.2,7.2,1.7)):
             x,y,z=at[0]+r.uniform(-1.0,1.0),at[1]-r.uniform(.8,1.1)*1.05+0,at[2]+r.uniform(-.9,1.2)
             for s in (-1,1):kit.ball('ey',(x+s*.032,y,z),.0085,m,(1,1,1),10,kit.C())
     return pre
-X(w_(71,'और'),((1.9,2.0,1.55),(3.2,6.1,1.85),30),[],pre=eyes_(),zoom=(1.,1.20),mood=dict(off=1),fx=[dict(k='mul',a=[(0,.5),(1.2,1.)])])
+X(w_(71,'और'),((1.9,2.0,1.55),(3.2,6.1,1.85),30),[],pre=eyes_(),zoom=(1.,1.20),mood=dict(off=1),ex2=lambda t,d:1.8,fx=[dict(k='mul',a=[(0,.5),(1.2,1.)])])
 V2=dict(mute=1,still=1)
 X(w_(71,'मेरे',0,-.15),on('veer2','cu',az=0,el=-2,lens=46),[A('veer2',(3.2,5.35),0,emo=[(0,'calm'),(.7,'plot')],look='cam',**V2)],zoom=(1.,1.16),mood=dict(key='#8090ff',ke=5,rim='#ff3418',re=46,rim2='#ff3418',re2=30,fe=.8),fs=4)
 X(E(71,.08),on('veer','cu',az=12,lens=52),[A('veer',(3.0,2.6),178,emo='dread',mute=1,look=(0,0))],zoom=(1.,1.08),fs=3)
@@ -66,5 +66,5 @@ X(w_(75,'तू'),((2.9,-.7,1.5),(.15,1.75,1.28),34),[rosy(at=(-.05,2.0),rot=-36
 X(w_(75,'दर्द'),on(('veer','zara'),1.0,az=10,lens=38),[A('veer',(2.5,-4.8),170,emo='cry',mute=1,look=(10,0)),A('zara',(1.8,-4.6),166,emo='cry',mute=1,look=(10,0)),A('pihu',(2.15,-4.2),168,emo='cry',mute=1,look=(10,4))],zoom=(1.,1.08),focus='zara',fs=4,spp=5,pre=lambda an,sh:tear(sh,'zara',.03,.5,2.5))
 X(E(75,.1),on('myra','cu',az=-6,lens=55),[A('myra',(.5,1.0),186,emo='cry',mute=1,look='cam')],pre=lambda an,sh:tear(sh,'myra',-.031,.05,1.1),mood=SG,zoom=(1.,1.06),fs=3)
 X(L(76,-.05),on('rosy','mcu',az=-12,lens=44),[rosy(at=(0,2.2),rot=6,look='cam' if 0 else (4,2),tilt=(6,-4),emo='soft')],mood=SG,zoom=(1.,1.12),fs=3.5)
-X(w_(76,'उसने'),((1.25,1.15,1.28),(.20,1.5,1.06),46),[rosy(at=(-.15,1.9),rot=36,look='myra',pose={'R':((.06,-.50,1.10),(-.6,.3,-1))}),A('myra',(.55,1.12),212,emo='soft',mute=1,look='rosy',pose={'R':((-.02,-.42,1.12),(-.6,.3,-1))})],mood=SG,zoom=(1.,1.16),focus=(.2,1.5,1.1),fs=5)
+X(w_(76,'उसने'),((-.75,.75,1.30),(.26,1.50,1.10),46),[rosy(at=(-.15,1.9),rot=36,look='myra',pose={'R':((.06,-.50,1.10),(-.6,.3,-1))}),A('myra',(.55,1.12),212,emo='soft',mute=1,look='rosy',pose={'R':((-.02,-.42,1.12),(-.6,.3,-1))})],mood=SG,zoom=(1.,1.16),focus=(.2,1.5,1.1),fs=5)
 X(w_(76,'और',0,-.15),((.8,-3.6,1.6),(.2,2.1,1.5),30),[rosy(at=(-.10,2.2),rot=10,look='cam',ms=0,still=1,pose='low'),A('myra',(.52,2.15),-6,emo=[(0,'cry'),(1.5,'calm')],mute=1,look='cam',ms=.25,pose={'R':((-.34,-.06,.92),(-.6,.5,-.6))})],mood={**SG,'dist':2.},zoom=(1.18,1.),spp=5,focus='myra',ex2=lambda t,d:1-.9*sst(d-1.,d,t),end=L(77,-1.7))

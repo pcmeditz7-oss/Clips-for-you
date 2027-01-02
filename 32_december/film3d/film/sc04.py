@@ -3,13 +3,13 @@ from props import *
 from film import *
 import kit,dog
 def PK(t,cam,who=(),**k):k.setdefault('fx',[]);k['fx']=k['fx']+[dict(k='flick',a=.35,r=8),dict(k='haze',c='#90c0b0',a=.6)];SH(t,'park',cam,who,**k)
-def CA(t,cam,who=(),out='street',**k):k.setdefault('opt',dict(out=out));SH(t,'car',cam,who,**k)
+def CA(t,cam,who=(),out='street',**k):k.setdefault('opt',dict(out=out));k.setdefault('occ',1);SH(t,'car',cam,who,**k)
 def S(t,cam,who=(),pg=18,pv=1.,**k):
     k.setdefault('opt',dict(jam=1));k.setdefault('fx',[]);k['fx']=k['fx']+([dict(k='pages',n=pg,v=pv)] if pg else [])+[dict(k='haze',c='#8fc8e0',a=.6,sp=4)];SH(t,'street',cam,who,**k)
 def run_(n,x,y,v=3.4,ph=0,**k):return A(n,lambda t,d:(x,y-v*t),0,run=1,ph=ph,emo='fear',mute=1,**k)
 WH={'R':((-.15,-.30,.90),(-.8,.1,-.7)),'L':((.15,-.30,.90),(.8,.1,-.7))}
 def drv(**k):return A('kartik',(-.40,.06),0,**{**dict(sit=.56,pose=WH,drop=('hat','pom','cst'),mute=1,emo='stern',look=(0,2)),**k})
-def psg(**k):return A('veer',(.40,.06),0,**{**dict(sit=.54,pose={'L':((.24,-.34,.84),(.8,.1,-.6))},mute=1,emo='worried',look=(0,2)),**k})
+def psg(**k):return A('veer',(.40,.06),0,**{**dict(sit=.54,pose={'L':((.13,-.26,.74),(.8,.1,-.6)),'R':((-.11,-.25,.72),(-.8,.1,-.6))},mute=1,emo='worried',look=(0,2)),**k})
 def bk(only=('zara','pihu','myra')):return [A(n,(x,.98),0,sit=.54,mute=1,emo='fear',look=l,pose={'L':((.15,-.30,.62),(.8,.1,-.6)),'R':((-.15,-.30,.62),(-.8,.1,-.6))}) for n,x,l in (('zara',-.50,(12,0)),('pihu',.0,(0,0)),('myra',.48,(-14,0))) if n in only]
 PK(E(34,.95),((-1.5,1.2,1.0),(.3,12,1.25),24),[run_('dcosta',-.9,10.6,ph=0),run_('kartik',.55,8.6,ph=.3),run_('veer',-.1,9.3,ph=.6),run_('myra',-.5,8.2,ph=.15),run_('zara',1.05,9.7,ph=.5),run_('pihu',.8,7.7,ph=.8)],zoom=(1.,1.08),focus='veer',spp=5,mood=dict(dist=2.5),fx=[dict(k='shake',a=5),dict(k='fade',a=[(0,0),(.3,1)])])
 PK(L(35,-.1),((-2.6,-12.2,.75),(.1,-5.5,.85),26),[],zoom=(1.,1.16),fx=[dict(k='shake',a=3),dict(k='pulse',c='#ffe8b0',at=(.5,.6),r=.3,a=.35)])

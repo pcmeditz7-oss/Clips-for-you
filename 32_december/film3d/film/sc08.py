@@ -34,18 +34,19 @@ def slide(c=5,y1=1.3,t0=.55,body=None):
     return pre
 x5,y5,z5=dpos(5,1)
 G_(L(80,-.05),((x5+1.5,1.1,1.95),(x5-.25,3.3,1.25),28),[A('veer',(x5-.72,2.75),165,emo='worried',mute=1,look=(-14,22),pose=[(0,'low'),(.15,{'R':((.0,-.62,1.32),(-.6,.2,-1))},.4),(1.1,{'R':((-.05,-.36,1.26),(-.6,.3,-1))},1.2)])],pre=slide(),opt=dict(openv=1),hide=(),zoom=(1.,1.12),spp=5,focus=(x5,2.9,1.3)) if 0 else O_(L(80,-.05),((x5+1.7,.9,2.05),(x5-.25,3.0,1.2),28),[A('veer',(x5-.92,2.75),128,emo='worried',mute=1,look=(0,30),pose=[(0,{'R':((-.05,-.60,1.34),(-.6,.2,-1))}),(.9,{'R':((-.10,-.36,1.22),(-.6,.3,-1))},.8)])],zoom=(1.,1.12),spp=5,focus=(x5,2.9,1.3))
-O_(w_(80,'अंदर'),on('veer','ms',az=-20,el=-8,lens=36,ox=-.06),[A('veer',(x5,2.02),180,emo=[(0,'worried'),(1.1,'dread')],mute=1,look=(0,36),lean=14)],zoom=(1.,1.10),focus='veer',fs=4)
+O_(w_(80,'अंदर'),on('veer','ms',az=-20,el=-8,lens=36,ox=-.06),[A('veer',(x5,2.02),180,emo=[(0,'worried'),(1.1,'dread')],mute=1,look=(0,30),lean=10)],zoom=(1.,1.10),focus='veer',fs=4,mood=dict(key='#d8fff0',ke=34,fe=12,ks=1.1,dist=1.3))
 MI=(x5,y5-.85,z5-.148)
 def mv(t,**k):O_(t,((x5,1.72,z5+.62),(x5,y5-.80,z5-.14),40) if 0 else on('veer2','cu',az=0,el=-2,lens=46),[A('veer2',(0,-1.2),0,mute=1,ms=.3,look='cam',**k.pop('a'))],**k)
 def rim_(an,sh):   # gold frame and glass shine in front of the face: we look into the mirror
-    gd=kit.metal('#a8803a',.3,.3,'#2a1a08',bump=.3);E=(0,-1.2,1.81);y=-1.75
-    for s in (-1,1):kit.box((s*.335,y,1.77),(.08,.05,1.0),gd,.02);kit.box((0,y,1.77+s*.255),(.75,.05,.07),gd,.02)
-    m=kit.paint('#e8f4ff',.3,.4,0);rod([(-.25,y,1.99),(-.1,y,1.86),(.02,y,1.90),(.2,y,1.60)],.0012,m,0,False,1);rod([(-.1,y,1.86),(-.18,y,1.62)],.0012,m,0,False,1)
+    gd=kit.metal('#a8803a',.3,.3,'#2a1a08',bump=.3);z=float(actor('veer2').eye[2])-.045;y=-1.75
+    for s in (-1,1):kit.box((s*.176,y,z),(.055,.03,.40),gd,.012);kit.box((0,y+.002,z+s*.108),(.42,.03,.035),gd,.012)
+    m=kit.paint('#a8c4cc',.3,.3,0)
+    for P in ([(-.10,.10),(-.045,.045),(.03,.052),(.075,-.02),(.11,-.10)],[(-.045,.045),(-.085,-.02),(-.07,-.10)],[(.03,.052),(.05,.10)],[(-.045,.045),(-.15,.03)]):rod([(a,y,z+b) for a,b in P],.00035,m,0,False,1)
 rod=kit.rod
 MM=dict(key='#dff4ff',ke=14,rim='#8affd8',re=30,rim2='#ff5a3a',re2=16,fe=3)
 mv(w_(80,'एक'),a=dict(emo='calm'),pre=rim_,zoom=(1.,1.08),mood=MM,fs=4,occ=0)
 mv(w_(80,'और'),a=dict(emo=[(0,'soft'),(.35,'plot',.7)],tilt=(0,5)),pre=rim_,zoom=(1.,1.14),mood=MM,fx=[dict(k='red',a=(0,.25))],fs=4)
-O_(w_(80,'मैं',1,-.12),on('veer','xcu',az=-10,el=-6,lens=60,oz=.1),[A('veer',(x5,2.02),180,emo='dread',mute=1,look=(0,30),lean=14)],zoom=(1.,1.14),fs=4)
+O_(w_(80,'मैं',1,-.12),on('veer','xcu',az=-10,el=-6,lens=60,oz=.1),[A('veer',(x5,2.02),180,emo='dread',mute=1,look=(0,24),lean=10)],zoom=(1.,1.14),fs=4,mood=dict(key='#d8fff0',ke=22,fe=10,ks=1.1,dist=1.1))
 # who is Kartik?
 G_(L(81,-.15),on(('veer','pihu'),1.15,az=-10,el=2,lens=34,oz=-.04),[A('veer',(.5,-.3),-8,emo='worried',look=[(0,(-30,10)),(1.1,(22,4),.4)],pose=[(0,'low'),(.2,'chest',.4)]),A('pihu',(.0,-.55),10,emo='cry',mute=1,look=(24,-18))],zoom=(1.,1.08),focus='veer',fs=4.5)
 G_(w_(81,'सब'),on('pihu','ms',az=-14,el=3,lens=38,oz=-.06),[A('pihu',(0,-.4),0,emo='cry',mute=1,look=[(0,(0,24)),(1.,(26,-20),.5)],pose={'R':((-.08,-.38,1.26),(-.8,.3,-.7)),'L':((.08,-.38,1.24),(.8,.3,-.7))})],pre=lambda an,sh:held(sh,make(vlog),'pihu','R','cam',(.05,.03,-.02),1.25),zoom=(1.,1.10),fs=4)
@@ -67,7 +68,7 @@ BG=lambda t:(0,-.02*((t*2.4)%1<.12),0)
 G_(w_(87,'और'),((-2.9,-.7,1.6),(-5.3,1.55,1.45),28),[A('veer',lambda t,d:(-4.62-.05*((t*2.4)%1<.14),1.5),-90,emo='fear',mute=1,look=(0,0),pose={'R':((-.16,-.50,1.52),(-.7,.2,-.8),(-40,0,0)),'L':((.16,-.50,1.48),(.7,.2,-.8),(-40,0,0))},lean=8)],zoom=(1.,1.10),fx=[dict(k='shake',a=lambda t,d:9 if (t*2.4)%1<.14 else 0)],kt=(2,5))
 # he gets up
 CX=(-.0,1.9)
-G_(M('drawer_opens',-.35),((1.1,-.6,1.45),(.15,3.9,.95),30),[A('zara',(-.55,.9),172,emo='fear',mute=1,lean=(0,-5),look=(0,10)),A('veer',(.95,.6),176,emo='fear',mute=1,lean=(0,-5),look=(0,10))],pre=slide(4,1.35,.35),zoom=(1.,1.16),spp=5,focus=(.0,3.4,1.2),fx=[dict(k='shake',a=lambda t,d:5*math.exp(-(t-.35)*2) if t>.35 else 0),dict(k='flick',a=.5,r=10)],mood=dict(dist=2.2))
+G_(M('drawer_opens',-.35),((.35,-1.75,1.62),(.12,3.9,1.12),27),[A('zara',(-.80,.9),172,emo='fear',mute=1,lean=(0,-5),look=(0,10)),A('veer',(1.05,.75),176,emo='fear',mute=1,lean=(0,-5),look=(0,10))],pre=slide(4,1.35,.35),zoom=(1.,1.16),spp=5,focus=(.0,3.4,1.2),fx=[dict(k='shake',a=lambda t,d:5*math.exp(-(t-.35)*2) if t>.35 else 0),dict(k='flick',a=.5,r=10)],mood=dict(dist=2.2))
 CP=lambda at=CX,rot=0,**k:A('compounder',at,rot,**{**dict(noblink=1,ms=.5),**k})
 G_(M('drawer_opens',1.86),on('compounder','cu',az=6,el=-4,lens=30),[CP(mute=1,look='cam',tilt=lambda t,d:4*math.sin(t*22)*math.exp(-t*3),lean=[(0,0),(.16,12)])],zoom=lambda t,d:1+.34*sst(0,.15,t)+.04*t,fx=[dict(k='flash',a=[(0,.7),(.2,0)]),dict(k='shake',a=lambda t,d:20*math.exp(-t*4)),dict(k='red',a=lambda t,d:.5*math.exp(-t))],kt=(2,5))
 G_(L(88,-.05),on('compounder','ms',az=-12,el=-5,lens=34),[CP(look=[(0,(-16,4)),(1.5,'cam',.6)],tilt=lambda t,d:6*math.sin(t*1.3))],zoom=(1.,1.12),fs=4)
