@@ -8,7 +8,7 @@ const turn=g=>{const q=g.geometry,p=q.attributes.position,n=q.attributes.normal,
 // thin straight strips falling from under the cap beside the face
 export function strips(R,o={}){const L=[],m=new T.MeshPhysicalMaterial({color:o.color||'#0b0807',roughness:.55,specularIntensity:.45,side:T.DoubleSide,vertexColors:true}),U=sway(m),N=o.n||64,len=o.len||.34;
   for(let i=0;i<N;i++){if(o.lock){const s=i%2?1:-1,x0=.100+R()*.030,y0=-.03-R()*.12,z0=.030+R()*.030,l=.10+R()*.13,pts=[],nr=[],ox=(R()-.35)*.05,oz=.01+R()*.04;for(let q=0;q<7;q++){const v=q/6;pts.push(V(s*(x0+ox*v+.010*v),y0-l*v,z0+oz*v));nr.push(V(s*.35,0,1).normalize())}L.push({pts,nrm:nr,w:.0028+R()*.0060,br:.5+R()*1.0,taper:.96,sway:.4,nt:(R()-.5)*.6,tw:(R()-.5)*.6});continue}
-    const s=i%2?1:-1,k=R(),a=1.22+k*.75,r0=.101+R()*.016,l=len*(.45+.75*R()),out=(.10+.22*R())*(1-.4*k),fw=.06+.05*R(),pts=[],nr=[],M=9,bd=(R()-.5)*.03;
+    const s=i%2?1:-1,k=R(),a=1.22+k*.75,r0=.101+R()*.016,l=len*(.45+.75*R()),out=(.10+.22*R())*(1-.4*k)*(o.spread??.6),fw=.06+.05*R(),pts=[],nr=[],M=9,bd=(R()-.5)*.03;
     for(let q=0;q<M;q++){const v=q/(M-1),d=v*l;pts.push(V(s*(Math.sin(a)*r0*1.08+d*out+bd*v*v),.088-d,-.004+Math.cos(a)*r0*.98+d*(fw+.13)+.010*Math.sin(v*3)));nr.push(V(s*Math.sin(a)*.6,.1,Math.cos(a)+.5).normalize())}
     L.push({pts,nrm:nr,w:.0014+R()*R()*.0052,br:.5+R()*1.3,taper:.75,sway:.55,nt:(R()-.5)*.8,tw:(R()-.5)*.7})}
   const g=turn(ribbons(L,m));g.userData.U=U;return g}
