@@ -25,7 +25,7 @@ def modern(F):
             if b['id'] == 's3_00' and s['cam'].get('frame') == 'INSERT' and s is b['shots'][0]: L = s['light']; s['light'] = {**L, 'hemi': round(L['hemi'] * 1.7, 3), 'key': round(L['key'] * 1.8, 3), 'face': round(L['face'] * 2.6, 3)}   # her feet are turned round: this must be seen
             if b['id'] in ('s4_33', 's6_00') and not s['cast'] and st == 'haveli': L = s['light']; s['light'] = {k: round(v * 1.6, 3) for k, v in L.items()}   # the chain on the stairs
             for p in s.get('props') or []:
-                if p['type'] == 'joote' and any(c.get('pose') == 'offer' for c in s['cast']) and isinstance(p.get('off'), list): p['off'] = [round(p['off'][0] - .034, 3), *p['off'][1:]]   # in the middle of both hands
+                if p['type'] == 'joote' and any(c.get('pose') == 'offer' for c in s['cast']) and isinstance(p.get('off'), list): p['off'] = [-.068, *p['off'][1:]]   # in the middle of both hands
             P = s.get('props') or []; comb = any(p['type'] in NEAR for p in P); table = any(p['type'] == 'dastarkhwan' for p in P)
             for p in P:
                 if p['type'] == 'lat' and not p.get('pale'): p.setdefault('col', LAT)
