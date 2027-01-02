@@ -26,12 +26,12 @@ def paint(im, f, ui=None):
     if ui is not None:                                # banner and captions stay crisp, with only a hint of grain
         u = np.asarray(ui, np.float32); k = u[:, :, 3:] / 255; a = a * (1 - k) + (u[:, :, :3] * (1 + .012 * t)) * k
     return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8))
-def one(a): return paint(Image.open(f'{a[0]}/{a[1]:04d}.png').convert('RGB'), a[1], Image.open(f'{a[0]}/u{a[1]:04d}.png').convert('RGBA')).tobytes()
+def one(a): return paint(Image.open(f'{a[0]}/{a[1]:04d}.jpg').convert('RGB'), a[1], Image.open(f'{a[0]}/u{a[1]:04d}.png').convert('RGBA')).tobytes()
 if __name__ == '__main__':
-    if sys.argv[1] == '--still': p = sys.argv[2].rsplit('/', 1); paint(Image.open(sys.argv[2]).convert('RGB'), 0, Image.open(f'{p[0]}/u{p[1]}').convert('RGBA')).save(sys.argv[3]); sys.exit()
+    if sys.argv[1] == '--still': p = sys.argv[2].rsplit('/', 1); paint(Image.open(sys.argv[2]).convert('RGB'), 0, Image.open(f'{p[0]}/u{p[1][:4]}.png').convert('RGBA')).save(sys.argv[3]); sys.exit()
     src, n, mix, out = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-i', mix, '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
-        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', str(n / 30), out], stdin=subprocess.PIPE)
+        '-c:v', 'libx264', '-preset', 'faster', '-crf', '24', '-maxrate', '7M', '-bufsize', '14M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', str(n / 30), out], stdin=subprocess.PIPE)
     with Pool(4) as ex:
         for b in ex.imap(one, [(src, i) for i in range(n)], 2): p.stdin.write(b)
     p.stdin.close(); sys.exit(p.wait())

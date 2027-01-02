@@ -125,7 +125,7 @@ function sceneB(f) {
 }
 // ---------------- centre tear ----------------
 const TEAR = []; for (let y = -40, i = 0; y < 1990; i++) { TEAR.push([540 + Math.sin(i * .21) * 24 + Math.sin(i * .6 + 1) * 13 + (rnd(i + 7) - .5) * 26, y]); y += 9 + rnd(i + 60) * 24; } TEAR.push([536, 1990]);
-function tearView(f, inner) {
+function tearView(f, inner, CRACK = 84, PART = 94, GONE = 112) {
   const grow = prog(f, CRACK, PART), part = easeIn(prog(f, PART, GONE)) * .7 + .3 * prog(f, PART, GONE), n = Math.max(2, Math.ceil(TEAR.length * easeIO(grow))), str = TEAR.map(p => p.map(n1).join(',')).join(' L');
   const ribbon = (v, a, b) => 'M' + v.map((p, i) => `${n1(p[0] - a(i))},${n1(p[1])}`).join(' L') + ' L' + v.map((p, i) => `${n1(p[0] + b(i))},${n1(p[1])}`).reverse().join(' L') + 'Z';
   if (f < PART) { const v = TEAR.slice(0, n), w = i => (3 + 15 * (1 - i / n) * grow) * (.7 + rnd(i + 3) * .6); return `<g id="A">${inner}</g><path d="${ribbon(v, w, w)}" fill="#f8f3e8" filter="url(#strip)"/><path d="${ribbon(v, i => w(i) * .3, i => w(i) * .3)}" fill="#c99a55"/>`; }
